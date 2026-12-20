@@ -86,11 +86,14 @@ Config.Rarities = {
 Config.RarityOrder = { "Common", "Uncommon", "Rare", "Legendary", "Godly" }
 
 -- Crates: 4 on each side of the lobby. Each crate has one sword of every rarity. ------------------
+-- BUY 1 costs coins (Price). BUY 3 costs Robux: make a Developer Product for each crate on the
+-- Creator Hub (your game > Monetization > Developer Products) at the Robux price, and paste its ID
+-- into ProductId. While ProductId is 0 the BUY 3 button says "coming soon".
 -- Effect = the crate's kill effect theme. Commons get a small puff, uncommons sparks,
 -- rares shatter, legendaries the theme effect, godlies a huge version of it.
 local C = Color3.fromRGB
 Config.Crates = {
-	{ Id = "Starter", Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210), Effect = "Lightning",
+	{ Id = "Starter", ProductId = 0, Robux = 25, Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210), Effect = "Lightning",
 		Swords = {
 			{ "Wooden Blade", C(150, 105, 60), C(90, 60, 30) },
 			{ "Stone Cutter", C(130, 130, 135), C(70, 70, 75) },
@@ -98,7 +101,7 @@ Config.Crates = {
 			{ "Knight's Honor", C(235, 240, 255), C(200, 160, 50) },
 			{ "Excalibur", C(140, 220, 255), C(255, 210, 60) },
 		} },
-	{ Id = "Forest", Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90), Effect = "Leaves",
+	{ Id = "Forest", ProductId = 0, Robux = 35, Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90), Effect = "Leaves",
 		Swords = {
 			{ "Twig Sword", C(120, 85, 50), C(70, 110, 40) },
 			{ "Thorn Blade", C(70, 140, 50), C(60, 40, 25) },
@@ -106,7 +109,7 @@ Config.Crates = {
 			{ "Wildwood Fang", C(120, 255, 80), C(90, 55, 25) },
 			{ "Gaia's Wrath", C(60, 255, 140), C(255, 220, 90) },
 		} },
-	{ Id = "Ocean", Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255), Effect = "Splash",
+	{ Id = "Ocean", ProductId = 0, Robux = 49, Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255), Effect = "Splash",
 		Swords = {
 			{ "Driftwood Blade", C(170, 140, 100), C(90, 75, 55) },
 			{ "Coral Cutter", C(255, 120, 110), C(250, 220, 200) },
@@ -114,7 +117,7 @@ Config.Crates = {
 			{ "Kraken's Bite", C(30, 90, 200), C(120, 40, 160) },
 			{ "Poseidon's Fury", C(60, 230, 255), C(255, 215, 70) },
 		} },
-	{ Id = "Inferno", Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30), Effect = "Flame",
+	{ Id = "Inferno", ProductId = 0, Robux = 69, Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30), Effect = "Flame",
 		Swords = {
 			{ "Ember Blade", C(200, 90, 50), C(60, 30, 20) },
 			{ "Cinder Saber", C(90, 80, 80), C(255, 120, 40) },
@@ -122,7 +125,7 @@ Config.Crates = {
 			{ "Phoenix Talon", C(255, 170, 40), C(220, 40, 30) },
 			{ "Hellfire Reaver", C(255, 60, 20), C(20, 10, 10) },
 		} },
-	{ Id = "Frost", Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255), Effect = "Freeze",
+	{ Id = "Frost", ProductId = 0, Robux = 89, Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255), Effect = "Freeze",
 		Swords = {
 			{ "Icicle", C(200, 235, 255), C(150, 180, 200) },
 			{ "Snowbite", C(240, 250, 255), C(80, 120, 170) },
@@ -130,7 +133,7 @@ Config.Crates = {
 			{ "Blizzard Fang", C(170, 240, 255), C(40, 80, 140) },
 			{ "Absolute Zero", C(110, 255, 255), C(255, 255, 255) },
 		} },
-	{ Id = "Shadow", Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220), Effect = "BlackHole",
+	{ Id = "Shadow", ProductId = 0, Robux = 119, Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220), Effect = "BlackHole",
 		Swords = {
 			{ "Dusk Blade", C(90, 80, 110), C(40, 35, 50) },
 			{ "Nightshade", C(110, 50, 160), C(25, 20, 35) },
@@ -138,7 +141,7 @@ Config.Crates = {
 			{ "Void Reaper", C(150, 60, 255), C(10, 5, 20) },
 			{ "Eclipse", C(20, 10, 30), C(255, 80, 230) },
 		} },
-	{ Id = "Celestial", Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255), Effect = "Stars",
+	{ Id = "Celestial", ProductId = 0, Robux = 149, Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255), Effect = "Stars",
 		Swords = {
 			{ "Starlight Blade", C(220, 220, 255), C(90, 90, 150) },
 			{ "Moonbeam", C(200, 210, 240), C(120, 130, 200) },
@@ -146,7 +149,7 @@ Config.Crates = {
 			{ "Nebula Saber", C(200, 90, 255), C(70, 120, 255) },
 			{ "Supernova", C(255, 240, 120), C(90, 60, 255) },
 		} },
-	{ Id = "Divine", Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110), Effect = "Ascend",
+	{ Id = "Divine", ProductId = 0, Robux = 199, Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110), Effect = "Ascend",
 		Swords = {
 			{ "Halo Blade", C(255, 250, 230), C(230, 200, 120) },
 			{ "Seraph Edge", C(255, 240, 200), C(255, 255, 255) },

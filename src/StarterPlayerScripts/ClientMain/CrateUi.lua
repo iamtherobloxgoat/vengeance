@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local MarketplaceService = game:GetService("MarketplaceService")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -121,10 +122,14 @@ function CrateUi.build(gui, remotes, notify)
 			Ui.text(cell, def.Rarity, { Size = UDim2.new(1, 0, 0, 13), Position = UDim2.new(0, 0, 0, 152), Font = Enum.Font.GothamBold, TextColor3 = rc })
 		end
 		bigButton(content, "BUY 1", "$" .. current.Price, BLUE, UDim2.new(0.5, -95, 1, -76), function()
-			CrateUi.open(current, 1)
+			CrateUi.open(current)
 		end)
-		bigButton(content, "BUY 3", "$" .. current.Price * 3, RED, UDim2.new(0.5, 95, 1, -76), function()
-			CrateUi.open(current, 3)
+		bigButton(content, "BUY 3", if current.ProductId ~= 0 then ("R$ " .. current.Robux) else "coming soon", RED, UDim2.new(0.5, 95, 1, -76), function()
+			if current.ProductId ~= 0 then
+				MarketplaceService:PromptProductPurchase(player, current.ProductId)
+			else
+				notify("Robux BUY 3 is coming soon", Ui.Colors.Dim)
+			end
 		end)
 	end
 
@@ -155,19 +160,8 @@ function CrateUi.build(gui, remotes, notify)
 		backButton.Visible = true
 	end
 
-	function CrateUi.open(crate, count)
-		if busy then
-			return
-		end
+	local function reveal(crate, res)
 		busy = true
-		local ok, res = pcall(function()
-			return remotes.OpenCrate:InvokeServer(crate.Id, count)
-		end)
-		if not ok or not res or not res.ok then
-			notify(res and res.msg or "Couldn't open the crate", Ui.Colors.Red)
-			busy = false
-			return
-		end
 		for _, c in ipairs(stage:GetChildren()) do
 			c:Destroy()
 		end
@@ -210,6 +204,34 @@ function CrateUi.build(gui, remotes, notify)
 		showResult(res.results)
 		busy = false
 	end
+
+	function CrateUi.open(crate)
+		if busy then
+			return
+		end
+		busy = true
+		local ok, res = pcall(function()
+			return remotes.OpenCrate:InvokeServer(crate.Id)
+		end)
+		busy = false
+		if not ok or not res or not res.ok then
+			notify(res and res.msg or "Couldn't open the crate", Ui.Colors.Red)
+			return
+		end
+		reveal(crate, res)
+	end
+
+	-- BUY 3 bought with Robux: the server sends the 3 swords
+	remotes.CrateResult.OnClientEvent:Connect(function(crateId, results)
+		local crate = Config.getCrate(crateId)
+		if not crate then
+			return
+		end
+		current = crate
+		render()
+		Ui.open(frame)
+		task.spawn(reveal, crate, { ok = true, results = results })
+	end)
 
 	for i, crate in ipairs(Config.Crates) do
 		local b = Ui.button(list, "", Color3.fromRGB(30, 37, 74), { Size = UDim2.new(1, -4, 0, 46), LayoutOrder = i }, function()

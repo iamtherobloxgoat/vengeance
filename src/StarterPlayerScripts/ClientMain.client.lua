@@ -26,7 +26,7 @@ local AdminPanel = require(script:WaitForChild("AdminPanel"))
 local player = Players.LocalPlayer
 local folder = ReplicatedStorage:WaitForChild("Remotes")
 local remotes = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult" }) do
 	remotes[name] = folder:WaitForChild(name)
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")

@@ -86,11 +86,14 @@ Config.Rarities = {
 Config.RarityOrder = { "Common", "Uncommon", "Rare", "Legendary", "Godly" }
 
 -- Crates: 4 on each side of the lobby. Each crate has one sword of every rarity. ------------------
+-- BUY 1 costs coins (Price). BUY 3 costs Robux: make a Developer Product for each crate on the
+-- Creator Hub (your game > Monetization > Developer Products) at the Robux price, and paste its ID
+-- into ProductId. While ProductId is 0 the BUY 3 button says "coming soon".
 -- Effect = the crate's kill effect theme. Commons get a small puff, uncommons sparks,
 -- rares shatter, legendaries the theme effect, godlies a huge version of it.
 local C = Color3.fromRGB
 Config.Crates = {
-	{ Id = "Starter", Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210), Effect = "Lightning",
+	{ Id = "Starter", ProductId = 0, Robux = 25, Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210), Effect = "Lightning",
 		Swords = {
 			{ "Wooden Blade", C(150, 105, 60), C(90, 60, 30) },
 			{ "Stone Cutter", C(130, 130, 135), C(70, 70, 75) },
@@ -98,7 +101,7 @@ Config.Crates = {
 			{ "Knight's Honor", C(235, 240, 255), C(200, 160, 50) },
 			{ "Excalibur", C(140, 220, 255), C(255, 210, 60) },
 		} },
-	{ Id = "Forest", Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90), Effect = "Leaves",
+	{ Id = "Forest", ProductId = 0, Robux = 35, Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90), Effect = "Leaves",
 		Swords = {
 			{ "Twig Sword", C(120, 85, 50), C(70, 110, 40) },
 			{ "Thorn Blade", C(70, 140, 50), C(60, 40, 25) },
@@ -106,7 +109,7 @@ Config.Crates = {
 			{ "Wildwood Fang", C(120, 255, 80), C(90, 55, 25) },
 			{ "Gaia's Wrath", C(60, 255, 140), C(255, 220, 90) },
 		} },
-	{ Id = "Ocean", Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255), Effect = "Splash",
+	{ Id = "Ocean", ProductId = 0, Robux = 49, Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255), Effect = "Splash",
 		Swords = {
 			{ "Driftwood Blade", C(170, 140, 100), C(90, 75, 55) },
 			{ "Coral Cutter", C(255, 120, 110), C(250, 220, 200) },
@@ -114,7 +117,7 @@ Config.Crates = {
 			{ "Kraken's Bite", C(30, 90, 200), C(120, 40, 160) },
 			{ "Poseidon's Fury", C(60, 230, 255), C(255, 215, 70) },
 		} },
-	{ Id = "Inferno", Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30), Effect = "Flame",
+	{ Id = "Inferno", ProductId = 0, Robux = 69, Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30), Effect = "Flame",
 		Swords = {
 			{ "Ember Blade", C(200, 90, 50), C(60, 30, 20) },
 			{ "Cinder Saber", C(90, 80, 80), C(255, 120, 40) },
@@ -122,7 +125,7 @@ Config.Crates = {
 			{ "Phoenix Talon", C(255, 170, 40), C(220, 40, 30) },
 			{ "Hellfire Reaver", C(255, 60, 20), C(20, 10, 10) },
 		} },
-	{ Id = "Frost", Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255), Effect = "Freeze",
+	{ Id = "Frost", ProductId = 0, Robux = 89, Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255), Effect = "Freeze",
 		Swords = {
 			{ "Icicle", C(200, 235, 255), C(150, 180, 200) },
 			{ "Snowbite", C(240, 250, 255), C(80, 120, 170) },
@@ -130,7 +133,7 @@ Config.Crates = {
 			{ "Blizzard Fang", C(170, 240, 255), C(40, 80, 140) },
 			{ "Absolute Zero", C(110, 255, 255), C(255, 255, 255) },
 		} },
-	{ Id = "Shadow", Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220), Effect = "BlackHole",
+	{ Id = "Shadow", ProductId = 0, Robux = 119, Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220), Effect = "BlackHole",
 		Swords = {
 			{ "Dusk Blade", C(90, 80, 110), C(40, 35, 50) },
 			{ "Nightshade", C(110, 50, 160), C(25, 20, 35) },
@@ -138,7 +141,7 @@ Config.Crates = {
 			{ "Void Reaper", C(150, 60, 255), C(10, 5, 20) },
 			{ "Eclipse", C(20, 10, 30), C(255, 80, 230) },
 		} },
-	{ Id = "Celestial", Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255), Effect = "Stars",
+	{ Id = "Celestial", ProductId = 0, Robux = 149, Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255), Effect = "Stars",
 		Swords = {
 			{ "Starlight Blade", C(220, 220, 255), C(90, 90, 150) },
 			{ "Moonbeam", C(200, 210, 240), C(120, 130, 200) },
@@ -146,7 +149,7 @@ Config.Crates = {
 			{ "Nebula Saber", C(200, 90, 255), C(70, 120, 255) },
 			{ "Supernova", C(255, 240, 120), C(90, 60, 255) },
 		} },
-	{ Id = "Divine", Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110), Effect = "Ascend",
+	{ Id = "Divine", ProductId = 0, Robux = 199, Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110), Effect = "Ascend",
 		Swords = {
 			{ "Halo Blade", C(255, 250, 230), C(230, 200, 120) },
 			{ "Seraph Edge", C(255, 240, 200), C(255, 255, 255) },
@@ -457,7 +460,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
@@ -566,9 +569,10 @@ R.Equip.OnServerEvent:Connect(function(player, uid)
 	end
 end)
 
-R.OpenCrate.OnServerInvoke = function(player, crateId, count)
-	return Crates.open(player, crateId, count)
+R.OpenCrate.OnServerInvoke = function(player, crateId)
+	return Crates.open(player, crateId)
 end
+Crates.init(R)
 
 R.GetProfile.OnServerInvoke = function(_player, target)
 	if typeof(target) ~= "Instance" or not target:IsA("Player") then
@@ -881,23 +885,7 @@ local function rollRarity(lucky)
 	return "Common"
 end
 
--- count = 1 or 3. Returns { ok = true, results = { {sword=id, uid=id}, ... } } or { ok = false, msg = "..." }
-function Crates.open(player, crateId, count)
-	count = if count == 3 then 3 else 1
-	if busy[player] then
-		return { ok = false, msg = "Slow down!" }
-	end
-	local crate = type(crateId) == "string" and Config.getCrate(crateId)
-	local d = Data.get(player)
-	if not crate or not d then
-		return { ok = false, msg = "That crate doesn't exist" }
-	end
-	local cost = crate.Price * count
-	if d.Coins < cost then
-		return { ok = false, msg = "You need $" .. cost .. " (you have $" .. d.Coins .. ")" }
-	end
-	busy[player] = true
-	Data.addCoins(player, -cost)
+local function roll(player, crate, count)
 	local lucky = Passes.has(player, "Lucky")
 	local results = {}
 	local good = false
@@ -907,13 +895,68 @@ function Crates.open(player, crateId, count)
 		table.insert(results, { sword = swordId, uid = Data.addItem(player, swordId) })
 		good = good or rarity == "Godly" or rarity == "Legendary"
 	end
-	task.delay(0.5, function()
-		busy[player] = nil
-	end)
 	if good then
 		task.spawn(Data.save, player)
 	end
+	return results
+end
+
+-- BUY 1 with coins. Returns { ok = true, results = {...} } or { ok = false, msg = "..." }
+function Crates.open(player, crateId)
+	if busy[player] then
+		return { ok = false, msg = "Slow down!" }
+	end
+	local crate = type(crateId) == "string" and Config.getCrate(crateId)
+	local d = Data.get(player)
+	if not crate or not d then
+		return { ok = false, msg = "That crate doesn't exist" }
+	end
+	if d.Coins < crate.Price then
+		return { ok = false, msg = "You need $" .. crate.Price .. " (you have $" .. d.Coins .. ")" }
+	end
+	busy[player] = true
+	Data.addCoins(player, -crate.Price)
+	local results = roll(player, crate, 1)
+	task.delay(0.5, function()
+		busy[player] = nil
+	end)
 	return { ok = true, results = results }
+end
+
+-- BUY 3 with Robux (Developer Products). Called from ProcessReceipt.
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+
+function Crates.init(R)
+	MarketplaceService.ProcessReceipt = function(info)
+		local player = Players:GetPlayerByUserId(info.PlayerId)
+		local d = player and Data.get(player)
+		if not d then
+			return Enum.ProductPurchaseDecision.NotProcessedYet -- try again when they're back
+		end
+		-- never grant the same purchase twice
+		d.Receipts = d.Receipts or {}
+		if table.find(d.Receipts, info.PurchaseId) then
+			return Enum.ProductPurchaseDecision.PurchaseGranted
+		end
+		local crate
+		for _, c in ipairs(Config.Crates) do
+			if c.ProductId ~= 0 and c.ProductId == info.ProductId then
+				crate = c
+			end
+		end
+		if not crate then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		local results = roll(player, crate, 3)
+		table.insert(d.Receipts, info.PurchaseId)
+		while #d.Receipts > 50 do
+			table.remove(d.Receipts, 1)
+		end
+		Data.save(player)
+		R.CrateResult:FireClient(player, crate.Id, results)
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
 end
 
 return Crates
@@ -3846,7 +3889,7 @@ local AdminPanel = require(script:WaitForChild("AdminPanel"))
 local player = Players.LocalPlayer
 local folder = ReplicatedStorage:WaitForChild("Remotes")
 local remotes = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult" }) do
 	remotes[name] = folder:WaitForChild(name)
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")
@@ -4415,6 +4458,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local MarketplaceService = game:GetService("MarketplaceService")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -4530,10 +4574,14 @@ function CrateUi.build(gui, remotes, notify)
 			Ui.text(cell, def.Rarity, { Size = UDim2.new(1, 0, 0, 13), Position = UDim2.new(0, 0, 0, 152), Font = Enum.Font.GothamBold, TextColor3 = rc })
 		end
 		bigButton(content, "BUY 1", "$" .. current.Price, BLUE, UDim2.new(0.5, -95, 1, -76), function()
-			CrateUi.open(current, 1)
+			CrateUi.open(current)
 		end)
-		bigButton(content, "BUY 3", "$" .. current.Price * 3, RED, UDim2.new(0.5, 95, 1, -76), function()
-			CrateUi.open(current, 3)
+		bigButton(content, "BUY 3", if current.ProductId ~= 0 then ("R$ " .. current.Robux) else "coming soon", RED, UDim2.new(0.5, 95, 1, -76), function()
+			if current.ProductId ~= 0 then
+				MarketplaceService:PromptProductPurchase(player, current.ProductId)
+			else
+				notify("Robux BUY 3 is coming soon", Ui.Colors.Dim)
+			end
 		end)
 	end
 
@@ -4564,19 +4612,8 @@ function CrateUi.build(gui, remotes, notify)
 		backButton.Visible = true
 	end
 
-	function CrateUi.open(crate, count)
-		if busy then
-			return
-		end
+	local function reveal(crate, res)
 		busy = true
-		local ok, res = pcall(function()
-			return remotes.OpenCrate:InvokeServer(crate.Id, count)
-		end)
-		if not ok or not res or not res.ok then
-			notify(res and res.msg or "Couldn't open the crate", Ui.Colors.Red)
-			busy = false
-			return
-		end
 		for _, c in ipairs(stage:GetChildren()) do
 			c:Destroy()
 		end
@@ -4619,6 +4656,34 @@ function CrateUi.build(gui, remotes, notify)
 		showResult(res.results)
 		busy = false
 	end
+
+	function CrateUi.open(crate)
+		if busy then
+			return
+		end
+		busy = true
+		local ok, res = pcall(function()
+			return remotes.OpenCrate:InvokeServer(crate.Id)
+		end)
+		busy = false
+		if not ok or not res or not res.ok then
+			notify(res and res.msg or "Couldn't open the crate", Ui.Colors.Red)
+			return
+		end
+		reveal(crate, res)
+	end
+
+	-- BUY 3 bought with Robux: the server sends the 3 swords
+	remotes.CrateResult.OnClientEvent:Connect(function(crateId, results)
+		local crate = Config.getCrate(crateId)
+		if not crate then
+			return
+		end
+		current = crate
+		render()
+		Ui.open(frame)
+		task.spawn(reveal, crate, { ok = true, results = results })
+	end)
 
 	for i, crate in ipairs(Config.Crates) do
 		local b = Ui.button(list, "", Color3.fromRGB(30, 37, 74), { Size = UDim2.new(1, -4, 0, 46), LayoutOrder = i }, function()

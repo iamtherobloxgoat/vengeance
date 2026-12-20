@@ -29,7 +29,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
@@ -138,9 +138,10 @@ R.Equip.OnServerEvent:Connect(function(player, uid)
 	end
 end)
 
-R.OpenCrate.OnServerInvoke = function(player, crateId, count)
-	return Crates.open(player, crateId, count)
+R.OpenCrate.OnServerInvoke = function(player, crateId)
+	return Crates.open(player, crateId)
 end
+Crates.init(R)
 
 R.GetProfile.OnServerInvoke = function(_player, target)
 	if typeof(target) ~= "Instance" or not target:IsA("Player") then

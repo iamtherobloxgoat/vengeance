@@ -128,9 +128,9 @@ function TradeUi.build(gui, remotes, notify)
 				end, i)
 			end
 		end
-		myReadyText.Text = if state.myReady then "✓ READY" else ""
+		myReadyText.Text = if state.myReady then "READY" else ""
 		myReadyText.TextColor3 = Ui.Colors.Green
-		theirReadyText.Text = if state.theirReady then "✓ READY" else "not ready"
+		theirReadyText.Text = if state.theirReady then "READY" else "not ready"
 		theirReadyText.TextColor3 = if state.theirReady then Ui.Colors.Green else Ui.Colors.Dim
 		myBox.BackgroundColor3 = if state.myReady then Color3.fromRGB(30, 60, 40) else Ui.Colors.Panel2
 		theirBox.BackgroundColor3 = if state.theirReady then Color3.fromRGB(30, 60, 40) else Ui.Colors.Panel2

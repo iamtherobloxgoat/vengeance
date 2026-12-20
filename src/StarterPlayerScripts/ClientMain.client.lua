@@ -14,6 +14,7 @@ local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Ui = require(script:WaitForChild("Ui"))
+local Glyphs = require(script:WaitForChild("Glyphs"))
 local Inventory = require(script:WaitForChild("Inventory"))
 local CrateUi = require(script:WaitForChild("CrateUi"))
 local VotePanel = require(script:WaitForChild("VotePanel"))
@@ -80,30 +81,42 @@ VotePanel.build(root, remotes, GameState)
 PlayerList.build(root, remotes)
 TradeUi.build(root, remotes, toast)
 
--- Top bar ------------------------------------------------------------------------------------------
-local topBar = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.new(0, 260, 0, 52), Parent = root })
+-- Top bar: square icon buttons ---------------------------------------------------------------------
+local NAVY = Color3.fromRGB(28, 36, 78)
+local topBar = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.new(0, 400, 0, 50), Parent = root })
 Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = topBar })
-local function topButton(order, icon, label, onClick)
-	local b = Ui.button(topBar, "", Color3.fromRGB(28, 34, 70), { Size = UDim2.new(0, 56, 0, 52), LayoutOrder = order, BackgroundTransparency = 0.05 }, onClick)
-	Ui.text(b, icon, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 4) })
-	Ui.text(b, label, { Size = UDim2.new(1, -4, 0, 12), Position = UDim2.new(0, 2, 0, 35), Font = Enum.Font.GothamBlack, TextColor3 = Ui.Colors.Dim })
+local function iconButton(parent, order, draw, onClick)
+	local b = Ui.button(parent, "", NAVY, { Size = UDim2.new(0, 50, 0, 50), LayoutOrder = order }, onClick)
+	b.BackgroundTransparency = 0.05
+	local c = b:FindFirstChildOfClass("UICorner")
+	if c then
+		c.CornerRadius = UDim.new(0, 12)
+	end
+	draw(b)
 	return b
 end
-topButton(1, "🎒", "SWORDS", function()
+iconButton(topBar, 1, function(b)
+	Glyphs.swords(b, 26, Color3.new(1, 1, 1))
+end, function()
 	Ui.toggle(inventory)
 end)
-topButton(2, "📦", "CRATES", function()
+iconButton(topBar, 2, function(b)
+	Glyphs.crate(b, 26, Color3.new(1, 1, 1))
+end, function()
 	Ui.toggle(crates)
 end)
-topButton(3, "🛒", "SHOP", function()
+iconButton(topBar, 3, function(b)
+	Glyphs.bag(b, 26, Color3.new(1, 1, 1))
+end, function()
 	Ui.toggle(shop)
 end)
 local admin
 local function setupAdmin()
 	if player:GetAttribute("IsAdmin") and not admin then
 		admin = AdminPanel.build(root, remotes)
-		topBar.Size = UDim2.new(0, 330, 0, 52)
-		topButton(4, "🛠️", "ADMIN", function()
+		iconButton(topBar, 4, function(b)
+			Glyphs.gear(b, 26, Color3.new(1, 1, 1), NAVY)
+		end, function()
 			Ui.toggle(admin)
 		end)
 	end
@@ -111,10 +124,38 @@ end
 setupAdmin()
 player:GetAttributeChangedSignal("IsAdmin"):Connect(setupAdmin)
 
+-- Autoclicker (top right, next to the money) --------------------------------------------------------
+local autoOn = false
+local autoButton = iconButton(root, 0, function(b)
+	Glyphs.cursor(b, 26, Color3.new(1, 1, 1))
+end, nil)
+autoButton.AnchorPoint = Vector2.new(1, 0)
+autoButton.Position = UDim2.new(1, -152, 0, 10)
+local autoStroke = Ui.stroke(autoButton, Color3.fromRGB(70, 220, 120), 2)
+autoStroke.Enabled = false
+autoButton.Activated:Connect(function()
+	autoOn = not autoOn
+	autoStroke.Enabled = autoOn
+	autoButton.BackgroundColor3 = if autoOn then Color3.fromRGB(30, 90, 60) else NAVY
+	toast(if autoOn then "Autoclicker ON" else "Autoclicker OFF", if autoOn then Ui.Colors.Green else Ui.Colors.Dim)
+end)
+task.spawn(function()
+	while true do
+		task.wait(0.12)
+		if autoOn then
+			local char = player.Character
+			local tool = char and char:FindFirstChildOfClass("Tool")
+			if tool then
+				tool:Activate()
+			end
+		end
+	end
+end)
+
 -- Money (top right) ---------------------------------------------------------------------------------
-local money = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.new(0, 130, 0, 42), BackgroundColor3 = Color3.fromRGB(28, 34, 70), Parent = root })
+local money = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.new(0, 130, 0, 50), BackgroundColor3 = NAVY, Parent = root })
 Ui.corner(money, 12)
-local moneyText = Ui.text(money, "$0", { Size = UDim2.new(1, -16, 1, -12), Position = UDim2.new(0, 8, 0, 6), Font = Enum.Font.Montserrat, TextColor3 = Color3.fromRGB(120, 255, 120) })
+local moneyText = Ui.text(money, "$0", { Size = UDim2.new(1, -20, 1, -20), Position = UDim2.new(0, 10, 0, 10), Font = Enum.Font.Montserrat, TextColor3 = Color3.new(1, 1, 1) })
 local function updateMoney()
 	moneyText.Text = "$" .. tostring(player:GetAttribute("Coins") or 0)
 end
@@ -269,7 +310,7 @@ local function setSpectate(p)
 	local cam = workspace.CurrentCamera
 	if p and p.Character then
 		cam.CameraSubject = p.Character:FindFirstChildOfClass("Humanoid")
-		specName.Text = "👁 " .. p.Name
+		specName.Text = "SPECTATING  " .. string.upper(p.Name)
 		specBar.Visible = true
 	else
 		spectating = nil
@@ -297,7 +338,7 @@ end)
 Ui.button(specBar, "▶", Ui.Colors.Panel2, { Size = UDim2.new(0, 44, 0, 38), Position = UDim2.new(1, -50, 0, 6) }, function()
 	cycle(1)
 end)
-local eye = Ui.button(root, "👁", Color3.fromRGB(28, 34, 70), { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -230), Size = UDim2.new(0, 52, 0, 52) }, function()
+local eye = Ui.button(root, "", NAVY, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -230), Size = UDim2.new(0, 50, 0, 50) }, function()
 	if spectating then
 		setSpectate(nil)
 	elseif player:GetAttribute("Alive") then
@@ -306,7 +347,7 @@ local eye = Ui.button(root, "👁", Color3.fromRGB(28, 34, 70), { AnchorPoint = 
 		cycle(1)
 	end
 end)
-local _ = eye
+Glyphs.eye(eye, 28, Color3.new(1, 1, 1))
 RunService.Heartbeat:Connect(function()
 	if spectating and (not spectating.Parent or not spectating:GetAttribute("Alive") or player:GetAttribute("Alive")) then
 		local list = aliveList()

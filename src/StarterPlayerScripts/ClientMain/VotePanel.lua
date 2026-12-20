@@ -10,8 +10,6 @@ local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local VotePanel = {}
 
-local MODE_ICON = { FTF = "🌪️", Teams = "🛡️", FFA = "⚔️", Duos = "👥" }
-local MAP_ICON = { Beach = "🏖️", Castle = "🏰", Volcano = "🌋", ["Snowy Peaks"] = "❄️", ["Neon City"] = "🌃", ["Jungle Temple"] = "🗿" }
 
 function VotePanel.build(gui, remotes, GameState)
 	local panel = Ui.make("Frame", {
@@ -24,11 +22,11 @@ function VotePanel.build(gui, remotes, GameState)
 		Parent = gui,
 	})
 	Ui.corner(panel, 16)
-	Ui.stroke(panel, Ui.Colors.Gold, 2)
-	Ui.text(panel, "VOTE FOR A MODE", { Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 0, 6), Font = Enum.Font.GothamBlack, TextColor3 = Ui.Colors.Gold })
+	Ui.stroke(panel, Ui.Colors.Stroke, 1.5)
+	Ui.text(panel, "VOTE MODE", { Size = UDim2.new(1, -20, 0, 16), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.Montserrat, TextColor3 = Ui.Colors.Dim })
 	local modeRow = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 88), Position = UDim2.new(0, 10, 0, 28), Parent = panel })
 	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = modeRow })
-	Ui.text(panel, "VOTE FOR A MAP", { Size = UDim2.new(1, -20, 0, 16), Position = UDim2.new(0, 10, 0, 122), Font = Enum.Font.GothamBlack, TextColor3 = Ui.Colors.Gold })
+	Ui.text(panel, "VOTE MAP", { Size = UDim2.new(1, -20, 0, 14), Position = UDim2.new(0, 10, 0, 123), Font = Enum.Font.Montserrat, TextColor3 = Ui.Colors.Dim })
 	local mapRow = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 56), Position = UDim2.new(0, 10, 0, 144), Parent = panel })
 	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = mapRow })
 
@@ -70,8 +68,9 @@ function VotePanel.build(gui, remotes, GameState)
 					remotes.Vote:FireServer("Mode", o.Id)
 				end
 			end)
-			Ui.text(b, MODE_ICON[o.Id] or "⚔️", { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 4) })
-			Ui.text(b, def.Name, { Size = UDim2.new(1, -8, 0, 18), Position = UDim2.new(0, 4, 0, 34), Font = Enum.Font.GothamBlack, TextColor3 = def.Color })
+			local accent = Ui.make("Frame", { Size = UDim2.new(1, -24, 0, 4), Position = UDim2.new(0, 12, 0, 12), BackgroundColor3 = def.Color, Parent = b })
+			Ui.corner(accent, 2)
+			Ui.text(b, string.upper(def.Name), { Size = UDim2.new(1, -12, 0, 18), Position = UDim2.new(0, 6, 0, 28), Font = Enum.Font.Montserrat, TextColor3 = Ui.Colors.Text })
 			local sub = Ui.text(b, if o.Enabled then "0 votes" else ("Needs " .. def.MinPlayers .. " players"), { Size = UDim2.new(1, -8, 0, 13), Position = UDim2.new(0, 4, 0, 56), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
 			local stroke = Ui.stroke(b, def.Color, 1.5)
 			if not o.Enabled then
@@ -84,7 +83,7 @@ function VotePanel.build(gui, remotes, GameState)
 				myVote.Map = name
 				remotes.Vote:FireServer("Map", name)
 			end)
-			Ui.text(b, (MAP_ICON[name] or "🗺️") .. " " .. name, { Size = UDim2.new(1, -10, 0, 22), Position = UDim2.new(0, 5, 0, 6), Font = Enum.Font.GothamBlack })
+			Ui.text(b, string.upper(name), { Size = UDim2.new(1, -10, 0, 22), Position = UDim2.new(0, 5, 0, 6), Font = Enum.Font.GothamBlack })
 			local sub = Ui.text(b, "0 votes", { Size = UDim2.new(1, -10, 0, 13), Position = UDim2.new(0, 5, 0, 32), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
 			local stroke = Ui.stroke(b, Ui.Colors.Stroke, 1.5)
 			cards.Map[name] = { button = b, sub = sub, stroke = stroke, enabled = true }
@@ -107,9 +106,9 @@ function VotePanel.build(gui, remotes, GameState)
 				end
 				local mine = myVote[kind] == id
 				card.stroke.Thickness = if mine then 3 else 1.5
-				card.button.BackgroundColor3 = if mine then Color3.fromRGB(60, 55, 30) else Ui.Colors.Panel2
+				card.button.BackgroundColor3 = if mine then Color3.fromRGB(52, 64, 130) else Ui.Colors.Panel2
 				if kind == "Map" then
-					card.stroke.Color = if mine then Ui.Colors.Gold else Ui.Colors.Stroke
+					card.stroke.Color = if mine then Ui.Colors.Text else Ui.Colors.Stroke
 				end
 			end
 		end

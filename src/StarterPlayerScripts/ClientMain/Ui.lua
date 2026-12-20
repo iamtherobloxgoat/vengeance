@@ -6,17 +6,17 @@ local TweenService = game:GetService("TweenService")
 local Ui = {}
 
 Ui.Colors = {
-	Panel = Color3.fromRGB(22, 22, 30),
-	Panel2 = Color3.fromRGB(34, 34, 46),
-	Stroke = Color3.fromRGB(70, 70, 95),
+	Panel = Color3.fromRGB(24, 30, 64),
+	Panel2 = Color3.fromRGB(36, 44, 92),
+	Stroke = Color3.fromRGB(58, 70, 130),
 	Gold = Color3.fromRGB(255, 200, 60),
-	Text = Color3.fromRGB(240, 240, 248),
-	Dim = Color3.fromRGB(160, 160, 180),
-	Green = Color3.fromRGB(70, 200, 110),
-	Red = Color3.fromRGB(230, 70, 70),
-	Purple = Color3.fromRGB(170, 100, 255),
+	Text = Color3.fromRGB(240, 242, 255),
+	Dim = Color3.fromRGB(150, 160, 205),
+	Green = Color3.fromRGB(60, 200, 110),
+	Red = Color3.fromRGB(235, 70, 80),
+	Purple = Color3.fromRGB(150, 90, 255),
 	Orange = Color3.fromRGB(255, 150, 40),
-	Blue = Color3.fromRGB(70, 140, 255),
+	Blue = Color3.fromRGB(70, 130, 255),
 }
 
 function Ui.make(class, props, children)
@@ -114,20 +114,22 @@ function Ui.window(gui, title, size)
 		ZIndex = 10,
 		Parent = gui,
 	})
-	Ui.corner(frame, 16)
-	Ui.stroke(frame, Ui.Colors.Stroke, 2)
+	Ui.corner(frame, 18)
+	Ui.stroke(frame, Ui.Colors.Stroke, 1.5)
 	Ui.make("UIScale", { Name = "PopScale", Parent = frame })
 	Ui.text(frame, title, {
 		Size = UDim2.new(1, -80, 0, 34),
 		Position = UDim2.new(0, 18, 0, 10),
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = Ui.Colors.Gold,
+		Font = Enum.Font.Montserrat,
+		TextColor3 = Ui.Colors.Text,
 		ZIndex = 11,
 	})
-	local close = Ui.button(frame, "X", Ui.Colors.Red, {
-		Size = UDim2.new(0, 38, 0, 38),
-		Position = UDim2.new(1, -48, 0, 8),
+	local close = Ui.button(frame, "X", Ui.Colors.Panel2, {
+		Size = UDim2.new(0, 36, 0, 36),
+		Position = UDim2.new(1, -46, 0, 9),
+		Font = Enum.Font.GothamBold,
+		TextColor3 = Ui.Colors.Dim,
 		ZIndex = 12,
 	})
 	close.Activated:Connect(function()

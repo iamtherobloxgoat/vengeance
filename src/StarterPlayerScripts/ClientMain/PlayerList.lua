@@ -24,7 +24,7 @@ function PlayerList.build(gui, remotes)
 	-- the list --------------------------------------------------------------------------
 	local box = Ui.make("Frame", {
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 62),
+		Position = UDim2.new(1, -12, 0, 70),
 		Size = UDim2.new(0, 230, 0, 30),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Ui.Colors.Panel,
@@ -103,7 +103,7 @@ function PlayerList.build(gui, remotes)
 		table.sort(list, function(a, b)
 			return (a:GetAttribute("Wins") or 0) > (b:GetAttribute("Wins") or 0)
 		end)
-		headerText.Text = (if open then "▼ " else "▶ ") .. "PLAYERS <font color=\"#9999bb\">(" .. #list .. ")</font>   <font color=\"#ff6666\">K</font>  <font color=\"#ffd23c\">W</font>"
+		headerText.Text = "PLAYERS <font color=\"#9999bb\">(" .. #list .. ")</font>   <font color=\"#ff6666\">K</font>  <font color=\"#ffd23c\">W</font>"
 		for i, p in ipairs(list) do
 			if not rows[p] then
 				makeRow(p)
@@ -114,7 +114,7 @@ function PlayerList.build(gui, remotes)
 			r.stat.Text = string.format('<font color="#ff6666">%d</font>   <font color="#ffd23c">%d</font>', p:GetAttribute("Kills") or 0, p:GetAttribute("Wins") or 0)
 			local alive = p:GetAttribute("Alive")
 			r.name.TextColor3 = if p == me then Ui.Colors.Gold elseif alive then Color3.fromRGB(140, 255, 140) else Ui.Colors.Text
-			r.name.Text = (if alive then "⚔ " else "") .. p.Name
+			r.name.Text = p.Name
 		end
 	end
 

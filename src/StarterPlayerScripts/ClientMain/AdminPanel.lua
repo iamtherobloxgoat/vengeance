@@ -8,17 +8,17 @@ local Ui = require(script.Parent:WaitForChild("Ui"))
 local AdminPanel = {}
 
 local COMMANDS = {
-	{ "ForceStart", "▶️ Force start round" },
-	{ "EndRound", "🏁 End round" },
-	{ "Coins", "💵 Give coins" },
-	{ "GiveSword", "⚔️ Give sword (name)" },
-	{ "Heal", "💚 Heal" },
-	{ "Kill", "💀 Kill" },
-	{ "God", "🛡️ God mode" },
-	{ "Bring", "🧲 Bring" },
-	{ "Goto", "🚀 Go to" },
-	{ "Kick", "👢 Kick" },
-	{ "Announce", "📢 Announce" },
+	{ "ForceStart", "Force start" },
+	{ "EndRound", "End round" },
+	{ "Coins", "Give coins" },
+	{ "GiveSword", "Give sword (name)" },
+	{ "Heal", "Heal" },
+	{ "Kill", "Kill" },
+	{ "God", "God mode" },
+	{ "Bring", "Bring" },
+	{ "Goto", "Go to" },
+	{ "Kick", "Kick" },
+	{ "Announce", "Announce" },
 }
 
 function AdminPanel.build(gui, remotes)

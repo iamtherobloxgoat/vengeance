@@ -139,7 +139,8 @@ function Round.onCharacter(player, character)
 		character:PivotTo(cf)
 		giveSword(player, character)
 	else
-		character:PivotTo(Lobby.Spawns[rng:NextInteger(1, #Lobby.Spawns)])
+		local spawns = Lobby.Spawns
+		character:PivotTo(if #spawns > 0 then spawns[rng:NextInteger(1, #spawns)] else CFrame.new(0, 10, 100))
 	end
 end
 

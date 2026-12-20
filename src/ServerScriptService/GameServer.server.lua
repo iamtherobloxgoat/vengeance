@@ -43,8 +43,11 @@ end
 folder.Parent = ReplicatedStorage
 
 -- World ---------------------------------------------------------------------------------
-Lobby.build()
 Round.init(R)
+local lobbyOk, lobbyErr = pcall(Lobby.build)
+if not lobbyOk then
+	warn("[GameServer] Lobby.build failed: " .. tostring(lobbyErr))
+end
 Trading.init(R)
 Leaderboards.start()
 Swords.onHit = function(attacker, _victim, damage, position)

@@ -35,8 +35,9 @@ pcall(function()
 end)
 
 local gui = Ui.make("ScreenGui", { Name = "VengeanceHud", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
-local uiScale = Ui.make("UIScale", { Parent = gui })
-local root = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = gui })
+-- root is sized in "design pixels" and scaled around the screen centre, so it always fits exactly
+local root = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Parent = gui })
+local uiScale = Ui.make("UIScale", { Parent = root })
 local function rescale()
 	local v = workspace.CurrentCamera.ViewportSize
 	uiScale.Scale = math.clamp(math.min(v.X / 1000, v.Y / 560), 0.55, 1.25)

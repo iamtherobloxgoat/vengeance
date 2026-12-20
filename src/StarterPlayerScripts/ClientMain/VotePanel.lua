@@ -15,8 +15,8 @@ local MAP_ICON = { Beach = "🏖️", Castle = "🏰", Volcano = "🌋", ["Snowy
 
 function VotePanel.build(gui, remotes, GameState)
 	local panel = Ui.make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -14),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.56, 0),
 		Size = UDim2.new(0, 560, 0, 214),
 		BackgroundColor3 = Ui.Colors.Panel,
 		BackgroundTransparency = 0.08,

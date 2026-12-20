@@ -227,7 +227,6 @@ function Lobby.build()
 	folder = Instance.new("Folder")
 	folder.Name = "Lobby"
 	folder.Parent = workspace
-	workspace.FallenPartsDestroyHeight = -150
 
 	guard("section 1", function()
 		local floor = part({ Name = "Floor", Size = Vector3.new(360, 4, 360), CFrame = CFrame.new(0, -2, 0), Color = Color3.fromRGB(70, 160, 70), Material = Enum.Material.Plastic })

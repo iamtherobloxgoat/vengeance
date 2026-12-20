@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX0000001A"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBX0000001B"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[-- SwordConfig (ModuleScript in ReplicatedStorage)
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX0000001A"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedStorage" referent="RBX0000001B"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[-- SwordConfig (ModuleScript in ReplicatedStorage)
 -- Every number and name that shapes the game lives here. Tweak freely.
 
 local Config = {}
@@ -1657,7 +1657,6 @@ function Lobby.build()
 	folder = Instance.new("Folder")
 	folder.Name = "Lobby"
 	folder.Parent = workspace
-	workspace.FallenPartsDestroyHeight = -150
 
 	guard("section 1", function()
 		local floor = part({ Name = "Floor", Size = Vector3.new(360, 4, 360), CFrame = CFrame.new(0, -2, 0), Color = Color3.fromRGB(70, 160, 70), Material = Enum.Material.Plastic })

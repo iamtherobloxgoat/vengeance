@@ -60,7 +60,7 @@ def main():
     sss = scripts_in(os.path.join(SRC, "ServerScriptService"), ".server.lua", "Script")
     sps = scripts_in(os.path.join(SRC, "StarterPlayerScripts"), ".client.lua", "LocalScript")
     body = (
-        item("Workspace", "Workspace", extra='<bool name="StreamingEnabled">false</bool>')
+        item("Workspace", "Workspace", extra='<bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float>')
         + item("ReplicatedStorage", "ReplicatedStorage", children=rs)
         + item("ServerScriptService", "ServerScriptService", children=sss)
         + item("StarterPlayer", "StarterPlayer", children=item("StarterPlayerScripts", "StarterPlayerScripts", children=sps))

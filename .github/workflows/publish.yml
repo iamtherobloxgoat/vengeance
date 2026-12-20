@@ -1,4 +1,4 @@
-# Builds "Blade Clash.rbxlx" from src/ and uploads it to your Roblox game.
+# Builds "Vengeance.rbxlx" from src/ and uploads it to your Roblox game.
 # Run it from the Actions tab > "Publish to Roblox" > Run workflow.
 # Needs a repo secret called ROBLOX_API_KEY (Settings > Secrets and variables > Actions)
 # with "universe-places:write" permission for this experience.
@@ -24,7 +24,7 @@ jobs:
             "https://apis.roblox.com/universes/v1/$UNIVERSE_ID/places/$PLACE_ID/versions?versionType=Published" \
             -H "x-api-key: $ROBLOX_API_KEY" \
             -H "Content-Type: application/xml" \
-            --data-binary @"Blade Clash.rbxlx")
+            --data-binary @"Vengeance.rbxlx")
           cat resp.txt; echo
           echo "Roblox answered: HTTP $code"
           test "$code" = "200"

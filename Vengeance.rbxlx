@@ -3,7 +3,7 @@
 
 local Config = {}
 
-Config.GameName = "BLADE CLASH"
+Config.GameName = "VENGEANCE"
 
 -- Player ---------------------------------------------------------------------
 Config.PlayerHealth = 100
@@ -211,7 +211,7 @@ Config.TestPassesInStudio = false
 Config.Admins = { Usernames = { "abitenvy" }, UserIds = {}, GroupRank = 255 }
 
 -- Saving -----------------------------------------------------------------------------------------
-Config.DataStoreName = "BladeClash_v2"
+Config.DataStoreName = "Vengeance_v1"
 Config.LeaderboardRefresh = 60
 
 return Config
@@ -318,7 +318,7 @@ end
 
 return SwordModel
 ]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX0000001C"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX0000000F"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
--- Starts Blade Clash: builds the lobby, makes the remotes, forces R6 and wires every module.
+-- Starts Vengeance: builds the lobby, makes the remotes, forces R6 and wires every module.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -3427,7 +3427,7 @@ pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) -- we have our own list
 end)
 
-local gui = Ui.make("ScreenGui", { Name = "BladeClashHud", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
+local gui = Ui.make("ScreenGui", { Name = "VengeanceHud", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
 local uiScale = Ui.make("UIScale", { Parent = gui })
 local root = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = gui })
 local function rescale()

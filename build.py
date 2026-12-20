@@ -1,4 +1,4 @@
-"""Builds "Blade Clash.rbxlx" from the scripts in src/.
+"""Builds "Vengeance.rbxlx" from the scripts in src/.
 Run: python3 build.py   (the GitHub publish workflow runs this for you)
 
 Layout:
@@ -12,7 +12,7 @@ from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
-OUT = os.path.join(ROOT, "Blade Clash.rbxlx")
+OUT = os.path.join(ROOT, "Vengeance.rbxlx")
 
 _ref = itertools.count(1)
 

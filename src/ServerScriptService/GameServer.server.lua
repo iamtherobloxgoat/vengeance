@@ -1,5 +1,5 @@
 -- GameServer (Script in ServerScriptService)
--- Starts Blade Clash: builds the lobby, makes the remotes, forces R6 and wires every module.
+-- Starts Vengeance: builds the lobby, makes the remotes, forces R6 and wires every module.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

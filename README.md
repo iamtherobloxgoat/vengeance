@@ -1,4 +1,4 @@
-# Blade Clash — classic Roblox sword fighting
+# Vengeance — classic Roblox sword fighting
 
 Round-based classic sword fights. Everyone waits in the lobby, votes on a mode and a map, gets teleported, gets a 10 second grace period, then fights until one player or team is left.
 
@@ -60,4 +60,4 @@ The owner and **abitenvy**: force start (even alone), end round, give coins, giv
 ## Publishing (no computer needed)
 1. Fill in `UNIVERSE_ID` and `PLACE_ID` in `.github/workflows/publish.yml`.
 2. Add the repo secret `ROBLOX_API_KEY` (Open Cloud key with `universe-places:write` for this game).
-3. Actions → **Publish to Roblox** → Run workflow. It rebuilds `Blade Clash.rbxlx` from `src/` and uploads it.
+3. Actions → **Publish to Roblox** → Run workflow. It rebuilds `Vengeance.rbxlx` from `src/` and uploads it.

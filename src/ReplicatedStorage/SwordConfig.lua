@@ -3,7 +3,7 @@
 
 local Config = {}
 
-Config.GameName = "BLADE CLASH"
+Config.GameName = "VENGEANCE"
 
 -- Player ---------------------------------------------------------------------
 Config.PlayerHealth = 100
@@ -211,7 +211,7 @@ Config.TestPassesInStudio = false
 Config.Admins = { Usernames = { "abitenvy" }, UserIds = {}, GroupRank = 255 }
 
 -- Saving -----------------------------------------------------------------------------------------
-Config.DataStoreName = "BladeClash_v2"
+Config.DataStoreName = "Vengeance_v1"
 Config.LeaderboardRefresh = 60
 
 return Config

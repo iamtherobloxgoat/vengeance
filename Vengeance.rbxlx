@@ -216,126 +216,85 @@ Config.LeaderboardRefresh = 60
 
 return Config
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">SwordModel</string><ProtectedString name="Source"><![CDATA[-- SwordModel (ModuleScript in ReplicatedStorage)
--- Builds the look of any sword, welded to a Handle part. Modern style:
--- a dark steel blade with a pointed tip, a coloured glowing edge and crossguard,
--- a wrapped grip and pommel. Higher rarities get trails, an aura and particles.
--- The blade points along the Handle's +Z axis; the grip is at the -Z end.
+-- Every sword is the classic Roblox sword (Roblox's own built-in sword mesh and texture),
+-- tinted in the sword's colour. Higher rarities add a swing trail, a glow and sparkles.
+-- The handle is 1 x 0.8 x 4 like the original; the blade points along +Z.
 
 local Config = require(script.Parent:WaitForChild("SwordConfig"))
 
 local SwordModel = {}
 
-local STEEL = Color3.fromRGB(38, 40, 48)
-local GRIP = Color3.fromRGB(22, 22, 26)
+SwordModel.MESH = "rbxasset://fonts/sword.mesh"
+SwordModel.TEXTURE = "rbxasset://textures/SwordTexture.png"
+SwordModel.HANDLE_SIZE = Vector3.new(1, 0.8, 4)
 
-local function weld(handle, inst, offset)
-	inst.CanCollide = false
-	inst.CanQuery = false
-	inst.CanTouch = false
-	inst.Massless = true
-	inst.CastShadow = false
-	inst.CFrame = handle.CFrame * offset
-	local w = Instance.new("WeldConstraint")
-	w.Part0 = handle
-	w.Part1 = inst
-	w.Parent = inst
-	inst.Parent = handle
-	return inst
-end
-
-local function part(handle, offset, props, class)
-	local p = Instance.new(class or "Part")
-	p.TopSurface = Enum.SurfaceType.Smooth
-	p.BottomSurface = Enum.SurfaceType.Smooth
-	for k, v in pairs(props) do
-		(p :: any)[k] = v
+-- colour multiplier for the texture (1,1,1 = the normal grey classic sword)
+function SwordModel.tint(def)
+	if def.Id == "Classic" then
+		return Vector3.new(1, 1, 1)
 	end
-	return weld(handle, p, offset)
+	local c = def.Blade
+	local m = math.max(c.R, c.G, c.B, 0.01)
+	return Vector3.new(c.R / m, c.G / m, c.B / m) * 1.15
 end
 
-function SwordModel.decorate(handle, def)
-	local L = Config.Combat.Length
-	local H = L + 1.2
+-- handle: the part to dress. scale: 1 for the sword in your hand, bigger for displays.
+function SwordModel.decorate(handle, def, scale)
+	scale = scale or 1
 	local order = Config.Rarities[def.Rarity].Order
-	local accent = def.Blade
-	local second = def.Guard
-	local plain = def.Id == "Classic" or order == 1
+	handle.Size = SwordModel.HANDLE_SIZE * scale
+	handle.Transparency = 0
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.FileMesh
+	mesh.MeshId = SwordModel.MESH
+	mesh.TextureId = SwordModel.TEXTURE
+	mesh.Scale = Vector3.new(1, 1, 1) * scale
+	mesh.VertexColor = SwordModel.tint(def)
+	mesh.Parent = handle
 
-	local bladeColor = if plain then Color3.fromRGB(175, 180, 190) else STEEL
-	local bladeMat = if plain then Enum.Material.Metal else Enum.Material.SmoothPlastic
-	local bladeLen = L - 0.5
-	local bladeZ = -H / 2 + 1.25 + bladeLen / 2
-
-	-- blade (thin and flat) with a darker fuller down the middle
-	local blade = part(handle, CFrame.new(0, 0, bladeZ), { Name = "Blade", Size = Vector3.new(0.36, 0.07, bladeLen), Color = bladeColor, Material = bladeMat, Reflectance = if plain then 0.2 else 0.05 })
-	part(handle, CFrame.new(0, 0, bladeZ - 0.1), { Name = "Fuller", Size = Vector3.new(0.1, 0.075, bladeLen * 0.8), Color = if plain then Color3.fromRGB(130, 135, 145) else Color3.fromRGB(20, 20, 26), Material = Enum.Material.SmoothPlastic })
-	-- pointed tip: two diamonds (squares turned 45 degrees) taper the end to a point
-	local tipZ = bladeZ + bladeLen / 2
-	part(handle, CFrame.new(0, 0, tipZ) * CFrame.Angles(0, math.rad(45), 0), { Name = "TipA", Size = Vector3.new(0.255, 0.07, 0.255), Color = bladeColor, Material = bladeMat })
-	part(handle, CFrame.new(0, 0, tipZ + 0.13) * CFrame.Angles(0, math.rad(45), 0), { Name = "TipB", Size = Vector3.new(0.17, 0.068, 0.17), Color = bladeColor, Material = bladeMat })
-	-- glowing edge on one side of the blade (not on plain swords)
-	if not plain then
-		part(handle, CFrame.new(0.19, 0, bladeZ), { Name = "Edge", Size = Vector3.new(0.05, 0.05, bladeLen), Color = accent, Material = Enum.Material.Neon })
-		if order >= 3 then
-			part(handle, CFrame.new(-0.19, 0, bladeZ), { Name = "Edge2", Size = Vector3.new(0.04, 0.04, bladeLen), Color = second, Material = Enum.Material.Neon, Transparency = 0.2 })
-		end
-	end
-
-	-- crossguard: a slim bar with rounded ends
-	local guardZ = -H / 2 + 1.1
-	local guardW = if order >= 4 then 1.5 else 1.15
-	local guardColor = if plain then Color3.fromRGB(120, 90, 50) else accent
-	local guardMat = if order >= 2 then Enum.Material.Neon else Enum.Material.Metal
-	part(handle, CFrame.new(0, 0, guardZ), { Name = "Guard", Size = Vector3.new(guardW, 0.12, 0.16), Color = guardColor, Material = guardMat })
-	for _, side in ipairs({ -1, 1 }) do
-		part(handle, CFrame.new(side * guardW / 2, 0, guardZ), { Name = "GuardEnd", Shape = Enum.PartType.Ball, Size = Vector3.new(0.2, 0.2, 0.2), Color = guardColor, Material = guardMat })
-	end
-	part(handle, CFrame.new(0, 0, guardZ + 0.05), { Name = "Ricasso", Size = Vector3.new(0.42, 0.1, 0.12), Color = GRIP, Material = Enum.Material.Metal })
-
-	-- wrapped grip and pommel
-	part(handle, CFrame.new(0, 0, -H / 2 + 0.55) * CFrame.Angles(0, math.rad(90), 0), { Name = "Grip", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.85, 0.2, 0.2), Color = GRIP, Material = Enum.Material.Fabric })
-	for i = 0, 2 do
-		part(handle, CFrame.new(0, 0, -H / 2 + 0.25 + i * 0.3) * CFrame.Angles(0, math.rad(90), 0), { Name = "Wrap", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 0.23, 0.23), Color = if plain then Color3.fromRGB(90, 70, 45) else second, Material = Enum.Material.SmoothPlastic })
-	end
-	part(handle, CFrame.new(0, 0, -H / 2 + 0.05), { Name = "Pommel", Shape = Enum.PartType.Ball, Size = Vector3.new(0.26, 0.26, 0.26), Color = guardColor, Material = guardMat })
-
-	-- effects by rarity
 	if order >= 2 then
 		local a0 = Instance.new("Attachment")
-		a0.Position = Vector3.new(0, 0, -bladeLen / 2 + 0.2)
-		a0.Parent = blade
+		a0.Name = "TrailBottom"
+		a0.Position = Vector3.new(0, 0, -0.6) * scale
+		a0.Parent = handle
 		local a1 = Instance.new("Attachment")
-		a1.Position = Vector3.new(0, 0, bladeLen / 2 + 0.2)
-		a1.Parent = blade
+		a1.Name = "TrailTop"
+		a1.Position = Vector3.new(0, 0, 2) * scale
+		a1.Parent = handle
 		local trail = Instance.new("Trail")
 		trail.Attachment0 = a0
 		trail.Attachment1 = a1
 		trail.Lifetime = 0.08 + order * 0.04
-		trail.Color = ColorSequence.new(accent, second)
-		trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, if order >= 4 then 0.15 else 0.55), NumberSequenceKeypoint.new(1, 1) })
+		trail.Color = ColorSequence.new(def.Blade, def.Guard)
+		trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, if order >= 4 then 0.2 else 0.55), NumberSequenceKeypoint.new(1, 1) })
 		trail.LightEmission = 1
 		trail.FaceCamera = true
-		trail.Parent = blade
+		trail.Parent = handle
 	end
 	if order >= 4 then
 		local light = Instance.new("PointLight")
-		light.Color = accent
-		light.Range = if order == 5 then 10 else 6
-		light.Brightness = if order == 5 then 1.6 else 0.9
-		light.Parent = blade
+		light.Color = def.Blade
+		light.Range = (if order == 5 then 10 else 6) * scale
+		light.Brightness = if order == 5 then 1.5 else 0.8
+		light.Parent = handle
+		local s = Instance.new("Sparkles")
+		s.SparkleColor = def.Blade
+		s.Parent = handle
+	end
+	if order == 5 then
 		local pe = Instance.new("ParticleEmitter")
 		pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		pe.Color = ColorSequence.new(accent, second)
+		pe.Color = ColorSequence.new(def.Blade, def.Guard)
 		pe.LightEmission = 1
-		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, if order == 5 then 0.3 else 0.18), NumberSequenceKeypoint.new(1, 0) })
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3 * scale), NumberSequenceKeypoint.new(1, 0) })
 		pe.Transparency = NumberSequence.new(0.1, 1)
 		pe.Lifetime = NumberRange.new(0.4, 0.8)
-		pe.Rate = if order == 5 then 30 else 10
+		pe.Rate = 25
 		pe.Speed = NumberRange.new(0.3, 1)
 		pe.SpreadAngle = Vector2.new(180, 180)
-		pe.Parent = blade
+		pe.Parent = handle
 	end
-	return blade
+	return handle
 end
 
 return SwordModel
@@ -1610,35 +1569,77 @@ end
 local function bigSword(def, center, scale)
 	local holder = Instance.new("Model")
 	holder.Name = "Display"
-	holder:SetAttribute("Spin", 0.7)
+	holder:SetAttribute("Spin", 0.8)
 	holder:SetAttribute("Bob", true)
 	holder.Parent = folder
-	local handle = part({ Name = "Handle", Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CanCollide = false, CFrame = CFrame.new() }, holder)
-	SwordModel.decorate(handle, def)
-	-- scale up and pose: blade pointing up, tilted
-	local pose = CFrame.new(center) * CFrame.Angles(math.rad(-70), 0, math.rad(20))
-	for _, d in ipairs(handle:GetDescendants()) do
-		if d:IsA("WeldConstraint") then
-			d:Destroy()
-		end
-	end
-	for _, d in ipairs(handle:GetChildren()) do
-		if d:IsA("BasePart") then
-			local rel = d.CFrame
-			d.Size *= scale
-			d.CFrame = pose * (CFrame.new(rel.Position * scale) * rel.Rotation)
-			d.Anchored = true
-			d.Parent = holder
-			for _, a in ipairs(d:GetChildren()) do
-				if a:IsA("Attachment") then
-					a.Position *= scale
-				end
-			end
-		end
-	end
-	handle.CFrame = pose
+	-- blade pointing up, slightly tilted
+	local handle = part({ Name = "Handle", CanCollide = false, CFrame = CFrame.new(center) * CFrame.Angles(math.rad(-90), 0, math.rad(15)) }, holder)
+	handle.CanQuery = false
+	SwordModel.decorate(handle, def, scale)
 	holder.PrimaryPart = handle
 	return holder
+end
+
+local function billboard(parent, lines, offset, size)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = size
+	bb.StudsOffset = offset
+	bb.MaxDistance = 90
+	bb.LightInfluence = 0
+	bb.Parent = parent
+	local y = 0
+	for _, l in ipairs(lines) do
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.fromScale(1, l.h)
+		t.Position = UDim2.fromScale(0, y)
+		t.Text = l.text
+		t.Font = l.font or Enum.Font.Montserrat
+		t.TextScaled = true
+		t.TextColor3 = l.color
+		t.TextStrokeTransparency = 0.5
+		t.Parent = bb
+		y += l.h
+	end
+	return bb
+end
+
+-- a chest: dark body with glowing trim, a lid propped open and light pouring out
+local function chest(pos, color)
+	local dark = Color3.fromRGB(30, 28, 44)
+	local body = part({ Name = "Chest", Size = Vector3.new(5, 3, 3.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.5, 0)), Color = dark, Material = Enum.Material.SmoothPlastic })
+	-- glowing trim on the edges
+	for _, e in ipairs({
+		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, 1.45, 1.8) },
+		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, 1.45, -1.8) },
+		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, -1.45, 1.8) },
+		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, -1.45, -1.8) },
+		{ Vector3.new(0.25, 3, 0.25), Vector3.new(2.5, 0, 1.8) },
+		{ Vector3.new(0.25, 3, 0.25), Vector3.new(-2.5, 0, 1.8) },
+		{ Vector3.new(0.25, 3, 0.25), Vector3.new(2.5, 0, -1.8) },
+		{ Vector3.new(0.25, 3, 0.25), Vector3.new(-2.5, 0, -1.8) },
+		{ Vector3.new(0.25, 0.25, 3.6), Vector3.new(2.5, 1.45, 0) },
+		{ Vector3.new(0.25, 0.25, 3.6), Vector3.new(-2.5, 1.45, 0) },
+	}) do
+		part({ Name = "Trim", Size = e[1], CFrame = body.CFrame * CFrame.new(e[2]), Color = color, Material = Enum.Material.Neon })
+	end
+	-- lock plate on the front
+	part({ Name = "Lock", Size = Vector3.new(0.8, 1, 0.2), CFrame = body.CFrame * CFrame.new(0, 0.6, 1.85), Color = color, Material = Enum.Material.Neon })
+	-- lid hinged at the back, propped open
+	local hinge = body.CFrame * CFrame.new(0, 1.5, -1.8)
+	part({ Name = "Lid", Size = Vector3.new(5.2, 0.5, 3.8), CFrame = hinge * CFrame.Angles(math.rad(-55), 0, 0) * CFrame.new(0, 0.25, 1.9), Color = dark, Material = Enum.Material.SmoothPlastic })
+	part({ Name = "LidTrim", Size = Vector3.new(5.3, 0.2, 0.25), CFrame = hinge * CFrame.Angles(math.rad(-55), 0, 0) * CFrame.new(0, 0.25, 3.8), Color = color, Material = Enum.Material.Neon })
+	-- light pouring out
+	local glow = part({ Name = "Glow", Size = Vector3.new(4.4, 0.1, 3), CFrame = body.CFrame * CFrame.new(0, 1.46, 0), Color = color, Material = Enum.Material.Neon })
+	local beam = part({ Name = "LightBeam", Shape = Enum.PartType.Cylinder, Size = Vector3.new(9, 3.2, 3.2), CFrame = CFrame.new(pos + Vector3.new(0, 7.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = color, Material = Enum.Material.Neon, Transparency = 0.88, CanCollide = false })
+	beam.CanQuery = false
+	beam.CastShadow = false
+	local l = Instance.new("PointLight")
+	l.Color = color
+	l.Range = 14
+	l.Brightness = 2
+	l.Parent = glow
+	return body
 end
 
 local function orbit(center, color, radius, tilt, speed)
@@ -1670,34 +1671,36 @@ end
 
 local function pedestal(pos, crate)
 	local godly = Config.getSword(crate.Id .. "_Godly")
-	local pad = part({ Name = crate.Id .. "Pad", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 12, 12), CFrame = CFrame.new(pos + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.55 })
-	part({ Name = "PadCore", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.22, 9, 9), CFrame = CFrame.new(pos + Vector3.new(0, 0.11, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(40, 48, 90), Material = Enum.Material.SmoothPlastic, Transparency = 0.2 })
-	local glow = Instance.new("PointLight")
-	glow.Color = crate.Color
-	glow.Range = 16
-	glow.Brightness = 1.5
-	glow.Parent = pad
-	local center = pos + Vector3.new(0, 6.5, 0)
-	bigSword(godly, center, 1.7)
-	orbit(center + Vector3.new(0, -1.5, 0), godly.Blade, 3, math.rad(12), 4.5)
-	orbit(center + Vector3.new(0, -1.8, 0), godly.Guard, 3.4, math.rad(-8), -3.5)
-	local sparkle = part({ Name = "Sparkle", Size = Vector3.new(6, 0.2, 6), CFrame = CFrame.new(pos + Vector3.new(0, 1, 0)), Transparency = 1, CanCollide = false })
+	-- round stone base with a glowing ring
+	local base = part({ Name = "Base", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, 9, 9), CFrame = CFrame.new(pos + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(34, 32, 50), Material = Enum.Material.SmoothPlastic })
+	part({ Name = "BaseRing", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 9.6, 9.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.1 })
+	local pad = part({ Name = crate.Id .. "Pad", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 13, 13), CFrame = CFrame.new(pos + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.65 })
+	local top = pos + Vector3.new(0, 1.2, 0)
+	local body = chest(top, crate.Color)
+	-- the crate's godly sword floating above, with swirling rings
+	local center = top + Vector3.new(0, 8.5, 0)
+	bigSword(godly, center, 1.6)
+	orbit(center + Vector3.new(0, -2.5, 0), godly.Blade, 2.6, 0, 4.5)
+	orbit(center + Vector3.new(0, -3, 0), godly.Guard, 3, 0, -3.5)
+	local sparkle = part({ Name = "Sparkle", Size = Vector3.new(4, 0.2, 3), CFrame = CFrame.new(top + Vector3.new(0, 3, 0)), Transparency = 1, CanCollide = false })
 	sparkle.CanQuery = false
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	pe.Color = ColorSequence.new(godly.Blade, godly.Guard)
+	pe.Color = ColorSequence.new(crate.Color, godly.Blade)
 	pe.LightEmission = 1
-	pe.Rate = 14
+	pe.Rate = 16
 	pe.Lifetime = NumberRange.new(1, 1.8)
-	pe.Speed = NumberRange.new(1.5, 3)
+	pe.Speed = NumberRange.new(2, 4)
 	pe.EmissionDirection = Enum.NormalId.Top
 	pe.Size = NumberSequence.new(0.35, 0)
 	pe.Parent = sparkle
+	local _ = base
 
-	floorText(pos + Vector3.new(0, 0.25, 7.5), Vector2.new(12, 3), {
-		{ text = string.upper(crate.Name), h = 0.6, color = Color3.new(1, 1, 1) },
-		{ text = "$" .. crate.Price, h = 0.4, color = Color3.fromRGB(130, 255, 140) },
-	})
+	billboard(body, {
+		{ text = string.upper(crate.Name), h = 0.45, color = Color3.new(1, 1, 1) },
+		{ text = "$" .. crate.Price, h = 0.33, color = Color3.fromRGB(120, 255, 130) },
+		{ text = "GODLY 1.5%", h = 0.22, color = Config.Rarities.Godly.Color, font = Enum.Font.GothamBold },
+	}, Vector3.new(0, 15, 0), UDim2.new(9, 0, 3.4, 0))
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open"
@@ -1706,7 +1709,8 @@ local function pedestal(pos, crate)
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt:SetAttribute("CrateId", crate.Id)
-	prompt.Parent = pad
+	prompt.Parent = body
+	local _2 = pad
 end
 
 function Lobby.build()
@@ -3117,7 +3121,6 @@ return Round
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
@@ -3147,8 +3150,8 @@ local function gripCFrames(h)
 end
 
 function Swords.makeTool(def, level, uid)
-	local H = Config.Combat.Length + 1.2
 	local tool = Instance.new("Tool")
+	tool.TextureId = "rbxasset://Textures/Sword128.png" -- the classic sword icon in the hotbar
 	tool.Name = def.Name .. " (Lv " .. level .. ")"
 	tool.CanBeDropped = false
 	tool.RequiresHandle = true
@@ -3158,14 +3161,12 @@ function Swords.makeTool(def, level, uid)
 
 	local handle = Instance.new("Part")
 	handle.Name = "Handle"
-	handle.Size = Vector3.new(1.5, 1.5, H)
-	handle.Transparency = 1
 	handle.CanCollide = false
 	handle.Massless = true
 	handle.CFrame = CFrame.new()
 	handle.Parent = tool
 	SwordModel.decorate(handle, def)
-	tool.Grip = gripCFrames(H)
+	tool.Grip = gripCFrames(handle.Size.Z) -- same grip as the classic LinkedSword
 
 	for name, id in pairs(SOUNDS) do
 		local snd = Instance.new("Sound")
@@ -3253,16 +3254,6 @@ local function startAttack(player, tool, kind)
 		s.lastLunge = now
 		local idle, out = gripCFrames(handle.Size.Z)
 		tool.Grip = out
-		local root = char:FindFirstChild("HumanoidRootPart")
-		local att = root and root:FindFirstChild("RootAttachment")
-		if att then
-			local lv = Instance.new("LinearVelocity")
-			lv.Attachment0 = att
-			lv.MaxForce = 30000
-			lv.VectorVelocity = root.CFrame.LookVector * Config.Combat.LungeHop + Vector3.new(0, 9, 0)
-			lv.Parent = root
-			Debris:AddItem(lv, 0.18)
-		end
 		task.delay(Config.Combat.LungeTime, function()
 			if tool.Parent then
 				tool.Grip = idle
@@ -4452,7 +4443,6 @@ local Icons = {}
 
 function Icons.sword(parent, def, size, pos)
 	local rarity = Config.Rarities[def.Rarity]
-	local plain = rarity.Order == 1
 	local tile = Ui.make("Frame", {
 		Size = size or UDim2.new(0, 70, 0, 70),
 		Position = pos or UDim2.new(),
@@ -4469,12 +4459,10 @@ function Icons.sword(parent, def, size, pos)
 		Parent = glow,
 	})
 	local rot = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.95, 0.95), Rotation = 45, Parent = tile })
-	local steel = if plain then Color3.fromRGB(185, 190, 200) else Color3.fromRGB(44, 46, 56)
-	local accent = if plain then Color3.fromRGB(140, 105, 60) else def.Blade
-	local blade = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.66), Size = UDim2.new(0.09, 0, 0.5, 0), BackgroundColor3 = steel, Parent = rot })
-	if not plain then
-		Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.3, 0, 1, 0), BackgroundColor3 = accent, Parent = blade })
-	end
+	-- classic Roblox sword look, tinted in the sword's colour (like the 3D swords)
+	local steel = if def.Id == "Classic" then Color3.fromRGB(200, 205, 215) else def.Blade:Lerp(Color3.new(1, 1, 1), 0.2)
+	local accent = if def.Id == "Classic" then Color3.fromRGB(150, 115, 60) else def.Blade:Lerp(Color3.new(0, 0, 0), 0.35)
+	Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.66), Size = UDim2.new(0.09, 0, 0.5, 0), BackgroundColor3 = steel, Parent = rot })
 	local tip = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.16), Size = UDim2.new(0.064, 0, 0.064, 0), SizeConstraint = Enum.SizeConstraint.RelativeXX, Rotation = 45, BackgroundColor3 = steel, Parent = rot })
 	local _ = tip
 	local guard = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.675), Size = UDim2.new(0.34, 0, 0.045, 0), BackgroundColor3 = accent, Parent = rot })

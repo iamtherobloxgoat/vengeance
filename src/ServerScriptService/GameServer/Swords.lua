@@ -6,7 +6,6 @@
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
@@ -36,8 +35,8 @@ local function gripCFrames(h)
 end
 
 function Swords.makeTool(def, level, uid)
-	local H = Config.Combat.Length + 1.2
 	local tool = Instance.new("Tool")
+	tool.TextureId = "rbxasset://Textures/Sword128.png" -- the classic sword icon in the hotbar
 	tool.Name = def.Name .. " (Lv " .. level .. ")"
 	tool.CanBeDropped = false
 	tool.RequiresHandle = true
@@ -47,14 +46,12 @@ function Swords.makeTool(def, level, uid)
 
 	local handle = Instance.new("Part")
 	handle.Name = "Handle"
-	handle.Size = Vector3.new(1.5, 1.5, H)
-	handle.Transparency = 1
 	handle.CanCollide = false
 	handle.Massless = true
 	handle.CFrame = CFrame.new()
 	handle.Parent = tool
 	SwordModel.decorate(handle, def)
-	tool.Grip = gripCFrames(H)
+	tool.Grip = gripCFrames(handle.Size.Z) -- same grip as the classic LinkedSword
 
 	for name, id in pairs(SOUNDS) do
 		local snd = Instance.new("Sound")
@@ -142,16 +139,6 @@ local function startAttack(player, tool, kind)
 		s.lastLunge = now
 		local idle, out = gripCFrames(handle.Size.Z)
 		tool.Grip = out
-		local root = char:FindFirstChild("HumanoidRootPart")
-		local att = root and root:FindFirstChild("RootAttachment")
-		if att then
-			local lv = Instance.new("LinearVelocity")
-			lv.Attachment0 = att
-			lv.MaxForce = 30000
-			lv.VectorVelocity = root.CFrame.LookVector * Config.Combat.LungeHop + Vector3.new(0, 9, 0)
-			lv.Parent = root
-			Debris:AddItem(lv, 0.18)
-		end
 		task.delay(Config.Combat.LungeTime, function()
 			if tool.Parent then
 				tool.Grip = idle

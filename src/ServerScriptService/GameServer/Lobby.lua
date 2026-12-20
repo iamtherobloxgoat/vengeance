@@ -158,35 +158,77 @@ end
 local function bigSword(def, center, scale)
 	local holder = Instance.new("Model")
 	holder.Name = "Display"
-	holder:SetAttribute("Spin", 0.7)
+	holder:SetAttribute("Spin", 0.8)
 	holder:SetAttribute("Bob", true)
 	holder.Parent = folder
-	local handle = part({ Name = "Handle", Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CanCollide = false, CFrame = CFrame.new() }, holder)
-	SwordModel.decorate(handle, def)
-	-- scale up and pose: blade pointing up, tilted
-	local pose = CFrame.new(center) * CFrame.Angles(math.rad(-70), 0, math.rad(20))
-	for _, d in ipairs(handle:GetDescendants()) do
-		if d:IsA("WeldConstraint") then
-			d:Destroy()
-		end
-	end
-	for _, d in ipairs(handle:GetChildren()) do
-		if d:IsA("BasePart") then
-			local rel = d.CFrame
-			d.Size *= scale
-			d.CFrame = pose * (CFrame.new(rel.Position * scale) * rel.Rotation)
-			d.Anchored = true
-			d.Parent = holder
-			for _, a in ipairs(d:GetChildren()) do
-				if a:IsA("Attachment") then
-					a.Position *= scale
-				end
-			end
-		end
-	end
-	handle.CFrame = pose
+	-- blade pointing up, slightly tilted
+	local handle = part({ Name = "Handle", CanCollide = false, CFrame = CFrame.new(center) * CFrame.Angles(math.rad(-90), 0, math.rad(15)) }, holder)
+	handle.CanQuery = false
+	SwordModel.decorate(handle, def, scale)
 	holder.PrimaryPart = handle
 	return holder
+end
+
+local function billboard(parent, lines, offset, size)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = size
+	bb.StudsOffset = offset
+	bb.MaxDistance = 90
+	bb.LightInfluence = 0
+	bb.Parent = parent
+	local y = 0
+	for _, l in ipairs(lines) do
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.fromScale(1, l.h)
+		t.Position = UDim2.fromScale(0, y)
+		t.Text = l.text
+		t.Font = l.font or Enum.Font.Montserrat
+		t.TextScaled = true
+		t.TextColor3 = l.color
+		t.TextStrokeTransparency = 0.5
+		t.Parent = bb
+		y += l.h
+	end
+	return bb
+end
+
+-- a chest: dark body with glowing trim, a lid propped open and light pouring out
+local function chest(pos, color)
+	local dark = Color3.fromRGB(30, 28, 44)
+	local body = part({ Name = "Chest", Size = Vector3.new(5, 3, 3.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.5, 0)), Color = dark, Material = Enum.Material.SmoothPlastic })
+	-- glowing trim on the edges
+	for _, e in ipairs({
+		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, 1.45, 1.8) },
+		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, 1.45, -1.8) },
+		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, -1.45, 1.8) },
+		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, -1.45, -1.8) },
+		{ Vector3.new(0.25, 3, 0.25), Vector3.new(2.5, 0, 1.8) },
+		{ Vector3.new(0.25, 3, 0.25), Vector3.new(-2.5, 0, 1.8) },
+		{ Vector3.new(0.25, 3, 0.25), Vector3.new(2.5, 0, -1.8) },
+		{ Vector3.new(0.25, 3, 0.25), Vector3.new(-2.5, 0, -1.8) },
+		{ Vector3.new(0.25, 0.25, 3.6), Vector3.new(2.5, 1.45, 0) },
+		{ Vector3.new(0.25, 0.25, 3.6), Vector3.new(-2.5, 1.45, 0) },
+	}) do
+		part({ Name = "Trim", Size = e[1], CFrame = body.CFrame * CFrame.new(e[2]), Color = color, Material = Enum.Material.Neon })
+	end
+	-- lock plate on the front
+	part({ Name = "Lock", Size = Vector3.new(0.8, 1, 0.2), CFrame = body.CFrame * CFrame.new(0, 0.6, 1.85), Color = color, Material = Enum.Material.Neon })
+	-- lid hinged at the back, propped open
+	local hinge = body.CFrame * CFrame.new(0, 1.5, -1.8)
+	part({ Name = "Lid", Size = Vector3.new(5.2, 0.5, 3.8), CFrame = hinge * CFrame.Angles(math.rad(-55), 0, 0) * CFrame.new(0, 0.25, 1.9), Color = dark, Material = Enum.Material.SmoothPlastic })
+	part({ Name = "LidTrim", Size = Vector3.new(5.3, 0.2, 0.25), CFrame = hinge * CFrame.Angles(math.rad(-55), 0, 0) * CFrame.new(0, 0.25, 3.8), Color = color, Material = Enum.Material.Neon })
+	-- light pouring out
+	local glow = part({ Name = "Glow", Size = Vector3.new(4.4, 0.1, 3), CFrame = body.CFrame * CFrame.new(0, 1.46, 0), Color = color, Material = Enum.Material.Neon })
+	local beam = part({ Name = "LightBeam", Shape = Enum.PartType.Cylinder, Size = Vector3.new(9, 3.2, 3.2), CFrame = CFrame.new(pos + Vector3.new(0, 7.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = color, Material = Enum.Material.Neon, Transparency = 0.88, CanCollide = false })
+	beam.CanQuery = false
+	beam.CastShadow = false
+	local l = Instance.new("PointLight")
+	l.Color = color
+	l.Range = 14
+	l.Brightness = 2
+	l.Parent = glow
+	return body
 end
 
 local function orbit(center, color, radius, tilt, speed)
@@ -218,34 +260,36 @@ end
 
 local function pedestal(pos, crate)
 	local godly = Config.getSword(crate.Id .. "_Godly")
-	local pad = part({ Name = crate.Id .. "Pad", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 12, 12), CFrame = CFrame.new(pos + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.55 })
-	part({ Name = "PadCore", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.22, 9, 9), CFrame = CFrame.new(pos + Vector3.new(0, 0.11, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(40, 48, 90), Material = Enum.Material.SmoothPlastic, Transparency = 0.2 })
-	local glow = Instance.new("PointLight")
-	glow.Color = crate.Color
-	glow.Range = 16
-	glow.Brightness = 1.5
-	glow.Parent = pad
-	local center = pos + Vector3.new(0, 6.5, 0)
-	bigSword(godly, center, 1.7)
-	orbit(center + Vector3.new(0, -1.5, 0), godly.Blade, 3, math.rad(12), 4.5)
-	orbit(center + Vector3.new(0, -1.8, 0), godly.Guard, 3.4, math.rad(-8), -3.5)
-	local sparkle = part({ Name = "Sparkle", Size = Vector3.new(6, 0.2, 6), CFrame = CFrame.new(pos + Vector3.new(0, 1, 0)), Transparency = 1, CanCollide = false })
+	-- round stone base with a glowing ring
+	local base = part({ Name = "Base", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, 9, 9), CFrame = CFrame.new(pos + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(34, 32, 50), Material = Enum.Material.SmoothPlastic })
+	part({ Name = "BaseRing", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 9.6, 9.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.1 })
+	local pad = part({ Name = crate.Id .. "Pad", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 13, 13), CFrame = CFrame.new(pos + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.65 })
+	local top = pos + Vector3.new(0, 1.2, 0)
+	local body = chest(top, crate.Color)
+	-- the crate's godly sword floating above, with swirling rings
+	local center = top + Vector3.new(0, 8.5, 0)
+	bigSword(godly, center, 1.6)
+	orbit(center + Vector3.new(0, -2.5, 0), godly.Blade, 2.6, 0, 4.5)
+	orbit(center + Vector3.new(0, -3, 0), godly.Guard, 3, 0, -3.5)
+	local sparkle = part({ Name = "Sparkle", Size = Vector3.new(4, 0.2, 3), CFrame = CFrame.new(top + Vector3.new(0, 3, 0)), Transparency = 1, CanCollide = false })
 	sparkle.CanQuery = false
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	pe.Color = ColorSequence.new(godly.Blade, godly.Guard)
+	pe.Color = ColorSequence.new(crate.Color, godly.Blade)
 	pe.LightEmission = 1
-	pe.Rate = 14
+	pe.Rate = 16
 	pe.Lifetime = NumberRange.new(1, 1.8)
-	pe.Speed = NumberRange.new(1.5, 3)
+	pe.Speed = NumberRange.new(2, 4)
 	pe.EmissionDirection = Enum.NormalId.Top
 	pe.Size = NumberSequence.new(0.35, 0)
 	pe.Parent = sparkle
+	local _ = base
 
-	floorText(pos + Vector3.new(0, 0.25, 7.5), Vector2.new(12, 3), {
-		{ text = string.upper(crate.Name), h = 0.6, color = Color3.new(1, 1, 1) },
-		{ text = "$" .. crate.Price, h = 0.4, color = Color3.fromRGB(130, 255, 140) },
-	})
+	billboard(body, {
+		{ text = string.upper(crate.Name), h = 0.45, color = Color3.new(1, 1, 1) },
+		{ text = "$" .. crate.Price, h = 0.33, color = Color3.fromRGB(120, 255, 130) },
+		{ text = "GODLY 1.5%", h = 0.22, color = Config.Rarities.Godly.Color, font = Enum.Font.GothamBold },
+	}, Vector3.new(0, 15, 0), UDim2.new(9, 0, 3.4, 0))
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open"
@@ -254,7 +298,8 @@ local function pedestal(pos, crate)
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt:SetAttribute("CrateId", crate.Id)
-	prompt.Parent = pad
+	prompt.Parent = body
+	local _2 = pad
 end
 
 function Lobby.build()

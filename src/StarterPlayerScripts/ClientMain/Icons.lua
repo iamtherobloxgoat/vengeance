@@ -10,7 +10,6 @@ local Icons = {}
 
 function Icons.sword(parent, def, size, pos)
 	local rarity = Config.Rarities[def.Rarity]
-	local plain = rarity.Order == 1
 	local tile = Ui.make("Frame", {
 		Size = size or UDim2.new(0, 70, 0, 70),
 		Position = pos or UDim2.new(),
@@ -27,12 +26,10 @@ function Icons.sword(parent, def, size, pos)
 		Parent = glow,
 	})
 	local rot = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.95, 0.95), Rotation = 45, Parent = tile })
-	local steel = if plain then Color3.fromRGB(185, 190, 200) else Color3.fromRGB(44, 46, 56)
-	local accent = if plain then Color3.fromRGB(140, 105, 60) else def.Blade
-	local blade = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.66), Size = UDim2.new(0.09, 0, 0.5, 0), BackgroundColor3 = steel, Parent = rot })
-	if not plain then
-		Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.3, 0, 1, 0), BackgroundColor3 = accent, Parent = blade })
-	end
+	-- classic Roblox sword look, tinted in the sword's colour (like the 3D swords)
+	local steel = if def.Id == "Classic" then Color3.fromRGB(200, 205, 215) else def.Blade:Lerp(Color3.new(1, 1, 1), 0.2)
+	local accent = if def.Id == "Classic" then Color3.fromRGB(150, 115, 60) else def.Blade:Lerp(Color3.new(0, 0, 0), 0.35)
+	Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.66), Size = UDim2.new(0.09, 0, 0.5, 0), BackgroundColor3 = steel, Parent = rot })
 	local tip = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.16), Size = UDim2.new(0.064, 0, 0.064, 0), SizeConstraint = Enum.SizeConstraint.RelativeXX, Rotation = 45, BackgroundColor3 = steel, Parent = rot })
 	local _ = tip
 	local guard = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.675), Size = UDim2.new(0.34, 0, 0.045, 0), BackgroundColor3 = accent, Parent = rot })

@@ -90,36 +90,11 @@ end
 -- spawning ------------------------------------------------------------------------------------
 Round.looks = {} -- [Player] = HumanoidDescription (filled by GameServer when they join)
 
--- spawns the player with their own avatar (Roblox's built-in way, so the camera and controls follow)
+-- spawns the player's R6 body; GameServer dresses it in their avatar right after (with retries)
 function Round.spawn(player)
-	if not player.Parent then
-		return
-	end
-	local desc = Round.looks[player]
-	if desc then
-		local ok = pcall(function()
-			player:LoadCharacterWithHumanoidDescription(desc:Clone()) -- always a fresh copy; Roblox keeps the one you give it
-		end)
-		local char = player.Character
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		if ok and hum and hum.RigType == Enum.HumanoidRigType.R6 then
-			char:SetAttribute("FromAvatar", true)
-			return
-		end
-		-- the game is R6 only: if that gave an R15 body, spawn the R6 body and dress it instead
+	if player.Parent then
 		player:LoadCharacter()
-		local c2 = player.Character
-		local h2 = c2 and c2:FindFirstChildOfClass("Humanoid")
-		if h2 then
-			task.wait(0.1)
-			pcall(function()
-				h2:ApplyDescription(desc:Clone())
-			end)
-			c2:SetAttribute("FromAvatar", true)
-		end
-		return
 	end
-	player:LoadCharacter()
 end
 
 local function giveSword(player, character)

@@ -209,12 +209,17 @@ local function onPlayerAdded(player)
 		local done = false
 		task.spawn(function()
 			if player.UserId > 0 then
-				local ok, desc = pcall(function()
-					return Players:GetHumanoidDescriptionFromUserId(player.UserId)
-				end)
-				if ok and desc then
-					looks[player] = desc
-					Round.looks[player] = desc
+				for attempt = 1, 3 do
+					local ok, desc = pcall(function()
+						return Players:GetHumanoidDescriptionFromUserId(player.UserId)
+					end)
+					if ok and desc then
+						looks[player] = desc
+						Round.looks[player] = desc
+						break
+					end
+					warn("[Avatar] couldn't load " .. player.Name .. "'s avatar (try " .. attempt .. "): " .. tostring(desc))
+					task.wait(1)
 				end
 			end
 			done = true
@@ -228,16 +233,34 @@ local function onPlayerAdded(player)
 		end
 	end)
 	player.CharacterAdded:Connect(function(character)
-		-- place the player first (lobby or map), then dress them in the background
+		-- dress the body in the player's avatar (wait for it, then try up to 3 times)
 		task.spawn(function()
 			local hum = character:WaitForChild("Humanoid", 10)
+			local t = os.clock()
+			while not looks[player] and os.clock() - t < 10 and player.Parent do
+				task.wait(0.2)
+			end
 			local desc = looks[player]
-			if hum and desc and character.Parent and not character:GetAttribute("FromAvatar") then
-				character:SetAttribute("LookApplied", true)
-				pcall(function()
+			if not hum or not desc then
+				warn("[Avatar] no avatar description for " .. player.Name)
+				character:SetAttribute("FromAvatar", true)
+				return
+			end
+			for attempt = 1, 3 do
+				task.wait(0.25)
+				if not character.Parent then
+					return
+				end
+				local ok, err = pcall(function()
 					hum:ApplyDescription(desc:Clone())
 				end)
+				if ok then
+					character:SetAttribute("FromAvatar", true)
+					return
+				end
+				warn("[Avatar] couldn't apply " .. player.Name .. "'s avatar (try " .. attempt .. "): " .. tostring(err))
 			end
+			character:SetAttribute("FromAvatar", true)
 		end)
 		task.spawn(Passes.applyCharacter, player, character)
 		Round.onCharacter(player, character)

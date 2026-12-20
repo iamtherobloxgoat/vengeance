@@ -276,10 +276,10 @@ Config.Gear = {
 	WinterWinds = { Id = 42847923, Name = "winter" },
 	Vilethorn = { Id = 54694334, Name = "vilethorn" },
 	Turkey = { Id = 65969704, Name = "turkey" },
-	Rainbowrath = { Id = 346686597, Name = "rainbowrath" },
+	Rainbowrath = { Id = 346686597, Name = "unicorn" }, -- Roblox stores it as "UnicornSword"
 	RedEnergy = { Id = 68233678, Name = "energy" },
 	Skull = { Id = 37821996, Name = "skull" },
-	Brigand = { Id = 10468915, Name = "brigand" },
+	Brigand = { Id = 10468915, Name = "knight" }, -- stored as "KnightsSword"
 	Greatsword = { Id = 261439002, Name = "greatsword" },
 }
 
@@ -741,12 +741,17 @@ local function onPlayerAdded(player)
 		local done = false
 		task.spawn(function()
 			if player.UserId > 0 then
-				local ok, desc = pcall(function()
-					return Players:GetHumanoidDescriptionFromUserId(player.UserId)
-				end)
-				if ok and desc then
-					looks[player] = desc
-					Round.looks[player] = desc
+				for attempt = 1, 3 do
+					local ok, desc = pcall(function()
+						return Players:GetHumanoidDescriptionFromUserId(player.UserId)
+					end)
+					if ok and desc then
+						looks[player] = desc
+						Round.looks[player] = desc
+						break
+					end
+					warn("[Avatar] couldn't load " .. player.Name .. "'s avatar (try " .. attempt .. "): " .. tostring(desc))
+					task.wait(1)
 				end
 			end
 			done = true
@@ -760,16 +765,34 @@ local function onPlayerAdded(player)
 		end
 	end)
 	player.CharacterAdded:Connect(function(character)
-		-- place the player first (lobby or map), then dress them in the background
+		-- dress the body in the player's avatar (wait for it, then try up to 3 times)
 		task.spawn(function()
 			local hum = character:WaitForChild("Humanoid", 10)
+			local t = os.clock()
+			while not looks[player] and os.clock() - t < 10 and player.Parent do
+				task.wait(0.2)
+			end
 			local desc = looks[player]
-			if hum and desc and character.Parent and not character:GetAttribute("FromAvatar") then
-				character:SetAttribute("LookApplied", true)
-				pcall(function()
+			if not hum or not desc then
+				warn("[Avatar] no avatar description for " .. player.Name)
+				character:SetAttribute("FromAvatar", true)
+				return
+			end
+			for attempt = 1, 3 do
+				task.wait(0.25)
+				if not character.Parent then
+					return
+				end
+				local ok, err = pcall(function()
 					hum:ApplyDescription(desc:Clone())
 				end)
+				if ok then
+					character:SetAttribute("FromAvatar", true)
+					return
+				end
+				warn("[Avatar] couldn't apply " .. player.Name .. "'s avatar (try " .. attempt .. "): " .. tostring(err))
 			end
+			character:SetAttribute("FromAvatar", true)
 		end)
 		task.spawn(Passes.applyCharacter, player, character)
 		Round.onCharacter(player, character)
@@ -3378,36 +3401,11 @@ end
 -- spawning ------------------------------------------------------------------------------------
 Round.looks = {} -- [Player] = HumanoidDescription (filled by GameServer when they join)
 
--- spawns the player with their own avatar (Roblox's built-in way, so the camera and controls follow)
+-- spawns the player's R6 body; GameServer dresses it in their avatar right after (with retries)
 function Round.spawn(player)
-	if not player.Parent then
-		return
-	end
-	local desc = Round.looks[player]
-	if desc then
-		local ok = pcall(function()
-			player:LoadCharacterWithHumanoidDescription(desc:Clone()) -- always a fresh copy; Roblox keeps the one you give it
-		end)
-		local char = player.Character
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		if ok and hum and hum.RigType == Enum.HumanoidRigType.R6 then
-			char:SetAttribute("FromAvatar", true)
-			return
-		end
-		-- the game is R6 only: if that gave an R15 body, spawn the R6 body and dress it instead
+	if player.Parent then
 		player:LoadCharacter()
-		local c2 = player.Character
-		local h2 = c2 and c2:FindFirstChildOfClass("Humanoid")
-		if h2 then
-			task.wait(0.1)
-			pcall(function()
-				h2:ApplyDescription(desc:Clone())
-			end)
-			c2:SetAttribute("FromAvatar", true)
-		end
-		return
 	end
-	player:LoadCharacter()
 end
 
 local function giveSword(player, character)

@@ -177,10 +177,10 @@ Config.Gear = {
 	WinterWinds = { Id = 42847923, Name = "winter" },
 	Vilethorn = { Id = 54694334, Name = "vilethorn" },
 	Turkey = { Id = 65969704, Name = "turkey" },
-	Rainbowrath = { Id = 346686597, Name = "rainbowrath" },
+	Rainbowrath = { Id = 346686597, Name = "unicorn" }, -- Roblox stores it as "UnicornSword"
 	RedEnergy = { Id = 68233678, Name = "energy" },
 	Skull = { Id = 37821996, Name = "skull" },
-	Brigand = { Id = 10468915, Name = "brigand" },
+	Brigand = { Id = 10468915, Name = "knight" }, -- stored as "KnightsSword"
 	Greatsword = { Id = 261439002, Name = "greatsword" },
 }
 

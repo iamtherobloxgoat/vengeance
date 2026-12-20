@@ -43,7 +43,7 @@ Config.Modes = {
 }
 
 Config.Storm = {
-	StartRadius = 170,
+	StartRadius = 155, -- just inside the map edge, so nobody starts in it
 	EndRadius = 18,
 	CloseTime = 100, -- seconds to shrink after the grace period
 }

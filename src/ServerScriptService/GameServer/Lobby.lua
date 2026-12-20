@@ -1,7 +1,7 @@
 -- Lobby (ModuleScript under GameServer)
 -- Classic studded baseplate lobby: a dark plaza with a purple rim, 4 crate pedestals on each
 -- side (a big floating sword with a swirling ring over a glowing pad), three leaderboards under
--- a glowing crown, and a blue ring around the spawn.
+-- a glowing crown. An invisible wall keeps everyone inside.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +15,7 @@ Lobby.Spawns = {}
 Lobby.Boards = {}
 
 local folder
+local SIZE = 240 -- the lobby is a 240 x 240 stud square with invisible walls
 
 local function part(props, parent)
 	local p = Instance.new("Part")
@@ -271,23 +272,25 @@ function Lobby.build()
 	-- spawn points first so players always have somewhere to stand
 	for i = 0, 9 do
 		local a = i / 10 * math.pi * 2
-		table.insert(Lobby.Spawns, CFrame.lookAt(Vector3.new(math.cos(a) * 8, 3.5, 115 + math.sin(a) * 8), Vector3.new(0, 3.5, 0)))
+		table.insert(Lobby.Spawns, CFrame.lookAt(Vector3.new(math.cos(a) * 8, 3.5, 95 + math.sin(a) * 8), Vector3.new(0, 3.5, 0)))
 	end
 
 	guard("floor", function()
-		local floor = part({ Name = "Baseplate", Size = Vector3.new(700, 4, 700), CFrame = CFrame.new(0, -2, 0), Color = Color3.fromRGB(75, 151, 75), Material = Enum.Material.Plastic })
+		local floor = part({ Name = "Baseplate", Size = Vector3.new(SIZE, 4, SIZE), CFrame = CFrame.new(0, -2, 0), Color = Color3.fromRGB(75, 151, 75), Material = Enum.Material.Plastic })
 		studs(floor)
-		for i = 1, 4 do
-			local a = i * math.pi / 2
-			local w = part({ Name = "Boundary", Size = Vector3.new(700, 80, 2), CFrame = CFrame.new(math.cos(a) * 300, 40, math.sin(a) * 300) * CFrame.Angles(0, a + math.pi / 2, 0), Transparency = 1 })
-			w.CanQuery = false
+		-- invisible wall all the way around the lobby
+		local half = SIZE / 2
+		for _, w in ipairs({ { 0, half, SIZE, 1 }, { 0, -half, SIZE, 1 }, { half, 0, 1, SIZE }, { -half, 0, 1, SIZE } }) do
+			local wall = part({ Name = "InvisibleWall", Size = Vector3.new(w[3] + 2, 200, w[4] + 2), CFrame = CFrame.new(w[1], 100, w[2]), Transparency = 1 })
+			wall.CanQuery = false
 		end
+		part({ Name = "Ceiling", Size = Vector3.new(SIZE, 2, SIZE), CFrame = CFrame.new(0, 201, 0), Transparency = 1 }).CanQuery = false
 	end)
 
 	guard("plaza", function()
-		part({ Name = "Plaza", Size = Vector3.new(150, 0.4, 130), CFrame = CFrame.new(0, 0.2, 0), Color = Color3.fromRGB(42, 40, 58), Material = Enum.Material.SmoothPlastic })
+		part({ Name = "Plaza", Size = Vector3.new(140, 0.4, 120), CFrame = CFrame.new(0, 0.2, -5), Color = Color3.fromRGB(42, 40, 58), Material = Enum.Material.SmoothPlastic })
 		local purple = Color3.fromRGB(150, 70, 255)
-		for _, e in ipairs({ { 0, 65, 150.6, 0.6 }, { 0, -65, 150.6, 0.6 }, { 75, 0, 0.6, 130.6 }, { -75, 0, 0.6, 130.6 } }) do
+		for _, e in ipairs({ { 0, 55, 140.6, 0.6 }, { 0, -65, 140.6, 0.6 }, { 70, -5, 0.6, 120.6 }, { -70, -5, 0.6, 120.6 } }) do
 			part({ Name = "Rim", Size = Vector3.new(e[3], 0.45, e[4]), CFrame = CFrame.new(e[1], 0.23, e[2]), Color = purple, Material = Enum.Material.Neon })
 		end
 	end)
@@ -323,18 +326,10 @@ function Lobby.build()
 		spawnPad.Neutral = true
 		spawnPad.Duration = 0
 		spawnPad.Size = Vector3.new(16, 0.4, 16)
-		spawnPad.CFrame = CFrame.new(0, 0.2, 115)
+		spawnPad.CFrame = CFrame.new(0, 0.2, 95)
 		spawnPad.Transparency = 1
 		spawnPad.CanCollide = false
 		spawnPad.Parent = folder
-		-- big blue ring around the spawn (walk through it)
-		local blue = Color3.fromRGB(70, 60, 240)
-		for i = 1, 36 do
-			local a = i / 36 * math.pi * 2
-			local w = part({ Name = "Ring", Size = Vector3.new(5.4, 14, 0.6), CFrame = CFrame.new(math.cos(a) * 30, 7, 115 + math.sin(a) * 30) * CFrame.Angles(0, -a + math.pi / 2, 0), Color = blue, Transparency = 0.25, CanCollide = false })
-			w.CanQuery = false
-			w.CastShadow = false
-		end
 	end)
 
 	guard("lighting", function()

@@ -114,11 +114,15 @@ local admin
 local function setupAdmin()
 	if player:GetAttribute("IsAdmin") and not admin then
 		admin = AdminPanel.build(root, remotes)
-		iconButton(topBar, 4, function(b)
-			Glyphs.gear(b, 26, Color3.new(1, 1, 1), NAVY)
-		end, function()
+		local b = Ui.button(root, "ADMIN", Color3.fromRGB(150, 35, 45), {
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 12, 1, -290),
+			Size = UDim2.new(0, 80, 0, 38),
+			Font = Enum.Font.Montserrat,
+		}, function()
 			Ui.toggle(admin)
 		end)
+		Ui.stroke(b, Color3.fromRGB(255, 110, 120), 1.5)
 	end
 end
 setupAdmin()

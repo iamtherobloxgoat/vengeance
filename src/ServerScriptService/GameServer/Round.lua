@@ -306,31 +306,44 @@ end
 
 -- storm (Forced To Fight) ---------------------------------------------------------------------------
 local function startStorm()
-	local s = Instance.new("Part")
+	-- a ring of purple walls that closes in; inside the ring is clear, outside it you die
+	local s = Instance.new("Model")
 	s.Name = "Storm"
-	s.Shape = Enum.PartType.Cylinder
-	s.Anchored = true
-	s.CanCollide = false
-	s.CanQuery = false
-	s.CanTouch = false
-	s.Material = Enum.Material.ForceField
-	s.Color = Color3.fromRGB(190, 60, 255)
-	s.Transparency = 0.15
 	s.Parent = workspace
 	storm = s
+	local SEGMENTS = 48
+	local walls = {}
+	for i = 1, SEGMENTS do
+		local w = Instance.new("Part")
+		w.Anchored = true
+		w.CanCollide = false
+		w.CanQuery = false
+		w.CanTouch = false
+		w.CastShadow = false
+		w.Material = Enum.Material.ForceField
+		w.Color = Color3.fromRGB(190, 60, 255)
+		w.Transparency = 0.1
+		w.Parent = s
+		walls[i] = w
+	end
 	local t0 = os.clock()
 	task.spawn(function()
 		while storm == s and s.Parent do
 			local k = math.clamp((os.clock() - t0) / Config.Storm.CloseTime, 0, 1)
 			local r = Config.Storm.StartRadius + (Config.Storm.EndRadius - Config.Storm.StartRadius) * k
-			s.Size = Vector3.new(260, r * 2, r * 2)
-			s.CFrame = CFrame.new(currentMap.center + Vector3.new(0, 60, 0)) * CFrame.Angles(0, 0, math.rad(90))
+			local c = currentMap.center
+			local len = 2 * math.pi * r / SEGMENTS + 0.5
+			for i, w in ipairs(walls) do
+				local a = (i / SEGMENTS) * math.pi * 2
+				w.Size = Vector3.new(len, 140, 1)
+				w.CFrame = CFrame.new(c + Vector3.new(math.cos(a) * r, 60, math.sin(a) * r)) * CFrame.Angles(0, -a + math.pi / 2, 0)
+			end
 			GameState:SetAttribute("StormRadius", r)
 			for p in pairs(alive) do
 				local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
 				local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 				if root and hum and hum.Health > 0 then
-					local d = Vector3.new(root.Position.X - currentMap.center.X, 0, root.Position.Z - currentMap.center.Z).Magnitude
+					local d = Vector3.new(root.Position.X - c.X, 0, root.Position.Z - c.Z).Magnitude
 					if d > r then
 						hum.Health = 0 -- the storm 1-taps you
 						R.Notify:FireClient(p, "The storm got you!", Color3.fromRGB(190, 60, 255))

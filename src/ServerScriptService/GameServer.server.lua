@@ -235,7 +235,7 @@ local function onPlayerAdded(player)
 			if hum and desc and character.Parent and not character:GetAttribute("FromAvatar") then
 				character:SetAttribute("LookApplied", true)
 				pcall(function()
-					hum:ApplyDescription(desc)
+					hum:ApplyDescription(desc:Clone())
 				end)
 			end
 		end)

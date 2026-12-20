@@ -98,7 +98,7 @@ function Round.spawn(player)
 	local desc = Round.looks[player]
 	if desc then
 		local ok = pcall(function()
-			player:LoadCharacterWithHumanoidDescription(desc)
+			player:LoadCharacterWithHumanoidDescription(desc:Clone()) -- always a fresh copy; Roblox keeps the one you give it
 		end)
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -111,8 +111,9 @@ function Round.spawn(player)
 		local c2 = player.Character
 		local h2 = c2 and c2:FindFirstChildOfClass("Humanoid")
 		if h2 then
+			task.wait(0.1)
 			pcall(function()
-				h2:ApplyDescription(desc)
+				h2:ApplyDescription(desc:Clone())
 			end)
 			c2:SetAttribute("FromAvatar", true)
 		end

@@ -146,8 +146,72 @@ end
 
 -- damage rules ------------------------------------------------------------------------------------
 function Round.canDamage(a, v)
+	-- practice mat in the lobby: anyone on it can fight anyone else on it (no coins or stats)
+	if not alive[a] and not alive[v] and a:GetAttribute("Practice") and v:GetAttribute("Practice") then
+		return true
+	end
 	return phase == "Fighting" and alive[a] == true and alive[v] == true and a:GetAttribute("Squad") ~= v:GetAttribute("Squad")
 end
+
+-- practice mat: hand out a sword while you stand on it, take it away when you step off
+local function onMat(root)
+	local m = Lobby.Mat
+	if not m then
+		return false
+	end
+	local rel = m.CFrame:PointToObjectSpace(root.Position)
+	return math.abs(rel.X) <= m.Size.X / 2 and math.abs(rel.Z) <= m.Size.Z / 2 and rel.Y > -2 and rel.Y < 12
+end
+
+local function removeSwords(player)
+	for _, container in ipairs({ player.Character, player:FindFirstChildOfClass("Backpack") }) do
+		if container then
+			for _, t in ipairs(container:GetChildren()) do
+				if t:IsA("Tool") and t:GetAttribute("SwordId") then
+					t:Destroy()
+				end
+			end
+		end
+	end
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.3)
+		for _, p in ipairs(Players:GetPlayers()) do
+			local char = p.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if root and hum and hum.Health > 0 and not alive[p] then
+				local on = onMat(root)
+				if on and not p:GetAttribute("Practice") then
+					p:SetAttribute("Practice", true)
+					task.spawn(function()
+						removeSwords(p)
+						if R then
+							R.Notify:FireClient(p, "Practice mode: fight anyone on the mat", Color3.fromRGB(255, 120, 130))
+						end
+						local item, uid = Data.equippedItem(p)
+						if item and p:GetAttribute("Practice") and p.Character == char then
+							local def = Config.getSword(item.s)
+							local tool = Swords.makeTool(def, Config.levelFromXp(item.x), uid)
+							tool.Activated:Connect(function()
+								Swords.activate(p, tool)
+							end)
+							tool.Parent = p:FindFirstChildOfClass("Backpack")
+							hum:EquipTool(tool)
+						end
+					end)
+				elseif not on and p:GetAttribute("Practice") then
+					p:SetAttribute("Practice", false)
+					removeSwords(p)
+				end
+			elseif p:GetAttribute("Practice") and (alive[p] or not hum or hum.Health <= 0) then
+				p:SetAttribute("Practice", false)
+			end
+		end
+	end
+end)
 
 -- deaths and kills ---------------------------------------------------------------------------------
 local function eliminate(player)
@@ -457,6 +521,7 @@ local function runRound()
 	assignSquads(participants, mode.Id)
 	for _, p in ipairs(participants) do
 		alive[p] = true
+		p:SetAttribute("Practice", false)
 		p:SetAttribute("Alive", true)
 		p:SetAttribute("InRound", true)
 		task.spawn(Round.spawn, p)

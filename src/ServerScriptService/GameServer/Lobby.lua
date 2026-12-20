@@ -1,5 +1,5 @@
 -- Lobby (ModuleScript under GameServer)
--- Classic studded baseplate lobby: a dark plaza with a purple rim, 4 crate pedestals on each
+-- A dark floating platform with a purple rim and a practice mat in the middle, 4 crate pedestals on each
 -- side (a big floating sword with a swirling ring over a glowing pad), three leaderboards under
 -- a glowing crown. An invisible wall keeps everyone inside.
 
@@ -15,7 +15,8 @@ Lobby.Spawns = {}
 Lobby.Boards = {}
 
 local folder
-local SIZE = 240 -- the lobby is a 240 x 240 stud square with invisible walls
+local W, D = 120, 104 -- the lobby platform is 120 x 104 studs, with invisible walls around it
+Lobby.Mat = { CFrame = CFrame.new(0, 0.4, -2), Size = Vector3.new(48, 0.2, 40) } -- practice mat
 
 local function part(props, parent)
 	local p = Instance.new("Part")
@@ -272,34 +273,43 @@ function Lobby.build()
 	-- spawn points first so players always have somewhere to stand
 	for i = 0, 9 do
 		local a = i / 10 * math.pi * 2
-		table.insert(Lobby.Spawns, CFrame.lookAt(Vector3.new(math.cos(a) * 8, 3.5, 95 + math.sin(a) * 8), Vector3.new(0, 3.5, 0)))
+		table.insert(Lobby.Spawns, CFrame.lookAt(Vector3.new(math.cos(a) * 6, 3.5, 40 + math.sin(a) * 4), Vector3.new(0, 3.5, 0)))
 	end
 
-	guard("floor", function()
-		local floor = part({ Name = "Baseplate", Size = Vector3.new(SIZE, 4, SIZE), CFrame = CFrame.new(0, -2, 0), Color = Color3.fromRGB(75, 151, 75), Material = Enum.Material.Plastic })
+	guard("platform", function()
+		local floor = part({ Name = "Platform", Size = Vector3.new(W, 4, D), CFrame = CFrame.new(0, -1.8, 0), Color = Color3.fromRGB(42, 40, 58), Material = Enum.Material.SmoothPlastic })
 		studs(floor)
-		-- invisible wall all the way around the lobby
-		local half = SIZE / 2
-		for _, w in ipairs({ { 0, half, SIZE, 1 }, { 0, -half, SIZE, 1 }, { half, 0, 1, SIZE }, { -half, 0, 1, SIZE } }) do
-			local wall = part({ Name = "InvisibleWall", Size = Vector3.new(w[3] + 2, 200, w[4] + 2), CFrame = CFrame.new(w[1], 100, w[2]), Transparency = 1 })
+		local purple = Color3.fromRGB(150, 70, 255)
+		for _, e in ipairs({ { 0, D / 2, W + 0.6, 0.6 }, { 0, -D / 2, W + 0.6, 0.6 }, { W / 2, 0, 0.6, D + 0.6 }, { -W / 2, 0, 0.6, D + 0.6 } }) do
+			part({ Name = "Rim", Size = Vector3.new(e[3], 4.1, e[4]), CFrame = CFrame.new(e[1], -1.8, e[2]), Color = purple, Material = Enum.Material.Neon })
+		end
+		-- invisible wall all the way around, and a ceiling
+		for _, w in ipairs({ { 0, D / 2 + 0.5, W + 2, 1 }, { 0, -D / 2 - 0.5, W + 2, 1 }, { W / 2 + 0.5, 0, 1, D + 2 }, { -W / 2 - 0.5, 0, 1, D + 2 } }) do
+			local wall = part({ Name = "InvisibleWall", Size = Vector3.new(w[3], 120, w[4]), CFrame = CFrame.new(w[1], 60, w[2]), Transparency = 1 })
 			wall.CanQuery = false
 		end
-		part({ Name = "Ceiling", Size = Vector3.new(SIZE, 2, SIZE), CFrame = CFrame.new(0, 201, 0), Transparency = 1 }).CanQuery = false
+		part({ Name = "Ceiling", Size = Vector3.new(W + 2, 1, D + 2), CFrame = CFrame.new(0, 120, 0), Transparency = 1 }).CanQuery = false
 	end)
 
-	guard("plaza", function()
-		part({ Name = "Plaza", Size = Vector3.new(140, 0.4, 120), CFrame = CFrame.new(0, 0.2, -5), Color = Color3.fromRGB(42, 40, 58), Material = Enum.Material.SmoothPlastic })
-		local purple = Color3.fromRGB(150, 70, 255)
-		for _, e in ipairs({ { 0, 55, 140.6, 0.6 }, { 0, -65, 140.6, 0.6 }, { 70, -5, 0.6, 120.6 }, { -70, -5, 0.6, 120.6 } }) do
-			part({ Name = "Rim", Size = Vector3.new(e[3], 0.45, e[4]), CFrame = CFrame.new(e[1], 0.23, e[2]), Color = purple, Material = Enum.Material.Neon })
+	guard("practice mat", function()
+		local m = Lobby.Mat
+		part({ Name = "PracticeMat", Size = m.Size, CFrame = m.CFrame, Color = Color3.fromRGB(70, 28, 40), Material = Enum.Material.Fabric })
+		local red = Color3.fromRGB(255, 60, 80)
+		local hx, hz = m.Size.X / 2, m.Size.Z / 2
+		for _, e in ipairs({ { 0, hz, m.Size.X + 0.8, 0.8 }, { 0, -hz, m.Size.X + 0.8, 0.8 }, { hx, 0, 0.8, m.Size.Z }, { -hx, 0, 0.8, m.Size.Z } }) do
+			part({ Name = "MatEdge", Size = Vector3.new(e[3], 0.25, e[4]), CFrame = m.CFrame * CFrame.new(e[1], 0.03, e[2]), Color = red, Material = Enum.Material.Neon })
 		end
+		floorText(m.CFrame.Position + Vector3.new(0, 0.12, hz - 4), Vector2.new(24, 5), {
+			{ text = "PRACTICE", h = 0.65, color = Color3.new(1, 1, 1) },
+			{ text = "step on to fight while you wait", h = 0.35, color = Color3.fromRGB(255, 160, 170) },
+		})
 	end)
 
 	guard("leaderboards", function()
-		board(Vector3.new(-15.5, 0.4, -45), "Wins", "WINS", Color3.fromRGB(255, 200, 40))
-		board(Vector3.new(0, 0.4, -45), "Time", "TIME", Color3.fromRGB(70, 130, 255))
-		board(Vector3.new(15.5, 0.4, -45), "Kills", "KILLS", Color3.fromRGB(255, 60, 60))
-		crown(Vector3.new(0, 30, -45))
+		board(Vector3.new(-15.5, 0.2, -46), "Wins", "WINS", Color3.fromRGB(255, 200, 40))
+		board(Vector3.new(0, 0.2, -46), "Time", "TIME", Color3.fromRGB(70, 130, 255))
+		board(Vector3.new(15.5, 0.2, -46), "Kills", "KILLS", Color3.fromRGB(255, 60, 60))
+		crown(Vector3.new(0, 29, -46))
 	end)
 
 	guard("crates", function()
@@ -309,12 +319,12 @@ function Lobby.build()
 		end
 		for i, c in ipairs(left) do
 			guard("crate " .. c.Id, function()
-				pedestal(Vector3.new(-55, 0.4, 42 - (i - 1) * 25), c)
+				pedestal(Vector3.new(-46, 0.2, 36 - (i - 1) * 24), c)
 			end)
 		end
 		for i, c in ipairs(right) do
 			guard("crate " .. c.Id, function()
-				pedestal(Vector3.new(55, 0.4, 42 - (i - 1) * 25), c)
+				pedestal(Vector3.new(46, 0.2, 36 - (i - 1) * 24), c)
 			end)
 		end
 	end)
@@ -326,7 +336,7 @@ function Lobby.build()
 		spawnPad.Neutral = true
 		spawnPad.Duration = 0
 		spawnPad.Size = Vector3.new(16, 0.4, 16)
-		spawnPad.CFrame = CFrame.new(0, 0.2, 95)
+		spawnPad.CFrame = CFrame.new(0, 0.2, 40)
 		spawnPad.Transparency = 1
 		spawnPad.CanCollide = false
 		spawnPad.Parent = folder

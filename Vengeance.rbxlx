@@ -3828,19 +3828,21 @@ RunService.Heartbeat:Connect(function()
 			for _, p in ipairs(workspace:GetPartsInPart(box, overlap)) do
 				local model = p:FindFirstAncestorOfClass("Model")
 				local hum = model and model:FindFirstChildOfClass("Humanoid")
-				if hum and hum.Health > 0 then
+				-- like the classic LinkedSword in Sword Fights on the Heights: every body part the
+				-- blade touches takes the damage (torso + arm + leg in one slash = 3 hits)
+				if hum and hum.Health > 0 and p.Parent == model then
 					local victim = Players:GetPlayerFromCharacter(model)
 					if victim and victim ~= player and Swords.canDamage(player, victim) then
 						if a then
-							if not a.hit[hum] then
-								a.hit[hum] = true
+							if not a.hit[p] then
+								a.hit[p] = true
 								Swords.damage(player, hum, a.damage, tool:GetAttribute("SwordId"))
 							end
 						else
 							idleHits[player] = idleHits[player] or {}
-							local last = idleHits[player][hum] or 0
-							if now - last > 0.5 then
-								idleHits[player][hum] = now
+							local last = idleHits[player][p] or 0
+							if now - last > 0.4 then
+								idleHits[player][p] = now
 								Swords.damage(player, hum, Config.Combat.Idle, tool:GetAttribute("SwordId"))
 							end
 						end

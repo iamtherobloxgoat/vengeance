@@ -533,7 +533,7 @@ function Maps.build(name)
 		local r = if i % 2 == 0 then 125 else 105
 		local x, z = math.cos(a) * r, math.sin(a) * r
 		local g = Maps.groundAt(x, z)
-		if g and g.Y < CENTER.Y + 8 and g.Y > CENTER.Y - 3 then
+		if g and g.Y < CENTER.Y + 2.5 and g.Y > CENTER.Y - 3 then
 			local y = g.Y - CENTER.Y
 			table.insert(spawns, CFrame.lookAt(CENTER + Vector3.new(x, y + 3.5, z), CENTER + Vector3.new(0, y + 3.5, 0)))
 		end

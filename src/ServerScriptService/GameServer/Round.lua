@@ -134,6 +134,21 @@ function Round.onCharacter(player, character)
 	local cf = alive[player] and spawnFor[player]
 	if cf then
 		character:PivotTo(cf)
+		-- make sure the teleport stuck (retry a few times if the body is still far from the spawn)
+		task.spawn(function()
+			for _ = 1, 4 do
+				task.wait(0.6)
+				local r = character.Parent and character:FindFirstChild("HumanoidRootPart")
+				if not r or not alive[player] then
+					return
+				end
+				if (r.Position - cf.Position).Magnitude > 150 then
+					character:PivotTo(cf)
+				else
+					return
+				end
+			end
+		end)
 		giveSword(player, character)
 	else
 		local spawns = Lobby.Spawns

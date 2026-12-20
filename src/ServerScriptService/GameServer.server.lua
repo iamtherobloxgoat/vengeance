@@ -78,6 +78,7 @@ do
 end
 
 -- Spam guard ---------------------------------------------------------------------------------
+local looks = {} -- [Player] = HumanoidDescription
 local last = {}
 local function allowed(player, key, gap)
 	last[player] = last[player] or {}
@@ -195,22 +196,37 @@ local function onPlayerAdded(player)
 			Trading.cancelFor(player, "Trade cancelled (a round started)")
 		end
 	end)
-	player.CharacterAdded:Connect(function(character)
-		local hum = character:WaitForChild("Humanoid", 10)
-		if hum and player.UserId > 0 then
+	-- fetch the avatar look once (asking Roblox on every respawn is slow and held up teleports)
+	task.spawn(function()
+		if player.UserId > 0 then
 			local ok, desc = pcall(function()
 				return Players:GetHumanoidDescriptionFromUserId(player.UserId)
 			end)
-			if ok and desc and character.Parent then
+			if ok and desc then
+				looks[player] = desc
+				local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+				if hum and not player.Character:GetAttribute("LookApplied") then
+					player.Character:SetAttribute("LookApplied", true)
+					pcall(function()
+						hum:ApplyDescription(desc)
+					end)
+				end
+			end
+		end
+	end)
+	player.CharacterAdded:Connect(function(character)
+		-- place the player first (lobby or map), then dress them in the background
+		task.spawn(function()
+			local hum = character:WaitForChild("Humanoid", 10)
+			local desc = looks[player]
+			if hum and desc and character.Parent then
+				character:SetAttribute("LookApplied", true)
 				pcall(function()
 					hum:ApplyDescription(desc)
 				end)
 			end
-		end
-		if not character.Parent then
-			return
-		end
-		Passes.applyCharacter(player, character)
+		end)
+		task.spawn(Passes.applyCharacter, player, character)
 		Round.onCharacter(player, character)
 	end)
 	Round.spawn(player)
@@ -225,4 +241,5 @@ Players.PlayerRemoving:Connect(function(player)
 	Round.onLeave(player)
 	Data.release(player)
 	last[player] = nil
+	looks[player] = nil
 end)

@@ -369,25 +369,53 @@ player.CharacterAdded:Connect(function()
 	end
 end)
 
--- Mobile LUNGE button ----------------------------------------------------------------------------------------------
+-- Shift lock button (phones; PC already has Shift) -----------------------------------------------------------------
+-- Locks your character to face where the camera looks, with the camera over your shoulder.
 if UserInputService.TouchEnabled then
-	local lunge = Ui.button(root, "LUNGE", Ui.Colors.Red, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -170, 1, -40), Size = UDim2.new(0, 84, 0, 84), Font = Enum.Font.GothamBlack, BackgroundTransparency = 0.2, Visible = false }, function()
-		remotes.Lunge:FireServer()
-	end)
-	Ui.corner(lunge, 42)
-	Ui.stroke(lunge, Color3.new(1, 1, 1), 2)
-	local function watch(character)
-		local function refresh()
-			lunge.Visible = character:FindFirstChildOfClass("Tool") ~= nil
+	local shiftOn = false
+	local lockButton = Ui.button(root, "", NAVY, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -170, 1, -50), Size = UDim2.new(0, 70, 0, 70) }, nil)
+	Ui.corner(lockButton, 35)
+	local lockStroke = Ui.stroke(lockButton, Color3.new(1, 1, 1), 2)
+	lockStroke.Transparency = 0.6
+	-- crosshair icon
+	local ringIcon = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 30, 0, 30), BackgroundTransparency = 1, Parent = lockButton })
+	Ui.corner(ringIcon, 15)
+	Ui.stroke(ringIcon, Color3.new(1, 1, 1), 2.5)
+	local dot = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 8, 0, 8), BackgroundColor3 = Color3.new(1, 1, 1), Parent = lockButton })
+	Ui.corner(dot, 4)
+	local function apply()
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.AutoRotate = not shiftOn
+			hum.CameraOffset = if shiftOn then Vector3.new(1.75, 0, 0) else Vector3.zero
 		end
-		character.ChildAdded:Connect(refresh)
-		character.ChildRemoved:Connect(refresh)
-		refresh()
+		lockButton.BackgroundColor3 = if shiftOn then Color3.fromRGB(40, 90, 200) else NAVY
+		lockStroke.Transparency = if shiftOn then 0 else 0.6
 	end
-	player.CharacterAdded:Connect(watch)
-	if player.Character then
-		watch(player.Character)
-	end
+	lockButton.Activated:Connect(function()
+		shiftOn = not shiftOn
+		apply()
+	end)
+	player.CharacterAdded:Connect(function(char)
+		char:WaitForChild("Humanoid", 5)
+		apply()
+	end)
+	RunService:BindToRenderStep("VengeanceShiftLock", Enum.RenderPriority.Camera.Value + 1, function()
+		if not shiftOn then
+			return
+		end
+		local char = player.Character
+		local rootPart = char and char:FindFirstChild("HumanoidRootPart")
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if rootPart and hum and hum.Health > 0 and not rootPart.Anchored then
+			local look = workspace.CurrentCamera.CFrame.LookVector
+			local flat = Vector3.new(look.X, 0, look.Z)
+			if flat.Magnitude > 0.01 then
+				rootPart.CFrame = CFrame.lookAt(rootPart.Position, rootPart.Position + flat)
+			end
+		end
+	end)
 end
 
 -- Spinning crate swords and coins (done here so it's smooth) ---------------------------------------------------------

@@ -5,8 +5,8 @@
 name: Publish to Roblox
 on: workflow_dispatch
 env:
-  UNIVERSE_ID: "0"   # your game's Universe ID (Creator Hub > your game > copy Universe ID)
-  PLACE_ID: "0"      # your game's start place ID (the number in the game's Roblox URL)
+  UNIVERSE_ID: "10776564123"   # Vengeance
+  PLACE_ID: "138810351254726"
 jobs:
   publish:
     runs-on: ubuntu-latest

@@ -1,0 +1,3171 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX00000010"><Properties><string name="Name">Workspace</string></Properties></Item><Item class="ReplicatedStorage" referent="RBX00000011"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[-- SwordConfig (ModuleScript in ReplicatedStorage)
+-- Every number and name that shapes the game lives here. Tweak freely.
+
+local Config = {}
+
+Config.GameName = "BLADE CLASH"
+
+-- Player ------------------------------------------------------------------
+Config.PlayerHealth = 100
+Config.WalkSpeed = 16
+Config.RespawnTime = 3
+Config.SpawnShield = 2 -- seconds of ForceField after spawning in an arena
+
+-- Classic sword combat ------------------------------------------------------
+-- Click = slash. Click twice fast (or tap LUNGE on mobile) = lunge.
+Config.Combat = {
+	LungeWindow = 0.25, -- second click within this many seconds = lunge
+	SlashTime = 0.3, -- how long a slash can hit
+	LungeTime = 0.55, -- how long a lunge can hit
+	LungeCooldown = 1.0,
+	LungeHop = 14, -- small hop forward when lunging (classic feel)
+}
+
+-- Coins ---------------------------------------------------------------------
+Config.Coins = {
+	Start = 50,
+	Kill = 10,
+	Streak = { [3] = 15, [5] = 30, [10] = 75 }, -- bonus for kill streaks
+	DuelWin = 40,
+	TeamWin = 50,
+}
+
+-- Teams mode ------------------------------------------------------------------
+Config.Teams = {
+	KillTarget = 25, -- first team to this many kills wins the round
+	RoundTime = 300, -- or the team ahead when time runs out
+	Intermission = 6,
+}
+
+-- Duels -----------------------------------------------------------------------
+Config.Duels = {
+	RoundsToWin = 2, -- best of 3
+	Countdown = 3,
+	BetweenRounds = 2.5,
+	Arenas = 4, -- duels that can run at the same time
+}
+
+-- Swords ----------------------------------------------------------------------
+-- Slash / Lunge = damage. Cooldown = time between slashes. Length = blade length (reach).
+-- Effect: "Frost" slows, "Venom" poisons, "Burn" sets on fire, "Drain" heals you, nil = none.
+-- Price = coins. Pass = only for owners of that game pass.
+Config.Swords = {
+	{ Id = "Classic", Name = "Classic Sword", Price = 0, Slash = 10, Lunge = 30, Cooldown = 0.3, Length = 3,
+		Blade = Color3.fromRGB(200, 205, 215), Guard = Color3.fromRGB(120, 85, 40), Material = Enum.Material.Metal },
+	{ Id = "Iron", Name = "Iron Blade", Price = 150, Slash = 11, Lunge = 30, Cooldown = 0.3, Length = 3.2,
+		Blade = Color3.fromRGB(150, 155, 165), Guard = Color3.fromRGB(60, 60, 70), Material = Enum.Material.Metal },
+	{ Id = "Crimson", Name = "Crimson Saber", Price = 400, Slash = 11, Lunge = 31, Cooldown = 0.27, Length = 3.2,
+		Blade = Color3.fromRGB(230, 40, 50), Guard = Color3.fromRGB(40, 20, 20), Material = Enum.Material.Neon },
+	{ Id = "Frost", Name = "Frost Edge", Price = 750, Slash = 10, Lunge = 30, Cooldown = 0.3, Length = 3.4,
+		Blade = Color3.fromRGB(140, 220, 255), Guard = Color3.fromRGB(230, 245, 255), Material = Enum.Material.Ice, Effect = "Frost" },
+	{ Id = "Venom", Name = "Venom Fang", Price = 1200, Slash = 10, Lunge = 30, Cooldown = 0.28, Length = 3.2,
+		Blade = Color3.fromRGB(90, 230, 70), Guard = Color3.fromRGB(30, 60, 30), Material = Enum.Material.Neon, Effect = "Venom" },
+	{ Id = "Thunder", Name = "Thunder Katana", Price = 2000, Slash = 11, Lunge = 31, Cooldown = 0.26, Length = 3.8,
+		Blade = Color3.fromRGB(255, 230, 60), Guard = Color3.fromRGB(30, 30, 40), Material = Enum.Material.Neon, Sparkles = true },
+	{ Id = "Reaper", Name = "Shadow Reaper", Price = 3500, Slash = 11, Lunge = 32, Cooldown = 0.3, Length = 3.6,
+		Blade = Color3.fromRGB(130, 50, 220), Guard = Color3.fromRGB(15, 10, 25), Material = Enum.Material.Neon, Effect = "Drain" },
+	{ Id = "Inferno", Name = "Inferno Greatsword", Price = 5000, Slash = 12, Lunge = 33, Cooldown = 0.34, Length = 4.2,
+		Blade = Color3.fromRGB(255, 110, 20), Guard = Color3.fromRGB(50, 20, 10), Material = Enum.Material.Neon, Effect = "Burn", Fire = true },
+	{ Id = "Golden", Name = "Golden Blade", Pass = "VIP", Slash = 11, Lunge = 31, Cooldown = 0.28, Length = 3.5,
+		Blade = Color3.fromRGB(255, 200, 50), Guard = Color3.fromRGB(255, 240, 180), Material = Enum.Material.Neon, Sparkles = true },
+	{ Id = "Galaxy", Name = "Galaxy Blade", Pass = "Galaxy", Slash = 11, Lunge = 32, Cooldown = 0.27, Length = 3.7,
+		Blade = Color3.fromRGB(80, 120, 255), Guard = Color3.fromRGB(255, 80, 220), Material = Enum.Material.Neon, Sparkles = true, Trail = true },
+}
+
+Config.Effects = {
+	Frost = { Slow = 9, Time = 1.2 }, -- walk speed while frozen
+	Venom = { Tick = 3, Ticks = 3 },
+	Burn = { Tick = 3, Ticks = 2 },
+	Drain = { Percent = 0.3 }, -- heal 30% of damage dealt
+}
+
+-- Game passes ---------------------------------------------------------------
+-- Make these on the Creator Hub (your game > Monetization > Passes), then paste each ID.
+-- While an ID is 0 the pass just shows as "coming soon".
+Config.Passes = {
+	VIP = { Id = 0, Name = "VIP", Desc = "VIP tag, +25% coins and the Golden Blade", Price = 199 },
+	DoubleCoins = { Id = 0, Name = "2x Coins", Desc = "Double coins from everything", Price = 149 },
+	KillEffects = { Id = 0, Name = "Kill Effects", Desc = "Lightning, Confetti and Vaporize on your kills", Price = 99 },
+	Galaxy = { Id = 0, Name = "Galaxy Blade", Desc = "The exclusive Galaxy Blade with a star trail", Price = 249 },
+}
+Config.PassOrder = { "VIP", "DoubleCoins", "KillEffects", "Galaxy" }
+Config.TestPassesInStudio = false -- true = everyone owns every pass when testing in Studio
+
+Config.KillEffects = {
+	{ Id = "None", Name = "None" },
+	{ Id = "Lightning", Name = "Lightning" },
+	{ Id = "Confetti", Name = "Confetti" },
+	{ Id = "Vaporize", Name = "Vaporize" },
+}
+
+-- Admins ------------------------------------------------------------------------
+-- The game's owner is always an admin. Admins get every pass, every sword and the ADMIN panel.
+Config.Admins = {
+	Usernames = { "abitenvy" },
+	UserIds = {},
+	GroupRank = 255,
+}
+
+-- Saving --------------------------------------------------------------------------
+Config.DataStoreName = "BladeClash_v1"
+
+function Config.getSword(id)
+	for _, s in ipairs(Config.Swords) do
+		if s.Id == id then
+			return s
+		end
+	end
+	return Config.Swords[1]
+end
+
+return Config
+]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000012"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX0000000A"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
+-- Starts Blade Clash: builds the map, makes the remotes, forces R6 and wires every module.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+local Admin = require(script:WaitForChild("Admin"))
+local Data = require(script:WaitForChild("Data"))
+local Passes = require(script:WaitForChild("Passes"))
+local Map = require(script:WaitForChild("Map"))
+local Swords = require(script:WaitForChild("Swords"))
+local Modes = require(script:WaitForChild("Modes"))
+local AdminCommands = require(script:WaitForChild("AdminCommands"))
+
+Players.CharacterAutoLoads = false
+Players.RespawnTime = Config.RespawnTime
+
+-- Remotes ---------------------------------------------------------------------
+local old = ReplicatedStorage:FindFirstChild("Remotes")
+if old then
+	old:Destroy()
+end
+local folder = Instance.new("Folder")
+folder.Name = "Remotes"
+local R = {}
+for _, name in ipairs({ "ChooseMode", "Lobby", "Buy", "Equip", "SetKillFx", "Lunge", "Admin", "Notify", "Big", "Feed", "Hit", "Coins" }) do
+	local e = Instance.new("RemoteEvent")
+	e.Name = name
+	e.Parent = folder
+	R[name] = e
+end
+folder.Parent = ReplicatedStorage
+
+-- World --------------------------------------------------------------------------
+Map.build(Config.Duels.Arenas)
+Modes.init(R)
+Swords.canDamage = Modes.canDamage
+Swords.onHit = function(attacker, _victim, damage, position)
+	R.Hit:FireClient(attacker, damage, position)
+end
+
+-- Forced R6: every player spawns as an R6 body wearing their own avatar look.
+-- (Also set Game Settings > Avatar > Avatar Type to R6 if you open this in Studio.)
+do
+	local existing = StarterPlayer:FindFirstChild("StarterCharacter")
+	if existing then
+		existing:Destroy()
+	end
+	local ok, rig = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R6)
+	end)
+	if ok and rig then
+		rig.Name = "StarterCharacter"
+		rig.Parent = StarterPlayer
+	else
+		warn("[GameServer] Couldn't build the R6 StarterCharacter:", rig)
+	end
+end
+
+-- Spam guard for remotes -----------------------------------------------------------
+local last = {}
+local function allowed(player, key, gap)
+	last[player] = last[player] or {}
+	local now = os.clock()
+	if last[player][key] and now - last[player][key] < gap then
+		return false
+	end
+	last[player][key] = now
+	return true
+end
+
+R.ChooseMode.OnServerEvent:Connect(function(player, mode)
+	if allowed(player, "mode", 1) then
+		Modes.choose(player, mode)
+	end
+end)
+
+R.Lobby.OnServerEvent:Connect(function(player)
+	if allowed(player, "lobby", 1) then
+		Modes.toLobby(player)
+	end
+end)
+
+R.Lunge.OnServerEvent:Connect(function(player)
+	if allowed(player, "lunge", 0.2) then
+		Swords.lunge(player)
+	end
+end)
+
+R.Buy.OnServerEvent:Connect(function(player, id)
+	if not allowed(player, "shop", 0.3) or type(id) ~= "string" then
+		return
+	end
+	local sword = Config.getSword(id)
+	if sword.Id ~= id or sword.Pass or Data.owns(player, id) then
+		return
+	end
+	local d = Data.get(player)
+	if not d then
+		return
+	end
+	if d.Coins < sword.Price then
+		R.Notify:FireClient(player, "Not enough coins", Color3.fromRGB(255, 90, 90))
+		return
+	end
+	Data.addCoins(player, -sword.Price)
+	Data.grant(player, id)
+	Data.set(player, "Equipped", id)
+	R.Notify:FireClient(player, "Bought " .. sword.Name .. "!", Color3.fromRGB(255, 210, 60))
+	task.spawn(Data.save, player)
+end)
+
+R.Equip.OnServerEvent:Connect(function(player, id)
+	if not allowed(player, "shop", 0.3) or type(id) ~= "string" then
+		return
+	end
+	local sword = Config.getSword(id)
+	if sword.Id ~= id then
+		return
+	end
+	local canUse = if sword.Pass then Passes.has(player, sword.Pass) else Data.owns(player, id)
+	if not canUse then
+		return
+	end
+	Data.set(player, "Equipped", id)
+	-- swap the sword right away if they're holding one
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum and hum.Health > 0 and player:GetAttribute("Zone") ~= "Lobby" then
+		for _, container in ipairs({ char, player:FindFirstChildOfClass("Backpack") }) do
+			for _, t in ipairs(container and container:GetChildren() or {}) do
+				if t:IsA("Tool") and t:GetAttribute("SwordId") then
+					t:Destroy()
+				end
+			end
+		end
+		local tool = Swords.makeTool(sword)
+		tool.Activated:Connect(function()
+			Swords.activate(player, tool)
+		end)
+		tool.Parent = player:FindFirstChildOfClass("Backpack")
+		hum:EquipTool(tool)
+	end
+	R.Notify:FireClient(player, "Equipped " .. sword.Name, Color3.new(1, 1, 1))
+end)
+
+R.SetKillFx.OnServerEvent:Connect(function(player, id)
+	if type(id) ~= "string" then
+		return
+	end
+	for _, fx in ipairs(Config.KillEffects) do
+		if fx.Id == id and (id == "None" or Passes.has(player, "KillEffects")) then
+			Data.set(player, "KillEffect", id)
+		end
+	end
+end)
+
+R.Admin.OnServerEvent:Connect(function(player, cmd, target, value)
+	if allowed(player, "admin", 0.25) then
+		AdminCommands.run(player, R, cmd, target, value)
+	end
+end)
+
+-- Players ------------------------------------------------------------------------------
+local function onPlayerAdded(player)
+	Admin.isAdmin(player)
+	Modes.onJoin(player)
+	task.spawn(Passes.load, player)
+	task.spawn(Data.load, player)
+
+	player.CharacterAdded:Connect(function(character)
+		-- put the player's own avatar look on the R6 body
+		local hum = character:WaitForChild("Humanoid", 10)
+		if hum and player.UserId > 0 then
+			local ok, desc = pcall(function()
+				return Players:GetHumanoidDescriptionFromUserId(player.UserId)
+			end)
+			if ok and desc and character.Parent then
+				pcall(function()
+					hum:ApplyDescription(desc)
+				end)
+			end
+		end
+		if not character.Parent then
+			return
+		end
+		Passes.applyCharacter(player, character)
+		Modes.onCharacter(player, character)
+	end)
+	Modes.spawn(player)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, p in ipairs(Players:GetPlayers()) do
+	task.spawn(onPlayerAdded, p)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	Modes.onLeave(player)
+	Data.release(player)
+	last[player] = nil
+end)
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">Admin</string><ProtectedString name="Source"><![CDATA[-- Admin (ModuleScript under GameServer)
+-- Who is an admin: the game's owner (or top group rank) plus Config.Admins.
+-- Every admin command is checked again here on the server, so a hacked client can't use the panel.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+
+local Admin = {}
+
+local cache = {}
+
+local function check(player)
+	if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
+		return true
+	end
+	if game.CreatorType == Enum.CreatorType.Group and game.CreatorId > 0 then
+		local ok, rank = pcall(function()
+			return player:GetRankInGroup(game.CreatorId)
+		end)
+		if ok and rank >= (Config.Admins.GroupRank or 255) then
+			return true
+		end
+	end
+	if table.find(Config.Admins.UserIds, player.UserId) then
+		return true
+	end
+	local name = string.lower(player.Name)
+	for _, n in ipairs(Config.Admins.Usernames) do
+		if string.lower(n) == name then
+			return true
+		end
+	end
+	return false
+end
+
+function Admin.isAdmin(player)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") then
+		return false
+	end
+	local v = cache[player]
+	if v == nil then
+		v = check(player)
+		cache[player] = v
+		player:SetAttribute("IsAdmin", v)
+	end
+	return v
+end
+
+Players.PlayerRemoving:Connect(function(p)
+	cache[p] = nil
+end)
+
+return Admin
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">AdminCommands</string><ProtectedString name="Source"><![CDATA[-- AdminCommands (ModuleScript under GameServer)
+-- Runs the buttons from the ADMIN panel. Every call checks Admin.isAdmin again.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+local Admin = require(script.Parent:WaitForChild("Admin"))
+local Data = require(script.Parent:WaitForChild("Data"))
+local Modes = require(script.Parent:WaitForChild("Modes"))
+
+local AdminCommands = {}
+
+local function findPlayer(text)
+	if type(text) ~= "string" or text == "" then
+		return nil
+	end
+	text = string.lower(text)
+	for _, p in ipairs(Players:GetPlayers()) do
+		if string.lower(p.Name) == text or string.lower(p.DisplayName) == text then
+			return p
+		end
+	end
+	for _, p in ipairs(Players:GetPlayers()) do
+		if string.sub(string.lower(p.Name), 1, #text) == text or string.sub(string.lower(p.DisplayName), 1, #text) == text then
+			return p
+		end
+	end
+	return nil
+end
+
+local function root(p)
+	return p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+end
+
+local function hum(p)
+	return p and p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+end
+
+function AdminCommands.run(admin, R, cmd, targetName, value)
+	if not Admin.isAdmin(admin) or type(cmd) ~= "string" then
+		return
+	end
+	local target = findPlayer(targetName) or admin
+	local function reply(text)
+		R.Notify:FireClient(admin, text, Color3.fromRGB(255, 90, 90))
+	end
+
+	if cmd == "Coins" then
+		local n = tonumber(value)
+		if not n then
+			return reply("Type an amount first")
+		end
+		Data.addCoins(target, math.clamp(math.floor(n), -1e9, 1e9))
+		reply("Gave " .. math.floor(n) .. " coins to " .. target.Name)
+	elseif cmd == "AllSwords" then
+		for _, s in ipairs(Config.Swords) do
+			if not s.Pass then
+				Data.grant(target, s.Id)
+			end
+		end
+		reply("Unlocked every sword for " .. target.Name)
+	elseif cmd == "Kill" then
+		local h = hum(target)
+		if h then
+			h.Health = 0
+		end
+		reply("Killed " .. target.Name)
+	elseif cmd == "Heal" then
+		local h = hum(target)
+		if h then
+			h.Health = h.MaxHealth
+		end
+		reply("Healed " .. target.Name)
+	elseif cmd == "Bring" then
+		local a, t = root(admin), root(target)
+		if a and t and target ~= admin then
+			target.Character:PivotTo(a.CFrame * CFrame.new(0, 0, -4))
+		end
+		reply("Brought " .. target.Name)
+	elseif cmd == "Goto" then
+		local a, t = root(admin), root(target)
+		if a and t and target ~= admin then
+			admin.Character:PivotTo(t.CFrame * CFrame.new(0, 0, 4))
+		end
+	elseif cmd == "God" then
+		local h = hum(target)
+		if h then
+			h:SetAttribute("God", not h:GetAttribute("God"))
+			reply("God mode " .. (if h:GetAttribute("God") then "ON" else "OFF") .. " for " .. target.Name)
+		end
+	elseif cmd == "Speed" then
+		local h = hum(target)
+		local n = tonumber(value) or Config.WalkSpeed
+		if h then
+			h.WalkSpeed = math.clamp(n, 0, 200)
+		end
+		reply(target.Name .. " speed = " .. math.clamp(n, 0, 200))
+	elseif cmd == "Lobby" then
+		Modes.toLobby(target)
+	elseif cmd == "Kick" then
+		if target == admin then
+			return reply("Type someone else's name to kick")
+		end
+		if Admin.isAdmin(target) then
+			return reply("You can't kick another admin")
+		end
+		target:Kick("Kicked by an admin")
+		reply("Kicked " .. target.Name)
+	elseif cmd == "Announce" then
+		if type(value) ~= "string" or value == "" then
+			return reply("Type a message in the amount box")
+		end
+		local text = string.sub(value, 1, 120)
+		local ok, filtered = pcall(function()
+			local result = game:GetService("TextService"):FilterStringAsync(text, admin.UserId)
+			return result:GetNonChatStringForBroadcastAsync()
+		end)
+		if ok then
+			R.Big:FireAllClients(filtered, Color3.fromRGB(255, 90, 90), "Announcement from " .. admin.Name)
+		end
+	elseif cmd == "EndRound" then
+		Modes.endTeamRound()
+		reply("Ended the team round")
+	end
+end
+
+return AdminCommands
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data (ModuleScript under GameServer)
+-- Saves coins, owned swords, equipped sword, kill effect, kills and wins.
+-- Mirrors them to player attributes so the client UI can read them:
+--   Coins, Equipped, KillEffect, Owned (JSON list), and leaderstats Kills / Wins.
+
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+
+local Data = {}
+
+local store
+do
+	local ok, s = pcall(function()
+		return DataStoreService:GetDataStore(Config.DataStoreName)
+	end)
+	if ok then
+		store = s
+	else
+		warn("[Data] DataStores unavailable (turn on Studio API access to test saving):", s)
+	end
+end
+
+local profiles = {} -- [Player] = table
+local loaded = {} -- [Player] = true when the load finished (even if it failed)
+local canSave = {} -- [Player] = true only if the load worked, so a failed load never wipes a save
+
+local function default()
+	return { Coins = Config.Coins.Start, Owned = { Classic = true }, Equipped = "Classic", KillEffect = "None", Kills = 0, Wins = 0 }
+end
+
+local function key(player)
+	return "p_" .. player.UserId
+end
+
+local function mirror(player)
+	local d = profiles[player]
+	if not d then
+		return
+	end
+	player:SetAttribute("Coins", d.Coins)
+	player:SetAttribute("Equipped", d.Equipped)
+	player:SetAttribute("KillEffect", d.KillEffect)
+	local list = {}
+	for id in pairs(d.Owned) do
+		table.insert(list, id)
+	end
+	player:SetAttribute("Owned", HttpService:JSONEncode(list))
+	local ls = player:FindFirstChild("leaderstats")
+	if ls then
+		ls.Kills.Value = d.Kills
+		ls.Wins.Value = d.Wins
+	end
+end
+
+function Data.load(player)
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	local kills = Instance.new("IntValue")
+	kills.Name = "Kills"
+	kills.Parent = ls
+	local wins = Instance.new("IntValue")
+	wins.Name = "Wins"
+	wins.Parent = ls
+	ls.Parent = player
+
+	local d = default()
+	local ok = true
+	if store and player.UserId > 0 then
+		local saved
+		for attempt = 1, 3 do
+			ok, saved = pcall(function()
+				return store:GetAsync(key(player))
+			end)
+			if ok then
+				break
+			end
+			task.wait(attempt)
+		end
+		if ok and type(saved) == "table" then
+			for k, v in pairs(saved) do
+				d[k] = v
+			end
+			d.Owned = type(saved.Owned) == "table" and saved.Owned or { Classic = true }
+			d.Owned.Classic = true
+		elseif not ok then
+			warn("[Data] Couldn't load " .. player.Name .. "'s save; progress this session won't be saved.")
+		end
+	end
+	if not player.Parent then
+		return
+	end
+	profiles[player] = d
+	loaded[player] = true
+	canSave[player] = ok and store ~= nil and player.UserId > 0
+	mirror(player)
+end
+
+function Data.get(player)
+	return profiles[player]
+end
+
+function Data.waitFor(player)
+	for _ = 1, 60 do
+		if loaded[player] or not player.Parent then
+			break
+		end
+		task.wait(0.25)
+	end
+	return profiles[player]
+end
+
+function Data.save(player)
+	local d = profiles[player]
+	if not d or not canSave[player] then
+		return
+	end
+	local ok, err = pcall(function()
+		store:SetAsync(key(player), d)
+	end)
+	if not ok then
+		warn("[Data] Save failed for " .. player.Name .. ":", err)
+	end
+end
+
+function Data.addCoins(player, amount)
+	local d = profiles[player]
+	if not d then
+		return
+	end
+	d.Coins = math.max(0, math.floor(d.Coins + amount))
+	mirror(player)
+end
+
+function Data.addStat(player, stat, amount)
+	local d = profiles[player]
+	if not d then
+		return
+	end
+	d[stat] = (d[stat] or 0) + (amount or 1)
+	mirror(player)
+end
+
+function Data.owns(player, swordId)
+	local d = profiles[player]
+	return d ~= nil and d.Owned[swordId] == true
+end
+
+function Data.grant(player, swordId)
+	local d = profiles[player]
+	if d then
+		d.Owned[swordId] = true
+		mirror(player)
+	end
+end
+
+function Data.set(player, field, value)
+	local d = profiles[player]
+	if d then
+		d[field] = value
+		mirror(player)
+	end
+end
+
+function Data.release(player)
+	Data.save(player)
+	profiles[player] = nil
+	loaded[player] = nil
+	canSave[player] = nil
+end
+
+-- autosave
+task.spawn(function()
+	while true do
+		task.wait(120)
+		for _, p in ipairs(Players:GetPlayers()) do
+			task.spawn(Data.save, p)
+		end
+	end
+end)
+
+game:BindToClose(function()
+	if RunService:IsStudio() then
+		task.wait(1)
+	end
+	local pending = 0
+	for _, p in ipairs(Players:GetPlayers()) do
+		pending += 1
+		task.spawn(function()
+			Data.save(p)
+			pending -= 1
+		end)
+	end
+	local t = os.clock()
+	while pending > 0 and os.clock() - t < 20 do
+		task.wait(0.1)
+	end
+end)
+
+return Data
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under GameServer)
+-- Kill effects for owners of the Kill Effects pass: Lightning, Confetti, Vaporize.
+
+local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
+
+local KillFx = {}
+
+local function fxPart(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Material = Enum.Material.Neon
+	for k, v in pairs(props) do
+		(p :: any)[k] = v
+	end
+	p.Parent = workspace
+	return p
+end
+
+local function lightning(pos)
+	local top = pos + Vector3.new(math.random(-4, 4), 60, math.random(-4, 4))
+	local last = top
+	for i = 1, 8 do
+		local nextPos = top:Lerp(pos, i / 8) + (if i < 8 then Vector3.new(math.random(-3, 3), 0, math.random(-3, 3)) else Vector3.zero)
+		local len = (nextPos - last).Magnitude
+		local seg = fxPart({
+			Size = Vector3.new(0.5, 0.5, len),
+			CFrame = CFrame.lookAt((last + nextPos) / 2, nextPos),
+			Color = Color3.fromRGB(180, 220, 255),
+		})
+		TweenService:Create(seg, TweenInfo.new(0.5), { Transparency = 1 }):Play()
+		Debris:AddItem(seg, 0.6)
+		last = nextPos
+	end
+	local flash = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(2, 2, 2), Position = pos, Color = Color3.fromRGB(200, 230, 255), Transparency = 0.2 })
+	TweenService:Create(flash, TweenInfo.new(0.4), { Size = Vector3.new(14, 14, 14), Transparency = 1 }):Play()
+	Debris:AddItem(flash, 0.5)
+	local s = Instance.new("Sound")
+	s.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+	s.Volume = 1
+	s.Parent = flash
+	s:Play()
+end
+
+local function confetti(pos)
+	local colors = { Color3.fromRGB(255, 80, 80), Color3.fromRGB(255, 220, 60), Color3.fromRGB(80, 200, 255), Color3.fromRGB(140, 255, 120), Color3.fromRGB(255, 120, 230) }
+	for _ = 1, 26 do
+		local p = fxPart({
+			Size = Vector3.new(0.5, 0.1, 0.5),
+			Position = pos,
+			Color = colors[math.random(#colors)],
+			Material = Enum.Material.SmoothPlastic,
+		})
+		local target = pos + Vector3.new(math.random(-10, 10), math.random(4, 12), math.random(-10, 10))
+		TweenService:Create(p, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = target,
+			Orientation = Vector3.new(math.random(0, 360), math.random(0, 360), 0),
+			Transparency = 1,
+		}):Play()
+		Debris:AddItem(p, 1)
+	end
+end
+
+local function vaporize(character)
+	for _, d in ipairs(character:GetDescendants()) do
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency < 1 then
+			local ghost = fxPart({ Size = d.Size, CFrame = d.CFrame, Color = Color3.fromRGB(120, 240, 255), Transparency = 0.3 })
+			TweenService:Create(ghost, TweenInfo.new(1.1), { CFrame = d.CFrame + Vector3.new(0, 7, 0), Transparency = 1, Size = d.Size * 0.3 }):Play()
+			Debris:AddItem(ghost, 1.2)
+			d.Transparency = 1
+		end
+	end
+end
+
+function KillFx.play(kind, character)
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	if kind == "Lightning" then
+		lightning(root.Position)
+	elseif kind == "Confetti" then
+		confetti(root.Position)
+	elseif kind == "Vaporize" then
+		vaporize(character)
+	end
+end
+
+return KillFx
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Map</string><ProtectedString name="Source"><![CDATA[-- Map (ModuleScript under GameServer)
+-- Builds the whole world in code: the lobby with three portals, the Free-For-All arena,
+-- the Teams arena and the duel arenas. Also sets the lighting.
+
+local Lighting = game:GetService("Lighting")
+
+local Map = {}
+
+Map.Spawns = { Lobby = {}, FFA = {}, Red = {}, Blue = {}, Duel = {} }
+Map.Pads = {} -- [mode] = Part
+Map.Centers = {}
+
+local folder
+
+local function part(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	for k, v in pairs(props) do
+		if k ~= "Parent" then
+			(p :: any)[k] = v
+		end
+	end
+	p.Parent = props.Parent or folder
+	return p
+end
+
+local function label(parent, text, sub, color, height)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(16, 0, 5, 0)
+	bb.StudsOffset = Vector3.new(0, height or 6, 0)
+	bb.MaxDistance = 200
+	bb.LightInfluence = 0
+	bb.Parent = parent
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 0.62)
+	t.BackgroundTransparency = 1
+	t.Text = text
+	t.Font = Enum.Font.GothamBlack
+	t.TextScaled = true
+	t.TextColor3 = color
+	t.TextStrokeTransparency = 0.2
+	t.Parent = bb
+	if sub then
+		local s = t:Clone()
+		s.Size = UDim2.fromScale(1, 0.32)
+		s.Position = UDim2.fromScale(0, 0.66)
+		s.Text = sub
+		s.Font = Enum.Font.GothamBold
+		s.TextColor3 = Color3.new(1, 1, 1)
+		s.Parent = bb
+	end
+	return bb
+end
+
+local function wallRing(center, radius, segments, height, color, parent)
+	for i = 1, segments do
+		local a = (i / segments) * math.pi * 2
+		local len = 2 * math.pi * radius / segments + 1
+		part({
+			Name = "Wall",
+			Size = Vector3.new(len, height, 3),
+			CFrame = CFrame.new(center + Vector3.new(math.cos(a) * radius, height / 2, math.sin(a) * radius))
+				* CFrame.Angles(0, -a + math.pi / 2, 0),
+			Color = color,
+			Material = Enum.Material.Slate,
+			Parent = parent,
+		})
+	end
+end
+
+local function lamp(pos, parent)
+	part({ Name = "LampPost", Size = Vector3.new(0.8, 12, 0.8), CFrame = CFrame.new(pos + Vector3.new(0, 6, 0)), Color = Color3.fromRGB(40, 40, 45), Material = Enum.Material.Metal, Parent = parent })
+	local bulb = part({ Name = "Lamp", Shape = Enum.PartType.Ball, Size = Vector3.new(2, 2, 2), CFrame = CFrame.new(pos + Vector3.new(0, 12.5, 0)), Color = Color3.fromRGB(255, 220, 150), Material = Enum.Material.Neon, Parent = parent })
+	local light = Instance.new("PointLight")
+	light.Range = 26
+	light.Brightness = 1.4
+	light.Color = Color3.fromRGB(255, 210, 150)
+	light.Parent = bulb
+end
+
+local function facing(pos, target)
+	return CFrame.lookAt(pos, Vector3.new(target.X, pos.Y, target.Z))
+end
+
+-- Lobby ------------------------------------------------------------------------
+local function buildLobby()
+	local m = Instance.new("Model")
+	m.Name = "Lobby"
+	m.Parent = folder
+	local c = Vector3.new(0, 0, 0)
+	Map.Centers.Lobby = c
+	part({ Name = "Ground", Size = Vector3.new(400, 2, 400), CFrame = CFrame.new(0, -6, 0), Color = Color3.fromRGB(80, 120, 60), Material = Enum.Material.Grass, Parent = m })
+	part({ Name = "Plaza", Size = Vector3.new(150, 6, 150), CFrame = CFrame.new(0, -3, 0), Color = Color3.fromRGB(170, 165, 155), Material = Enum.Material.Cobblestone, Parent = m })
+	part({ Name = "PlazaRim", Size = Vector3.new(156, 5.6, 156), CFrame = CFrame.new(0, -3.3, 0), Color = Color3.fromRGB(110, 105, 100), Material = Enum.Material.Slate, Parent = m })
+	-- border walls
+	for _, d in ipairs({ { 0, 76, 152, 3 }, { 0, -76, 152, 3 }, { 76, 0, 3, 152 }, { -76, 0, 3, 152 } }) do
+		part({ Name = "Wall", Size = Vector3.new(d[3], 4, d[4]), CFrame = CFrame.new(d[1], 2, d[2]), Color = Color3.fromRGB(120, 112, 100), Material = Enum.Material.Slate, Parent = m })
+	end
+	for _, x in ipairs({ -60, -20, 20, 60 }) do
+		lamp(Vector3.new(x, 0, 60), m)
+		lamp(Vector3.new(x, 0, -10), m)
+	end
+
+	-- sword in the stone
+	part({ Name = "Stone", Size = Vector3.new(10, 5, 10), CFrame = CFrame.new(0, 2.5, 25) * CFrame.Angles(0, math.rad(20), 0), Color = Color3.fromRGB(105, 100, 95), Material = Enum.Material.Rock, Parent = m })
+	part({ Name = "StoneTop", Size = Vector3.new(7, 2, 7), CFrame = CFrame.new(0, 6, 25) * CFrame.Angles(0, math.rad(50), 0), Color = Color3.fromRGB(95, 92, 88), Material = Enum.Material.Rock, Parent = m })
+	part({ Name = "BigBlade", Size = Vector3.new(1.2, 14, 0.4), CFrame = CFrame.new(0, 13, 25) * CFrame.Angles(0, 0, math.rad(4)), Color = Color3.fromRGB(210, 215, 225), Material = Enum.Material.Metal, Reflectance = 0.25, Parent = m })
+	part({ Name = "BigGuard", Size = Vector3.new(6, 0.8, 1), CFrame = CFrame.new(0.5, 20.5, 25) * CFrame.Angles(0, 0, math.rad(4)), Color = Color3.fromRGB(200, 160, 60), Material = Enum.Material.Metal, Parent = m })
+	part({ Name = "BigGrip", Size = Vector3.new(0.8, 4, 0.8), CFrame = CFrame.new(0.65, 23, 25) * CFrame.Angles(0, 0, math.rad(4)), Color = Color3.fromRGB(90, 55, 30), Material = Enum.Material.Wood, Parent = m })
+	local title = part({ Name = "TitleAnchor", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(0, 28, 25), Transparency = 1, CanCollide = false, Parent = m })
+	label(title, "BLADE CLASH", "Pick a portal or press PLAY", Color3.fromRGB(255, 200, 60), 2)
+
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "LobbySpawn"
+	spawn.Anchored = true
+	spawn.Neutral = true
+	spawn.Size = Vector3.new(12, 1, 12)
+	spawn.CFrame = CFrame.new(0, 0.5, 50)
+	spawn.Color = Color3.fromRGB(255, 200, 60)
+	spawn.Material = Enum.Material.Neon
+	spawn.Transparency = 0.4
+	spawn.Duration = 0
+	spawn.Parent = m
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2
+		table.insert(Map.Spawns.Lobby, facing(Vector3.new(math.cos(a) * 6, 3, 50 + math.sin(a) * 6), Vector3.new(0, 0, -40)))
+	end
+
+	-- portals
+	local portals = {
+		{ Mode = "Duel", X = -45, Title = "DUELS", Sub = "1v1 - best of 3", Color = Color3.fromRGB(180, 90, 255) },
+		{ Mode = "FFA", X = 0, Title = "FREE FOR ALL", Sub = "Everyone vs everyone", Color = Color3.fromRGB(255, 150, 40) },
+		{ Mode = "Team", X = 45, Title = "TEAMS", Sub = "Red vs Blue", Color = Color3.fromRGB(70, 150, 255) },
+	}
+	for _, p in ipairs(portals) do
+		local base = Vector3.new(p.X, 0, -50)
+		for _, side in ipairs({ -8, 8 }) do
+			part({ Name = "Pillar", Size = Vector3.new(3, 18, 3), CFrame = CFrame.new(base + Vector3.new(side, 9, 0)), Color = Color3.fromRGB(60, 58, 65), Material = Enum.Material.Slate, Parent = m })
+		end
+		part({ Name = "Arch", Size = Vector3.new(19, 3, 3.4), CFrame = CFrame.new(base + Vector3.new(0, 19, 0)), Color = Color3.fromRGB(60, 58, 65), Material = Enum.Material.Slate, Parent = m })
+		part({ Name = "ArchGlow", Size = Vector3.new(19.2, 0.6, 3.6), CFrame = CFrame.new(base + Vector3.new(0, 17.4, 0)), Color = p.Color, Material = Enum.Material.Neon, Parent = m })
+		local veil = part({ Name = "Veil", Size = Vector3.new(13, 16, 0.4), CFrame = CFrame.new(base + Vector3.new(0, 9, 0)), Color = p.Color, Material = Enum.Material.ForceField, Transparency = 0.3, CanCollide = false, Parent = m })
+		veil.CanQuery = false
+		local pad = part({ Name = p.Mode .. "Pad", Size = Vector3.new(13, 1, 10), CFrame = CFrame.new(base + Vector3.new(0, 0.5, 0)), Color = p.Color, Material = Enum.Material.Neon, Parent = m })
+		local light = Instance.new("PointLight")
+		light.Color = p.Color
+		light.Range = 20
+		light.Brightness = 2
+		light.Parent = pad
+		label(pad, p.Title, p.Sub, p.Color, 22)
+		Map.Pads[p.Mode] = pad
+	end
+end
+
+-- Free For All ------------------------------------------------------------------
+local function buildFFA()
+	local m = Instance.new("Model")
+	m.Name = "FFAArena"
+	m.Parent = folder
+	local c = Vector3.new(0, 0, 700)
+	Map.Centers.FFA = c
+	part({ Name = "Floor", Shape = Enum.PartType.Cylinder, Size = Vector3.new(4, 150, 150), CFrame = CFrame.new(c + Vector3.new(0, -2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(150, 110, 80), Material = Enum.Material.Sand, Parent = m })
+	part({ Name = "Ring", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 60, 60), CFrame = CFrame.new(c + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(255, 150, 40), Material = Enum.Material.Neon, Transparency = 0.6, Parent = m })
+	wallRing(c, 75, 32, 14, Color3.fromRGB(120, 90, 70), m)
+	-- centre stage with ramps
+	part({ Name = "Stage", Size = Vector3.new(22, 4, 22), CFrame = CFrame.new(c + Vector3.new(0, 2, 0)), Color = Color3.fromRGB(110, 85, 65), Material = Enum.Material.Brick, Parent = m })
+	for i = 0, 3 do
+		local a = i * math.pi / 2
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		part({ Name = "Ramp", Size = Vector3.new(8, 1, 12), CFrame = CFrame.lookAt(c + dir * 16.5 + Vector3.new(0, 2, 0), c + Vector3.new(0, 2, 0)) * CFrame.Angles(math.rad(19), 0, 0), Color = Color3.fromRGB(110, 85, 65), Material = Enum.Material.Brick, Parent = m })
+	end
+	-- pillars for cover
+	for i = 0, 7 do
+		local a = (i + 0.5) / 8 * math.pi * 2
+		local pos = c + Vector3.new(math.cos(a) * 38, 0, math.sin(a) * 38)
+		part({ Name = "Pillar", Size = Vector3.new(5, 16, 5), CFrame = CFrame.new(pos + Vector3.new(0, 8, 0)), Color = Color3.fromRGB(190, 180, 160), Material = Enum.Material.Marble, Parent = m })
+		local torch = part({ Name = "Torch", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(pos + Vector3.new(0, 16.8, 0)), Color = Color3.fromRGB(255, 140, 40), Material = Enum.Material.Neon, Parent = m })
+		local fire = Instance.new("Fire")
+		fire.Size = 4
+		fire.Heat = 6
+		fire.Parent = torch
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromRGB(255, 160, 80)
+		light.Range = 22
+		light.Parent = torch
+	end
+	for i = 0, 11 do
+		local a = i / 12 * math.pi * 2
+		table.insert(Map.Spawns.FFA, facing(c + Vector3.new(math.cos(a) * 60, 3, math.sin(a) * 60), c))
+	end
+end
+
+-- Teams --------------------------------------------------------------------------
+local function buildTeams()
+	local m = Instance.new("Model")
+	m.Name = "TeamArena"
+	m.Parent = folder
+	local c = Vector3.new(700, 0, 0)
+	Map.Centers.Team = c
+	part({ Name = "Floor", Size = Vector3.new(220, 4, 120), CFrame = CFrame.new(c + Vector3.new(0, -2, 0)), Color = Color3.fromRGB(90, 95, 100), Material = Enum.Material.Concrete, Parent = m })
+	part({ Name = "RedBase", Size = Vector3.new(40, 0.4, 116), CFrame = CFrame.new(c + Vector3.new(-88, 0.2, 0)), Color = Color3.fromRGB(170, 40, 45), Material = Enum.Material.SmoothPlastic, Parent = m })
+	part({ Name = "BlueBase", Size = Vector3.new(40, 0.4, 116), CFrame = CFrame.new(c + Vector3.new(88, 0.2, 0)), Color = Color3.fromRGB(40, 80, 180), Material = Enum.Material.SmoothPlastic, Parent = m })
+	part({ Name = "MidLine", Size = Vector3.new(1, 0.42, 116), CFrame = CFrame.new(c + Vector3.new(0, 0.21, 0)), Color = Color3.new(1, 1, 1), Material = Enum.Material.Neon, Parent = m })
+	for _, d in ipairs({ { 0, 61, 224, 3 }, { 0, -61, 224, 3 }, { 111, 0, 3, 124 }, { -111, 0, 3, 124 } }) do
+		part({ Name = "Wall", Size = Vector3.new(d[3], 14, d[4]), CFrame = CFrame.new(c + Vector3.new(d[1], 7, d[2])), Color = Color3.fromRGB(60, 62, 70), Material = Enum.Material.DiamondPlate, Parent = m })
+	end
+	-- cover in the middle
+	local cover = { { -40, -30 }, { -40, 30 }, { 40, -30 }, { 40, 30 }, { -15, 0 }, { 15, 0 }, { 0, -42 }, { 0, 42 } }
+	for _, p in ipairs(cover) do
+		part({ Name = "Crate", Size = Vector3.new(7, 7, 7), CFrame = CFrame.new(c + Vector3.new(p[1], 3.5, p[2])), Color = Color3.fromRGB(140, 100, 60), Material = Enum.Material.WoodPlanks, Parent = m })
+	end
+	part({ Name = "Bridge", Size = Vector3.new(30, 6, 10), CFrame = CFrame.new(c + Vector3.new(0, 3, 0)), Color = Color3.fromRGB(100, 100, 110), Material = Enum.Material.Concrete, Parent = m })
+	for i = -2, 3 do
+		local z = i * 16 - 8
+		table.insert(Map.Spawns.Red, facing(c + Vector3.new(-95, 3, z), c))
+		table.insert(Map.Spawns.Blue, facing(c + Vector3.new(95, 3, z), c))
+	end
+	local rl = part({ Name = "RedSign", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(c + Vector3.new(-105, 12, 0)), Transparency = 1, CanCollide = false, Parent = m })
+	label(rl, "RED", nil, Color3.fromRGB(255, 70, 70), 4)
+	local bl = part({ Name = "BlueSign", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(c + Vector3.new(105, 12, 0)), Transparency = 1, CanCollide = false, Parent = m })
+	label(bl, "BLUE", nil, Color3.fromRGB(90, 150, 255), 4)
+end
+
+-- Duels ---------------------------------------------------------------------------
+local function buildDuels(count)
+	for i = 1, count do
+		local m = Instance.new("Model")
+		m.Name = "DuelArena" .. i
+		m.Parent = folder
+		local c = Vector3.new(-700, 0, (i - (count + 1) / 2) * 100)
+		part({ Name = "Floor", Size = Vector3.new(56, 4, 56), CFrame = CFrame.new(c + Vector3.new(0, -2, 0)), Color = Color3.fromRGB(45, 40, 55), Material = Enum.Material.Slate, Parent = m })
+		part({ Name = "Circle", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 40, 40), CFrame = CFrame.new(c + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(180, 90, 255), Material = Enum.Material.Neon, Transparency = 0.5, Parent = m })
+		for _, d in ipairs({ { 0, 29, 60, 2 }, { 0, -29, 60, 2 }, { 29, 0, 2, 60 }, { -29, 0, 2, 60 } }) do
+			part({ Name = "Fence", Size = Vector3.new(d[3], 12, d[4]), CFrame = CFrame.new(c + Vector3.new(d[1], 6, d[2])), Color = Color3.fromRGB(180, 90, 255), Material = Enum.Material.ForceField, Transparency = 0.2, Parent = m })
+		end
+		local sign = part({ Name = "Sign", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(c + Vector3.new(0, 16, -29)), Transparency = 1, CanCollide = false, Parent = m })
+		label(sign, "DUEL ARENA " .. i, nil, Color3.fromRGB(200, 140, 255), 2)
+		Map.Spawns.Duel[i] = {
+			facing(c + Vector3.new(-18, 3, 0), c),
+			facing(c + Vector3.new(18, 3, 0), c),
+		}
+	end
+end
+
+local function lighting()
+	Lighting.ClockTime = 16.5
+	Lighting.Brightness = 2.2
+	Lighting.GlobalShadows = true
+	Lighting.Ambient = Color3.fromRGB(70, 70, 80)
+	Lighting.OutdoorAmbient = Color3.fromRGB(120, 115, 130)
+	pcall(function()
+		Lighting.Technology = Enum.Technology.Future
+	end)
+	if not Lighting:FindFirstChildOfClass("Atmosphere") then
+		local a = Instance.new("Atmosphere")
+		a.Density = 0.3
+		a.Haze = 1.2
+		a.Color = Color3.fromRGB(210, 190, 170)
+		a.Decay = Color3.fromRGB(110, 90, 120)
+		a.Parent = Lighting
+	end
+	if not Lighting:FindFirstChildOfClass("BloomEffect") then
+		local b = Instance.new("BloomEffect")
+		b.Intensity = 0.6
+		b.Size = 24
+		b.Threshold = 1.6
+		b.Parent = Lighting
+	end
+	if not Lighting:FindFirstChildOfClass("Sky") then
+		Instance.new("Sky").Parent = Lighting
+	end
+end
+
+function Map.build(duelCount)
+	local old = workspace:FindFirstChild("BladeClashMap")
+	if old then
+		old:Destroy()
+	end
+	local bp = workspace:FindFirstChild("Baseplate")
+	if bp then
+		bp:Destroy()
+	end
+	folder = Instance.new("Folder")
+	folder.Name = "BladeClashMap"
+	folder.Parent = workspace
+	workspace.FallenPartsDestroyHeight = -150
+	buildLobby()
+	buildFFA()
+	buildTeams()
+	buildDuels(duelCount)
+	lighting()
+end
+
+return Map
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">Modes</string><ProtectedString name="Source"><![CDATA[-- Modes (ModuleScript under GameServer)
+-- Zones and spawning, plus the three modes:
+--   FFA   - everyone fights, kill streaks give bonus coins
+--   Team  - Red vs Blue, first to Config.Teams.KillTarget kills (or most kills when time runs out)
+--   Duel  - queue in the lobby, get matched 1v1 in a free duel arena, best of 3
+-- Player attributes used by the UI: Zone, Queued, Streak, DuelOpp, DuelScore.
+-- Shared state lives in attributes on ReplicatedStorage.GameState.
+
+local Players = game:GetService("Players")
+local Teams = game:GetService("Teams")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+local Map = require(script.Parent:WaitForChild("Map"))
+local Data = require(script.Parent:WaitForChild("Data"))
+local Passes = require(script.Parent:WaitForChild("Passes"))
+local Swords = require(script.Parent:WaitForChild("Swords"))
+local KillFx = require(script.Parent:WaitForChild("KillFx"))
+
+local Modes = {}
+
+local R -- remotes, set in init
+local GameState
+
+local teamObjs = {}
+local queue = {} -- players waiting for a duel
+local matches = {} -- [arenaIndex] = match
+local matchOf = {} -- [Player] = match
+
+-- helpers ------------------------------------------------------------------------
+local function notify(player, text, color)
+	R.Notify:FireClient(player, text, color)
+end
+
+local function big(players, text, color, sub)
+	for _, p in ipairs(players) do
+		if p.Parent then
+			R.Big:FireClient(p, text, color, sub)
+		end
+	end
+end
+
+local function playersIn(zone)
+	local list = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p:GetAttribute("Zone") == zone then
+			table.insert(list, p)
+		end
+	end
+	return list
+end
+
+local function award(player, base, reason)
+	local amount = math.floor(base * Passes.coinMultiplier(player))
+	Data.addCoins(player, amount)
+	R.Coins:FireClient(player, amount, reason)
+end
+
+local function teamFor(name)
+	return teamObjs[name]
+end
+
+local function setZone(player, zone)
+	player:SetAttribute("Zone", zone)
+	player:SetAttribute("Streak", 0)
+	if zone == "Lobby" then
+		player.Team = teamFor("Lobby")
+	elseif zone == "FFA" then
+		player.Team = teamFor("FFA")
+	elseif zone == "Duel" then
+		player.Team = teamFor("Duel")
+	end
+	-- Team zone sets Red/Blue itself
+end
+
+local function removeFromQueue(player)
+	local i = table.find(queue, player)
+	if i then
+		table.remove(queue, i)
+	end
+	player:SetAttribute("Queued", false)
+	GameState:SetAttribute("QueueCount", #queue)
+end
+
+function Modes.spawn(player)
+	if player.Parent then
+		player:LoadCharacter()
+	end
+end
+
+-- placing a fresh character ------------------------------------------------------
+local function spawnCFrame(player)
+	local zone = player:GetAttribute("Zone")
+	local list
+	if zone == "FFA" then
+		list = Map.Spawns.FFA
+	elseif zone == "Team" then
+		list = if player.Team == teamFor("Red") then Map.Spawns.Red else Map.Spawns.Blue
+	elseif zone == "Duel" then
+		local m = matchOf[player]
+		if m then
+			return Map.Spawns.Duel[m.arena][if m.a == player then 1 else 2]
+		end
+		list = Map.Spawns.Lobby
+	else
+		list = Map.Spawns.Lobby
+	end
+	if zone == "FFA" then
+		-- pick the spawn farthest from other fighters
+		local best, bestD = list[1], -1
+		for _, cf in ipairs(list) do
+			local nearest = math.huge
+			for _, p in ipairs(playersIn("FFA")) do
+				local r = p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+				if r then
+					nearest = math.min(nearest, (r.Position - cf.Position).Magnitude)
+				end
+			end
+			if nearest > bestD then
+				best, bestD = cf, nearest
+			end
+		end
+		return best
+	end
+	return list[math.random(#list)]
+end
+
+local function giveSword(player, character)
+	local d = Data.waitFor(player)
+	local id = d and d.Equipped or "Classic"
+	local sword = Config.getSword(id)
+	if sword.Pass and not Passes.has(player, sword.Pass) then
+		sword = Config.Swords[1]
+	end
+	local tool = Swords.makeTool(sword)
+	tool.Activated:Connect(function()
+		Swords.activate(player, tool)
+	end)
+	tool.Parent = player:FindFirstChildOfClass("Backpack") or character
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	if hum and tool.Parent ~= character then
+		hum:EquipTool(tool)
+	end
+end
+
+function Modes.onCharacter(player, character)
+	local hum = character:WaitForChild("Humanoid", 10)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if not hum or not root then
+		return
+	end
+	hum.MaxHealth = Config.PlayerHealth
+	hum.Health = Config.PlayerHealth
+	hum.WalkSpeed = Config.WalkSpeed
+	hum.Died:Connect(function()
+		Modes.onDied(player, character, hum)
+	end)
+	task.wait()
+	if not character.Parent then
+		return
+	end
+	character:PivotTo(spawnCFrame(player))
+	local zone = player:GetAttribute("Zone")
+	if zone ~= "Lobby" then
+		giveSword(player, character)
+		if zone ~= "Duel" then
+			local ff = Instance.new("ForceField")
+			ff.Parent = character
+			game:GetService("Debris"):AddItem(ff, Config.SpawnShield)
+		end
+	end
+end
+
+-- who can hurt whom ----------------------------------------------------------------
+function Modes.canDamage(a, v)
+	local za, zv = a:GetAttribute("Zone"), v:GetAttribute("Zone")
+	if za ~= zv or za == nil or za == "Lobby" then
+		return false
+	end
+	if za == "Team" then
+		return not GameState:GetAttribute("TeamIntermission") and a.Team ~= v.Team
+	elseif za == "Duel" then
+		local m = matchOf[a]
+		return m ~= nil and m == matchOf[v] and m.live
+	end
+	return true
+end
+
+-- kills ------------------------------------------------------------------------------
+local endTeamRound -- forward
+
+local function registerKill(killer, victim, swordId, victimChar)
+	local zone = killer:GetAttribute("Zone")
+	Data.addStat(killer, "Kills", 1)
+	award(killer, Config.Coins.Kill, "Kill")
+	local sword = Config.getSword(swordId)
+	R.Feed:FireAllClients(killer.Name, victim.Name, sword.Name, zone)
+
+	local fx = killer:GetAttribute("KillEffect")
+	if fx and fx ~= "None" and Passes.has(killer, "KillEffects") then
+		KillFx.play(fx, victimChar)
+	end
+
+	if zone ~= "Duel" then
+		local streak = (killer:GetAttribute("Streak") or 0) + 1
+		killer:SetAttribute("Streak", streak)
+		local bonus = Config.Coins.Streak[streak]
+		if bonus then
+			award(killer, bonus, streak .. " kill streak")
+			big(playersIn(zone), killer.Name .. " is on a " .. streak .. " kill streak!", Color3.fromRGB(255, 170, 40))
+		end
+	end
+	if zone == "Team" and not GameState:GetAttribute("TeamIntermission") then
+		local attr = if killer.Team == teamFor("Red") then "RedScore" else "BlueScore"
+		GameState:SetAttribute(attr, (GameState:GetAttribute(attr) or 0) + 1)
+		if GameState:GetAttribute(attr) >= Config.Teams.KillTarget then
+			endTeamRound()
+		end
+	end
+end
+
+function Modes.onDied(player, character, hum)
+	local byId = hum:GetAttribute("LastHitBy")
+	local t = hum:GetAttribute("LastHitTime") or 0
+	local killer = byId and Players:GetPlayerByUserId(byId)
+	if killer and killer ~= player and os.clock() - t < 10 and killer:GetAttribute("Zone") == player:GetAttribute("Zone") then
+		registerKill(killer, player, hum:GetAttribute("LastHitSword"), character)
+	end
+	local streak = player:GetAttribute("Streak") or 0
+	if streak >= 3 and killer and killer ~= player then
+		R.Feed:FireAllClients(killer.Name, player.Name, "ended a " .. streak .. " streak", player:GetAttribute("Zone"))
+	end
+	player:SetAttribute("Streak", 0)
+
+	if player:GetAttribute("Zone") == "Duel" and matchOf[player] then
+		return -- the duel decides what happens next
+	end
+	task.delay(Config.RespawnTime, function()
+		if player.Parent and player.Character == character then
+			Modes.spawn(player)
+		end
+	end)
+end
+
+-- Teams -------------------------------------------------------------------------------
+local function pickTeam()
+	local red, blue = 0, 0
+	for _, p in ipairs(playersIn("Team")) do
+		if p.Team == teamFor("Red") then
+			red += 1
+		elseif p.Team == teamFor("Blue") then
+			blue += 1
+		end
+	end
+	if red == blue then
+		return if math.random() < 0.5 then teamFor("Red") else teamFor("Blue")
+	end
+	return if red < blue then teamFor("Red") else teamFor("Blue")
+end
+
+endTeamRound = function()
+	if GameState:GetAttribute("TeamIntermission") then
+		return
+	end
+	GameState:SetAttribute("TeamIntermission", true)
+	local red, blue = GameState:GetAttribute("RedScore") or 0, GameState:GetAttribute("BlueScore") or 0
+	local winner = if red > blue then teamFor("Red") elseif blue > red then teamFor("Blue") else nil
+	local everyone = playersIn("Team")
+	if winner then
+		big(everyone, string.upper(winner.Name) .. " WINS!", winner.TeamColor.Color, red .. " - " .. blue)
+		for _, p in ipairs(everyone) do
+			if p.Team == winner then
+				award(p, Config.Coins.TeamWin, "Team win")
+				Data.addStat(p, "Wins", 1)
+			end
+		end
+	else
+		big(everyone, "DRAW!", Color3.new(1, 1, 1), red .. " - " .. blue)
+	end
+	task.delay(Config.Teams.Intermission, function()
+		GameState:SetAttribute("RedScore", 0)
+		GameState:SetAttribute("BlueScore", 0)
+		GameState:SetAttribute("TeamTime", Config.Teams.RoundTime)
+		-- rebalance and respawn everyone for the new round
+		local list = playersIn("Team")
+		for i, p in ipairs(list) do
+			p.Team = if i % 2 == 1 then teamFor("Red") else teamFor("Blue")
+		end
+		GameState:SetAttribute("TeamIntermission", false)
+		for _, p in ipairs(list) do
+			if p.Parent and p:GetAttribute("Zone") == "Team" then
+				Modes.spawn(p)
+			end
+		end
+		big(playersIn("Team"), "NEW ROUND", Color3.new(1, 1, 1), "First to " .. Config.Teams.KillTarget .. " kills")
+	end)
+end
+
+function Modes.endTeamRound()
+	endTeamRound()
+end
+
+-- Duels ---------------------------------------------------------------------------------
+local endMatch -- forward
+
+local function updateDuelAttrs(m)
+	for _, p in ipairs({ m.a, m.b }) do
+		local other = if p == m.a then m.b else m.a
+		p:SetAttribute("DuelOpp", other.Name)
+		p:SetAttribute("DuelScore", m.score[p] .. " - " .. m.score[other])
+	end
+end
+
+local function runRound(m)
+	if m.over then
+		return
+	end
+	m.live = false
+	m.round += 1
+	local thisRound = m.round
+	for _, p in ipairs({ m.a, m.b }) do
+		if p.Parent then
+			p:LoadCharacter()
+		end
+	end
+	-- wait for both bodies, then freeze them for the countdown
+	local hums = {}
+	for _ = 1, 100 do
+		local ready = true
+		for _, p in ipairs({ m.a, m.b }) do
+			local c = p.Character
+			local h = c and c:FindFirstChildOfClass("Humanoid")
+			local r = c and c:FindFirstChild("HumanoidRootPart")
+			if h and r then
+				hums[p] = h
+			end
+			if not (h and r and c:FindFirstChildOfClass("Tool")) then
+				ready = false
+			end
+		end
+		if ready or m.over then
+			break
+		end
+		task.wait(0.1)
+	end
+	if m.over or m.round ~= thisRound then
+		return
+	end
+	task.wait(0.2)
+	for p, h in pairs(hums) do
+		local r = h.Parent and h.Parent:FindFirstChild("HumanoidRootPart")
+		if r then
+			r.Anchored = true
+		end
+		h.Died:Connect(function()
+			if m.over or not m.live or m.round ~= thisRound then
+				return
+			end
+			m.live = false
+			local other = if p == m.a then m.b else m.a
+			m.score[other] += 1
+			updateDuelAttrs(m)
+			if m.score[other] >= Config.Duels.RoundsToWin then
+				endMatch(m, other, nil)
+			else
+				big({ m.a, m.b }, other.Name .. " wins the round", Color3.fromRGB(200, 140, 255), m.score[m.a] .. " - " .. m.score[m.b])
+				task.delay(Config.Duels.BetweenRounds, function()
+					runRound(m)
+				end)
+			end
+		end)
+	end
+	for n = Config.Duels.Countdown, 1, -1 do
+		big({ m.a, m.b }, tostring(n), Color3.new(1, 1, 1), "Round " .. thisRound)
+		task.wait(1)
+		if m.over or m.round ~= thisRound then
+			return
+		end
+	end
+	big({ m.a, m.b }, "FIGHT!", Color3.fromRGB(255, 80, 80))
+	for _, h in pairs(hums) do
+		local r = h.Parent and h.Parent:FindFirstChild("HumanoidRootPart")
+		if r then
+			r.Anchored = false
+		end
+	end
+	m.live = true
+end
+
+endMatch = function(m, winner, reason)
+	if m.over then
+		return
+	end
+	m.over = true
+	m.live = false
+	local loser = if winner == m.a then m.b else m.a
+	if winner.Parent then
+		award(winner, Config.Coins.DuelWin, "Duel win")
+		Data.addStat(winner, "Wins", 1)
+		big({ winner }, "YOU WIN THE DUEL!", Color3.fromRGB(255, 210, 60), reason or (m.score[winner] .. " - " .. m.score[loser]))
+	end
+	if loser.Parent then
+		big({ loser }, "DEFEAT", Color3.fromRGB(255, 80, 80), winner.Name .. " won " .. m.score[winner] .. " - " .. m.score[loser])
+	end
+	R.Feed:FireAllClients(winner.Name, loser.Name, "won a duel", "Duel")
+	task.delay(3, function()
+		matches[m.arena] = nil
+		for _, p in ipairs({ m.a, m.b }) do
+			if matchOf[p] == m then
+				matchOf[p] = nil
+				p:SetAttribute("DuelOpp", nil)
+				p:SetAttribute("DuelScore", nil)
+				if p.Parent and p:GetAttribute("Zone") == "Duel" then
+					setZone(p, "Lobby")
+					Modes.spawn(p)
+				end
+			end
+		end
+	end)
+end
+
+local function forfeit(player)
+	local m = matchOf[player]
+	if m and not m.over then
+		local other = if player == m.a then m.b else m.a
+		endMatch(m, other, "Your opponent left")
+	end
+end
+
+local function startMatch(a, b, arena)
+	local m = { a = a, b = b, arena = arena, score = { [a] = 0, [b] = 0 }, live = false, over = false, round = 0 }
+	matches[arena] = m
+	for _, p in ipairs({ a, b }) do
+		removeFromQueue(p)
+		matchOf[p] = m
+		setZone(p, "Duel")
+	end
+	updateDuelAttrs(m)
+	notify(a, "Duel found: you vs " .. b.Name, Color3.fromRGB(200, 140, 255))
+	notify(b, "Duel found: you vs " .. a.Name, Color3.fromRGB(200, 140, 255))
+	task.spawn(runRound, m)
+end
+
+task.spawn(function()
+	while true do
+		task.wait(1)
+		-- drop anyone who left
+		for i = #queue, 1, -1 do
+			if not queue[i].Parent then
+				table.remove(queue, i)
+			end
+		end
+		while #queue >= 2 do
+			local free
+			for i = 1, Config.Duels.Arenas do
+				if not matches[i] then
+					free = i
+					break
+				end
+			end
+			if not free then
+				break
+			end
+			startMatch(queue[1], queue[2], free)
+		end
+		if GameState then
+			GameState:SetAttribute("QueueCount", #queue)
+		end
+	end
+end)
+
+-- choosing modes --------------------------------------------------------------------------
+function Modes.choose(player, mode)
+	if mode ~= "FFA" and mode ~= "Team" and mode ~= "Duel" then
+		return
+	end
+	local zone = player:GetAttribute("Zone")
+	if mode == "Duel" then
+		if matchOf[player] then
+			return
+		end
+		if player:GetAttribute("Queued") then
+			removeFromQueue(player)
+			notify(player, "Left the duel queue", Color3.new(1, 1, 1))
+			return
+		end
+		if zone ~= "Lobby" then
+			setZone(player, "Lobby")
+			Modes.spawn(player)
+		end
+		table.insert(queue, player)
+		player:SetAttribute("Queued", true)
+		GameState:SetAttribute("QueueCount", #queue)
+		notify(player, "Looking for an opponent...", Color3.fromRGB(200, 140, 255))
+		return
+	end
+	if zone == mode then
+		return
+	end
+	forfeit(player)
+	removeFromQueue(player)
+	setZone(player, mode)
+	if mode == "Team" then
+		player.Team = pickTeam()
+		notify(player, "You're on " .. player.Team.Name .. "!", player.Team.TeamColor.Color)
+	end
+	Modes.spawn(player)
+end
+
+function Modes.toLobby(player)
+	removeFromQueue(player)
+	if player:GetAttribute("Zone") == "Lobby" then
+		return
+	end
+	forfeit(player)
+	setZone(player, "Lobby")
+	Modes.spawn(player)
+end
+
+function Modes.onJoin(player)
+	setZone(player, "Lobby")
+	player:SetAttribute("Queued", false)
+end
+
+function Modes.onLeave(player)
+	removeFromQueue(player)
+	forfeit(player)
+end
+
+function Modes.init(remotes)
+	R = remotes
+	GameState = Instance.new("Folder")
+	GameState.Name = "GameState"
+	GameState:SetAttribute("RedScore", 0)
+	GameState:SetAttribute("BlueScore", 0)
+	GameState:SetAttribute("TeamTime", Config.Teams.RoundTime)
+	GameState:SetAttribute("TeamTarget", Config.Teams.KillTarget)
+	GameState:SetAttribute("TeamIntermission", false)
+	GameState:SetAttribute("QueueCount", 0)
+	GameState.Parent = ReplicatedStorage
+
+	for _, t in ipairs(Teams:GetChildren()) do
+		t:Destroy()
+	end
+	local function makeTeam(key, name, color)
+		local t = Instance.new("Team")
+		t.Name = name
+		t.TeamColor = BrickColor.new(color)
+		t.AutoAssignable = false
+		t.Parent = Teams
+		teamObjs[key] = t
+	end
+	makeTeam("Lobby", "Lobby", "Institutional white")
+	makeTeam("FFA", "Free For All", "Neon orange")
+	makeTeam("Duel", "Duels", "Royal purple")
+	makeTeam("Red", "Red", "Really red")
+	makeTeam("Blue", "Blue", "Really blue")
+
+	-- portal pads in the lobby
+	local cooldown = {}
+	for mode, pad in pairs(Map.Pads) do
+		pad.Touched:Connect(function(hit)
+			local player = Players:GetPlayerFromCharacter(hit.Parent)
+			if not player or player:GetAttribute("Zone") ~= "Lobby" then
+				return
+			end
+			if cooldown[player] and os.clock() - cooldown[player] < 3 then
+				return
+			end
+			cooldown[player] = os.clock()
+			Modes.choose(player, mode)
+		end)
+	end
+
+	-- team round clock (only runs while both teams have someone)
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			if not GameState:GetAttribute("TeamIntermission") then
+				local red, blue = 0, 0
+				for _, p in ipairs(playersIn("Team")) do
+					if p.Team == teamFor("Red") then
+						red += 1
+					else
+						blue += 1
+					end
+				end
+				if red > 0 and blue > 0 then
+					local left = (GameState:GetAttribute("TeamTime") or 0) - 1
+					GameState:SetAttribute("TeamTime", left)
+					if left <= 0 then
+						endTeamRound()
+					end
+				end
+			end
+		end
+	end)
+end
+
+return Modes
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">Passes</string><ProtectedString name="Source"><![CDATA[-- Passes (ModuleScript under GameServer)
+-- Game pass ownership, mirrored to attributes ("Pass_VIP" = true) so the client can read it.
+-- Admins own every pass.
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+local Admin = require(script.Parent:WaitForChild("Admin"))
+
+local Passes = {}
+
+local owned = {} -- [Player] = { [key] = true }
+
+local function ownsOnRoblox(player, key)
+	if Config.TestPassesInStudio and RunService:IsStudio() then
+		return true
+	end
+	local pass = Config.Passes[key]
+	if not pass or pass.Id == 0 then
+		return false
+	end
+	local ok, result = pcall(function()
+		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.Id)
+	end)
+	return ok and result == true
+end
+
+local function give(player, key)
+	owned[player] = owned[player] or {}
+	owned[player][key] = true
+	player:SetAttribute("Pass_" .. key, true)
+	if key == "VIP" and player.Character then
+		Passes.applyCharacter(player, player.Character)
+	end
+end
+
+function Passes.load(player)
+	owned[player] = {}
+	local admin = Admin.isAdmin(player)
+	for key in pairs(Config.Passes) do
+		if admin or ownsOnRoblox(player, key) then
+			give(player, key)
+		end
+	end
+end
+
+function Passes.has(player, key)
+	return owned[player] ~= nil and owned[player][key] == true
+end
+
+function Passes.coinMultiplier(player)
+	local m = 1
+	if Passes.has(player, "DoubleCoins") then
+		m *= 2
+	end
+	if Passes.has(player, "VIP") then
+		m *= 1.25
+	end
+	return m
+end
+
+function Passes.applyCharacter(player, character)
+	if not Passes.has(player, "VIP") then
+		return
+	end
+	local head = character:WaitForChild("Head", 5)
+	if not head or head:FindFirstChild("VipTag") then
+		return
+	end
+	local tag = Instance.new("BillboardGui")
+	tag.Name = "VipTag"
+	tag.Size = UDim2.new(2.4, 0, 0.8, 0)
+	tag.StudsOffset = Vector3.new(0, 2.4, 0)
+	tag.MaxDistance = 70
+	tag.PlayerToHideFrom = player
+	tag.Parent = head
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+	t.Text = "VIP"
+	t.Font = Enum.Font.GothamBlack
+	t.TextScaled = true
+	t.TextColor3 = Color3.fromRGB(40, 25, 0)
+	t.Parent = tag
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(1, 0)
+	c.Parent = t
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
+	if not bought then
+		return
+	end
+	for key, pass in pairs(Config.Passes) do
+		if pass.Id ~= 0 and pass.Id == passId then
+			give(player, key)
+		end
+	end
+end)
+
+Players.PlayerRemoving:Connect(function(p)
+	owned[p] = nil
+end)
+
+return Passes
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000009"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
+-- Builds each sword as a Tool out of parts and runs classic Roblox sword combat on the server:
+-- click = slash, click twice fast = lunge (small hop, the blade points forward, big damage).
+-- Who can hurt whom is decided by Swords.canDamage, which GameServer sets (zones, teams, duels).
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+
+local Swords = {}
+
+Swords.canDamage = function(_attacker: Player, _victim: Player): boolean
+	return false
+end
+Swords.onHit = nil :: ((attacker: Player, victim: Player, damage: number, position: Vector3) -> ())?
+
+local SLASH_ANIM = "rbxassetid://129967390" -- Roblox's classic R6 sword slash
+local LUNGE_ANIM = "rbxassetid://129967478" -- Roblox's classic R6 sword lunge
+local SOUNDS = {
+	Slash = "rbxasset://sounds/swordslash.wav",
+	Lunge = "rbxasset://sounds/swordlunge.wav",
+	Unsheath = "rbxasset://sounds/unsheath.wav",
+}
+
+local state = {} -- [Player] = { lastClick, lastSlash, lastLunge, attack = {tool, kind, damage, untilT, hit} }
+local tracks = {} -- [Model] = { Slash = AnimationTrack, Lunge = AnimationTrack }
+
+local function gripCFrames(handleLength)
+	local gz = -handleLength / 2 + 0.5
+	local idle = CFrame.new(0, 0, gz, 0, 0, 1, 1, 0, 0, 0, 1, 0)
+	local out = CFrame.new(0, 0, gz, 0, -1, 0, -1, 0, 0, 0, 0, -1)
+	return idle, out
+end
+
+local function weldPart(handle, props)
+	local p = Instance.new("Part")
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in pairs(props) do
+		if k ~= "Offset" then
+			(p :: any)[k] = v
+		end
+	end
+	p.CFrame = handle.CFrame * props.Offset
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = handle
+	w.Part1 = p
+	w.Parent = p
+	p.Parent = handle
+	return p
+end
+
+function Swords.makeTool(sword)
+	local L = sword.Length
+	local H = L + 1.2
+	local tool = Instance.new("Tool")
+	tool.Name = sword.Name
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool.ToolTip = sword.Name
+	tool:SetAttribute("SwordId", sword.Id)
+
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(1.5, 1.5, H)
+	handle.Transparency = 1
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.CFrame = CFrame.new()
+	handle.Parent = tool
+
+	local idle = gripCFrames(H)
+	tool.Grip = idle
+
+	local bladeZ = 0.6
+	local blade = weldPart(handle, {
+		Name = "Blade",
+		Size = Vector3.new(0.55, 0.14, L),
+		Offset = CFrame.new(0, 0, bladeZ),
+		Color = sword.Blade,
+		Material = sword.Material,
+		Reflectance = if sword.Material == Enum.Material.Metal then 0.3 else 0,
+	})
+	weldPart(handle, {
+		Name = "Tip",
+		Size = Vector3.new(0.3, 0.12, 0.35),
+		Offset = CFrame.new(0, 0, bladeZ + L / 2 + 0.17),
+		Color = sword.Blade,
+		Material = sword.Material,
+	})
+	weldPart(handle, {
+		Name = "Guard",
+		Size = Vector3.new(1.7, 0.3, 0.32),
+		Offset = CFrame.new(0, 0, -H / 2 + 1.1),
+		Color = sword.Guard,
+		Material = Enum.Material.Metal,
+	})
+	weldPart(handle, {
+		Name = "Grip",
+		Size = Vector3.new(0.32, 0.32, 1),
+		Offset = CFrame.new(0, 0, -H / 2 + 0.5),
+		Color = Color3.fromRGB(60, 40, 25),
+		Material = Enum.Material.Fabric,
+	})
+	weldPart(handle, {
+		Name = "Pommel",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(0.45, 0.45, 0.45),
+		Offset = CFrame.new(0, 0, -H / 2 - 0.05),
+		Color = sword.Guard,
+		Material = Enum.Material.Metal,
+	})
+
+	if sword.Sparkles then
+		local s = Instance.new("Sparkles")
+		s.SparkleColor = sword.Blade
+		s.Parent = blade
+	end
+	if sword.Fire then
+		local f = Instance.new("Fire")
+		f.Size = 2
+		f.Heat = 3
+		f.Color = sword.Blade
+		f.Parent = blade
+	end
+	if sword.Material == Enum.Material.Neon then
+		local light = Instance.new("PointLight")
+		light.Color = sword.Blade
+		light.Range = 8
+		light.Brightness = 1.2
+		light.Parent = blade
+	end
+	-- swing trail (every sword gets a faint one, the Galaxy Blade a starry one)
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, 0, -L / 2 + 0.3)
+	a0.Parent = blade
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, 0, L / 2)
+	a1.Parent = blade
+	local trail = Instance.new("Trail")
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.Lifetime = if sword.Trail then 0.35 else 0.15
+	trail.Color = ColorSequence.new(sword.Blade, if sword.Trail then sword.Guard else sword.Blade)
+	trail.Transparency = NumberSequence.new(if sword.Trail then 0.1 else 0.55, 1)
+	trail.LightEmission = 0.6
+	trail.Parent = blade
+
+	for name, id in pairs(SOUNDS) do
+		local snd = Instance.new("Sound")
+		snd.Name = name
+		snd.SoundId = id
+		snd.Volume = 0.7
+		snd.Parent = handle
+	end
+
+	tool.Equipped:Connect(function()
+		local s = handle:FindFirstChild("Unsheath")
+		if s then
+			s:Play()
+		end
+	end)
+	return tool
+end
+
+local function playAnim(character, kind)
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		return
+	end
+	local animator = hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		return
+	end
+	local set = tracks[character]
+	if not set then
+		set = {}
+		for k, id in pairs({ Slash = SLASH_ANIM, Lunge = LUNGE_ANIM }) do
+			local a = Instance.new("Animation")
+			a.AnimationId = id
+			local ok, track = pcall(function()
+				return animator:LoadAnimation(a)
+			end)
+			if ok and track then
+				track.Priority = Enum.AnimationPriority.Action
+				set[k] = track
+			end
+		end
+		tracks[character] = set
+		character.Destroying:Connect(function()
+			tracks[character] = nil
+		end)
+	end
+	local t = set[kind]
+	if t then
+		t:Play(0.05)
+	end
+end
+
+local function getState(player)
+	local s = state[player]
+	if not s then
+		s = { lastClick = 0, lastSlash = 0, lastLunge = 0 }
+		state[player] = s
+	end
+	return s
+end
+
+local function equippedTool(player)
+	local char = player.Character
+	if not char then
+		return nil
+	end
+	local tool = char:FindFirstChildOfClass("Tool")
+	if tool and tool:GetAttribute("SwordId") then
+		return tool
+	end
+	return nil
+end
+
+local function startAttack(player, tool, kind)
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then
+		return
+	end
+	local sword = Config.getSword(tool:GetAttribute("SwordId"))
+	local s = getState(player)
+	local now = os.clock()
+	s.attack = {
+		tool = tool,
+		kind = kind,
+		sword = sword,
+		damage = if kind == "Lunge" then sword.Lunge else sword.Slash,
+		untilT = now + (if kind == "Lunge" then Config.Combat.LungeTime else Config.Combat.SlashTime),
+		hit = {},
+	}
+	playAnim(char, kind)
+	local handle = tool:FindFirstChild("Handle")
+	local snd = handle and handle:FindFirstChild(kind)
+	if snd then
+		snd:Play()
+	end
+	if kind == "Lunge" then
+		s.lastLunge = now
+		local idle, out = gripCFrames(handle.Size.Z)
+		tool.Grip = out
+		local root = char:FindFirstChild("HumanoidRootPart")
+		local att = root and root:FindFirstChild("RootAttachment")
+		if att then
+			local lv = Instance.new("LinearVelocity")
+			lv.Attachment0 = att
+			lv.MaxForce = 30000
+			lv.VectorVelocity = root.CFrame.LookVector * Config.Combat.LungeHop + Vector3.new(0, 9, 0)
+			lv.Parent = root
+			game:GetService("Debris"):AddItem(lv, 0.18)
+		end
+		task.delay(Config.Combat.LungeTime, function()
+			if tool.Parent then
+				tool.Grip = idle
+			end
+		end)
+	else
+		s.lastSlash = now
+	end
+end
+
+function Swords.activate(player, tool)
+	if equippedTool(player) ~= tool then
+		return
+	end
+	local s = getState(player)
+	local now = os.clock()
+	local sword = Config.getSword(tool:GetAttribute("SwordId"))
+	if s.attack and s.attack.kind == "Lunge" and now < s.attack.untilT then
+		return
+	end
+	if now - s.lastClick < Config.Combat.LungeWindow and now - s.lastLunge >= Config.Combat.LungeCooldown then
+		startAttack(player, tool, "Lunge")
+	elseif now - s.lastSlash >= sword.Cooldown then
+		startAttack(player, tool, "Slash")
+	end
+	s.lastClick = now
+end
+
+-- mobile LUNGE button
+function Swords.lunge(player)
+	local tool = equippedTool(player)
+	if not tool then
+		return
+	end
+	local s = getState(player)
+	local now = os.clock()
+	if now - s.lastLunge >= Config.Combat.LungeCooldown and not (s.attack and s.attack.kind == "Lunge" and now < s.attack.untilT) then
+		startAttack(player, tool, "Lunge")
+	end
+end
+
+local function applyEffect(attacker, victimHum, sword, damage)
+	local fx = sword.Effect
+	if not fx then
+		return
+	end
+	local e = Config.Effects[fx]
+	local victimChar = victimHum.Parent
+	if fx == "Frost" then
+		victimHum:SetAttribute("FrozenUntil", os.clock() + e.Time)
+		victimHum.WalkSpeed = e.Slow
+		task.delay(e.Time + 0.05, function()
+			if victimHum.Parent and os.clock() >= (victimHum:GetAttribute("FrozenUntil") or 0) then
+				victimHum.WalkSpeed = Config.WalkSpeed
+			end
+		end)
+	elseif fx == "Venom" or fx == "Burn" then
+		local tag = "Dot_" .. fx
+		if victimHum:GetAttribute(tag) then
+			return
+		end
+		victimHum:SetAttribute(tag, true)
+		local fire
+		if fx == "Burn" then
+			local torso = victimChar:FindFirstChild("Torso")
+			if torso then
+				fire = Instance.new("Fire")
+				fire.Size = 3
+				fire.Parent = torso
+			end
+		end
+		task.spawn(function()
+			for _ = 1, e.Ticks do
+				task.wait(0.6)
+				if victimHum.Health <= 0 or not victimHum.Parent then
+					break
+				end
+				Swords.damage(attacker, victimHum, e.Tick, sword, true)
+			end
+			if victimHum.Parent then
+				victimHum:SetAttribute(tag, nil)
+			end
+			if fire then
+				fire:Destroy()
+			end
+		end)
+	elseif fx == "Drain" then
+		local hum = attacker.Character and attacker.Character:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > 0 then
+			hum.Health = math.min(hum.MaxHealth, hum.Health + damage * e.Percent)
+		end
+	end
+end
+
+function Swords.damage(attacker, victimHum, amount, sword, isTick)
+	if victimHum.Health <= 0 then
+		return
+	end
+	local victimChar = victimHum.Parent
+	if victimChar:FindFirstChildOfClass("ForceField") or victimHum:GetAttribute("God") then
+		return
+	end
+	victimHum:SetAttribute("LastHitBy", attacker.UserId)
+	victimHum:SetAttribute("LastHitSword", sword.Id)
+	victimHum:SetAttribute("LastHitTime", os.clock())
+	victimHum:TakeDamage(amount)
+	local root = victimChar:FindFirstChild("HumanoidRootPart")
+	local victim = Players:GetPlayerFromCharacter(victimChar)
+	if Swords.onHit and victim and root then
+		Swords.onHit(attacker, victim, amount, root.Position)
+	end
+	if not isTick then
+		applyEffect(attacker, victimHum, sword, amount)
+	end
+end
+
+local overlap = OverlapParams.new()
+overlap.FilterType = Enum.RaycastFilterType.Exclude
+
+RunService.Heartbeat:Connect(function()
+	local now = os.clock()
+	for player, s in pairs(state) do
+		local a = s.attack
+		if a then
+			if now > a.untilT or not a.tool.Parent or not player.Character then
+				s.attack = nil
+			else
+				local handle = a.tool:FindFirstChild("Handle")
+				if handle then
+					overlap.FilterDescendantsInstances = { player.Character }
+					for _, p in ipairs(workspace:GetPartsInPart(handle, overlap)) do
+						local model = p:FindFirstAncestorOfClass("Model")
+						local hum = model and model:FindFirstChildOfClass("Humanoid")
+						if hum and not a.hit[hum] and hum.Health > 0 then
+							local victim = Players:GetPlayerFromCharacter(model)
+							if victim and victim ~= player and Swords.canDamage(player, victim) then
+								a.hit[hum] = true
+								Swords.damage(player, hum, a.damage, a.sword)
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end)
+
+Players.PlayerRemoving:Connect(function(p)
+	state[p] = nil
+end)
+
+return Swords
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000014"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000013"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000000F"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
+-- The HUD: coins, PLAY / SHOP / LOBBY / ADMIN buttons, mode status, kill feed,
+-- big announcements, damage numbers, the mobile LUNGE button and VIP / ADMIN chat tags.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local TextChatService = game:GetService("TextChatService")
+local Debris = game:GetService("Debris")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+local Ui = require(script:WaitForChild("Ui"))
+local Menu = require(script:WaitForChild("Menu"))
+local Shop = require(script:WaitForChild("Shop"))
+local AdminPanel = require(script:WaitForChild("AdminPanel"))
+
+local player = Players.LocalPlayer
+local remotes = {}
+local folder = ReplicatedStorage:WaitForChild("Remotes")
+for _, name in ipairs({ "ChooseMode", "Lobby", "Buy", "Equip", "SetKillFx", "Lunge", "Admin", "Notify", "Big", "Feed", "Hit", "Coins" }) do
+	remotes[name] = folder:WaitForChild(name)
+end
+local GameState = ReplicatedStorage:WaitForChild("GameState")
+
+local gui = Ui.make("ScreenGui", {
+	Name = "BladeClashHud",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	Parent = player:WaitForChild("PlayerGui"),
+})
+
+-- scale everything to the screen (phones get a smaller UI)
+local uiScale = Ui.make("UIScale", { Parent = gui })
+local function rescale()
+	local cam = workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	local v = cam.ViewportSize
+	uiScale.Scale = math.clamp(math.min(v.X / 1000, v.Y / 560), 0.55, 1.25)
+end
+rescale()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+
+-- the root frame is sized in "design pixels" so UIScale can shrink it to fit
+local root = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = gui })
+local function fitRoot()
+	root.Size = UDim2.fromScale(1 / uiScale.Scale, 1 / uiScale.Scale)
+end
+fitRoot()
+uiScale:GetPropertyChangedSignal("Scale"):Connect(fitRoot)
+
+-- Windows -----------------------------------------------------------------------
+local menu = Menu.build(root, remotes)
+local shop = Shop.build(root, remotes)
+local admin
+
+-- Coins ---------------------------------------------------------------------------
+local coinPill = Ui.make("Frame", {
+	Position = UDim2.new(0, 14, 0, 62),
+	Size = UDim2.new(0, 150, 0, 40),
+	BackgroundColor3 = Ui.Colors.Panel,
+	BackgroundTransparency = 0.15,
+	Parent = root,
+})
+Ui.corner(coinPill, 20)
+Ui.stroke(coinPill, Ui.Colors.Gold, 2)
+Ui.text(coinPill, "🪙", { Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(0, 6, 0, 5) })
+local coinText = Ui.text(coinPill, "0", { Size = UDim2.new(1, -46, 0, 26), Position = UDim2.new(0, 40, 0, 7), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextColor3 = Ui.Colors.Gold })
+local function updateCoins()
+	coinText.Text = tostring(player:GetAttribute("Coins") or 0)
+end
+updateCoins()
+player:GetAttributeChangedSignal("Coins"):Connect(updateCoins)
+
+-- Dock ------------------------------------------------------------------------------
+local dock = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 14, 0, 112), Size = UDim2.new(0, 76, 0, 340), Parent = root })
+Ui.make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = dock })
+local function dockButton(order, icon, label, color, onClick)
+	local b = Ui.button(dock, "", Ui.Colors.Panel, { Size = UDim2.new(0, 76, 0, 70), LayoutOrder = order, BackgroundTransparency = 0.1 }, onClick)
+	Ui.stroke(b, color, 2)
+	Ui.text(b, icon, { Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(0, 0, 0, 6) })
+	Ui.text(b, label, { Size = UDim2.new(1, -6, 0, 18), Position = UDim2.new(0, 3, 0, 44), Font = Enum.Font.GothamBlack, TextColor3 = color })
+	return b
+end
+dockButton(1, "⚔️", "PLAY", Ui.Colors.Gold, function()
+	Ui.toggle(menu)
+end)
+dockButton(2, "🛒", "SHOP", Ui.Colors.Green, function()
+	Ui.toggle(shop)
+end)
+local lobbyButton = dockButton(3, "🏠", "LOBBY", Ui.Colors.Blue, function()
+	remotes.Lobby:FireServer()
+end)
+local adminButton
+local function setupAdmin()
+	if player:GetAttribute("IsAdmin") and not admin then
+		admin = AdminPanel.build(root, remotes)
+		adminButton = dockButton(4, "🛠️", "ADMIN", Ui.Colors.Red, function()
+			Ui.toggle(admin)
+		end)
+	end
+end
+setupAdmin()
+player:GetAttributeChangedSignal("IsAdmin"):Connect(setupAdmin)
+
+-- Status bar (top centre) ------------------------------------------------------------
+local status = Ui.make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 58),
+	Size = UDim2.new(0, 360, 0, 46),
+	BackgroundColor3 = Ui.Colors.Panel,
+	BackgroundTransparency = 0.15,
+	Parent = root,
+})
+Ui.corner(status, 14)
+local statusStroke = Ui.stroke(status, Ui.Colors.Gold, 2)
+local statusText = Ui.text(status, "", { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.new(0, 10, 0, 4), Font = Enum.Font.GothamBlack, RichText = true })
+local statusSub = Ui.text(status, "", { Size = UDim2.new(1, -20, 0, 14), Position = UDim2.new(0, 10, 0, 28), Font = Enum.Font.Gotham, TextColor3 = Ui.Colors.Dim })
+
+local function fmtTime(s)
+	s = math.max(0, s)
+	return string.format("%d:%02d", s // 60, s % 60)
+end
+
+local function updateStatus()
+	local zone = player:GetAttribute("Zone") or "Lobby"
+	lobbyButton.Visible = zone ~= "Lobby" or player:GetAttribute("Queued") == true
+	if zone == "Lobby" then
+		if player:GetAttribute("Queued") then
+			statusStroke.Color = Ui.Colors.Purple
+			statusText.Text = "LOOKING FOR A DUEL..."
+			statusSub.Text = (GameState:GetAttribute("QueueCount") or 1) .. " in queue · press PLAY to cancel"
+		else
+			statusStroke.Color = Ui.Colors.Gold
+			statusText.Text = "LOBBY"
+			statusSub.Text = "Press PLAY or walk into a portal"
+		end
+	elseif zone == "FFA" then
+		statusStroke.Color = Ui.Colors.Orange
+		statusText.Text = "FREE FOR ALL"
+		statusSub.Text = "Streak: " .. (player:GetAttribute("Streak") or 0) .. " · click to slash, double-click to lunge"
+	elseif zone == "Team" then
+		local red, blue = GameState:GetAttribute("RedScore") or 0, GameState:GetAttribute("BlueScore") or 0
+		local mine = player.Team and player.Team.Name or ""
+		statusStroke.Color = if mine == "Red" then Ui.Colors.Red else Ui.Colors.Blue
+		statusText.Text = string.format('<font color="#ff5555">RED %d</font>   %s   <font color="#5599ff">%d BLUE</font>', red, fmtTime(GameState:GetAttribute("TeamTime") or 0), blue)
+		statusSub.Text = if GameState:GetAttribute("TeamIntermission") then "Next round starting..." else ("You're on " .. string.upper(mine) .. " · first to " .. (GameState:GetAttribute("TeamTarget") or 25))
+	elseif zone == "Duel" then
+		statusStroke.Color = Ui.Colors.Purple
+		statusText.Text = "YOU  " .. (player:GetAttribute("DuelScore") or "0 - 0") .. "  " .. string.upper(player:GetAttribute("DuelOpp") or "?")
+		statusSub.Text = "Duel · best of 3"
+	end
+end
+player.AttributeChanged:Connect(updateStatus)
+GameState.AttributeChanged:Connect(updateStatus)
+player:GetPropertyChangedSignal("Team"):Connect(updateStatus)
+updateStatus()
+
+-- Kill feed (right side) ------------------------------------------------------------------
+local feed = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0), BackgroundTransparency = 1, Position = UDim2.new(1, -14, 0.3, 0), Size = UDim2.new(0, 300, 0, 200), Parent = root })
+Ui.make("UIListLayout", { Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder, Parent = feed })
+local feedOrder = 0
+remotes.Feed.OnClientEvent:Connect(function(killer, victim, how, _zone)
+	feedOrder += 1
+	local mine = killer == player.Name or victim == player.Name
+	local row = Ui.make("Frame", {
+		Size = UDim2.new(1, 0, 0, 26),
+		BackgroundColor3 = if mine then Color3.fromRGB(70, 55, 15) else Ui.Colors.Panel,
+		BackgroundTransparency = 0.25,
+		LayoutOrder = feedOrder,
+		Parent = feed,
+	})
+	Ui.corner(row, 8)
+	Ui.text(row, string.format('<b>%s</b>  <font color="#aaaacc">⚔ %s</font>  <b>%s</b>', killer, how, victim), {
+		RichText = true,
+		Size = UDim2.new(1, -12, 1, -6),
+		Position = UDim2.new(0, 6, 0, 3),
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Font = Enum.Font.Gotham,
+	})
+	local rows = {}
+	for _, c in ipairs(feed:GetChildren()) do
+		if c:IsA("Frame") then
+			table.insert(rows, c)
+		end
+	end
+	if #rows > 6 then
+		table.sort(rows, function(a, b)
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		rows[1]:Destroy()
+	end
+	task.delay(7, function()
+		if row.Parent then
+			row:Destroy()
+		end
+	end)
+end)
+
+-- Big centre text ------------------------------------------------------------------------
+local bigText = Ui.text(root, "", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.36),
+	Size = UDim2.new(0, 700, 0, 70),
+	Font = Enum.Font.GothamBlack,
+	TextStrokeTransparency = 0.3,
+	Visible = false,
+})
+local bigSub = Ui.text(root, "", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.36, 50),
+	Size = UDim2.new(0, 600, 0, 28),
+	Font = Enum.Font.GothamBold,
+	TextStrokeTransparency = 0.4,
+	Visible = false,
+})
+local bigScale = Ui.make("UIScale", { Parent = bigText })
+local bigId = 0
+remotes.Big.OnClientEvent:Connect(function(text, color, sub)
+	bigId += 1
+	local id = bigId
+	bigText.Text = text
+	bigText.TextColor3 = color or Color3.new(1, 1, 1)
+	bigText.Visible = true
+	bigSub.Text = sub or ""
+	bigSub.Visible = sub ~= nil
+	bigScale.Scale = 1.4
+	TweenService:Create(bigScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	task.delay(2.2, function()
+		if bigId == id then
+			bigText.Visible = false
+			bigSub.Visible = false
+		end
+	end)
+end)
+
+-- Toasts (bottom centre) -----------------------------------------------------------------
+local toasts = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 1, -110), Size = UDim2.new(0, 420, 0, 120), Parent = root })
+Ui.make("UIListLayout", { VerticalAlignment = Enum.VerticalAlignment.Bottom, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6), Parent = toasts })
+local function toast(text, color)
+	local t = Ui.make("TextLabel", {
+		Size = UDim2.new(0, 0, 0, 34),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Ui.Colors.Panel,
+		BackgroundTransparency = 0.1,
+		Text = "  " .. text .. "  ",
+		TextScaled = false,
+		TextSize = 18,
+		TextColor3 = color or Ui.Colors.Text,
+		Parent = toasts,
+	})
+	Ui.corner(t, 10)
+	Ui.stroke(t, color or Ui.Colors.Stroke, 1.5)
+	task.delay(2.8, function()
+		t:Destroy()
+	end)
+end
+remotes.Notify.OnClientEvent:Connect(toast)
+remotes.Coins.OnClientEvent:Connect(function(amount, reason)
+	toast("+" .. amount .. " 🪙  " .. (reason or ""), Ui.Colors.Gold)
+end)
+
+-- Damage numbers ---------------------------------------------------------------------------
+remotes.Hit.OnClientEvent:Connect(function(damage, position)
+	local anchor = Instance.new("Part")
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.new(0.2, 0.2, 0.2)
+	anchor.Position = position + Vector3.new(math.random(-10, 10) / 10, 2.5, math.random(-10, 10) / 10)
+	anchor.Parent = workspace
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(0, 80, 0, 40)
+	bb.AlwaysOnTop = true
+	bb.Adornee = anchor
+	bb.Parent = anchor
+	local t = Ui.text(bb, tostring(math.floor(damage)), {
+		Size = UDim2.fromScale(1, 1),
+		Font = Enum.Font.GothamBlack,
+		TextColor3 = if damage >= 25 then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(255, 230, 120),
+		TextStrokeTransparency = 0.2,
+	})
+	TweenService:Create(bb, TweenInfo.new(0.7), { StudsOffset = Vector3.new(0, 2.5, 0) }):Play()
+	TweenService:Create(t, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	Debris:AddItem(anchor, 0.8)
+end)
+
+-- Mobile LUNGE button --------------------------------------------------------------------------
+if UserInputService.TouchEnabled then
+	local lunge = Ui.button(root, "LUNGE", Ui.Colors.Red, {
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -150, 1, -40),
+		Size = UDim2.new(0, 86, 0, 86),
+		Font = Enum.Font.GothamBlack,
+		BackgroundTransparency = 0.2,
+		Visible = false,
+	}, function()
+		remotes.Lunge:FireServer()
+	end)
+	Ui.corner(lunge, 43)
+	Ui.stroke(lunge, Color3.new(1, 1, 1), 2)
+	local function watch(character)
+		local function refresh()
+			lunge.Visible = character:FindFirstChildOfClass("Tool") ~= nil
+		end
+		character.ChildAdded:Connect(refresh)
+		character.ChildRemoved:Connect(refresh)
+		refresh()
+	end
+	player.CharacterAdded:Connect(watch)
+	if player.Character then
+		watch(player.Character)
+	end
+end
+
+-- VIP / ADMIN chat tags -------------------------------------------------------------------------
+TextChatService.OnIncomingMessage = function(message)
+	local props = Instance.new("TextChatMessageProperties")
+	local source = message.TextSource
+	if source then
+		local p = Players:GetPlayerByUserId(source.UserId)
+		if p then
+			local prefix = ""
+			if p:GetAttribute("IsAdmin") then
+				prefix ..= '<font color="#ff5a5a">[ADMIN]</font> '
+			end
+			if p:GetAttribute("Pass_VIP") then
+				prefix ..= '<font color="#ffc832">[VIP]</font> '
+			end
+			props.PrefixText = prefix .. message.PrefixText
+		end
+	end
+	return props
+end
+
+-- First-time hint ---------------------------------------------------------------------------------
+task.delay(2, function()
+	toast("Welcome to " .. Config.GameName .. "! Press PLAY to fight.", Ui.Colors.Gold)
+end)
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
+-- Only shown to admins. The server checks every command again.
+
+local Players = game:GetService("Players")
+
+local Ui = require(script.Parent:WaitForChild("Ui"))
+
+local AdminPanel = {}
+
+local COMMANDS = {
+	{ "Coins", "🪙 Give coins" },
+	{ "AllSwords", "⚔️ All swords" },
+	{ "Heal", "💚 Heal" },
+	{ "Kill", "💀 Kill" },
+	{ "God", "🛡️ God mode" },
+	{ "Speed", "💨 Set speed" },
+	{ "Bring", "🧲 Bring" },
+	{ "Goto", "🚀 Go to" },
+	{ "Lobby", "🏠 To lobby" },
+	{ "Kick", "👢 Kick" },
+	{ "Announce", "📢 Announce" },
+	{ "EndRound", "🏁 End team round" },
+}
+
+function AdminPanel.build(gui, remotes)
+	local frame, body = Ui.window(gui, "ADMIN", UDim2.new(0, 640, 0, 400))
+
+	local left = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Size = UDim2.new(0, 170, 1, 0), Parent = body })
+	Ui.corner(left, 10)
+	Ui.text(left, "PLAYERS", { Size = UDim2.new(1, -12, 0, 18), Position = UDim2.new(0, 6, 0, 6), TextColor3 = Ui.Colors.Dim })
+	local list = Ui.make("ScrollingFrame", {
+		BackgroundTransparency = 1,
+		Position = UDim2.new(0, 6, 0, 28),
+		Size = UDim2.new(1, -12, 1, -34),
+		ScrollBarThickness = 4,
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		CanvasSize = UDim2.new(),
+		Parent = left,
+	})
+	Ui.make("UIListLayout", { Padding = UDim.new(0, 4), Parent = list })
+
+	local right = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 180, 0, 0), Size = UDim2.new(1, -180, 1, 0), Parent = body })
+	local function box(y, placeholder)
+		local b = Ui.make("TextBox", {
+			Size = UDim2.new(1, 0, 0, 36),
+			Position = UDim2.new(0, 0, 0, y),
+			BackgroundColor3 = Color3.fromRGB(14, 14, 20),
+			PlaceholderText = placeholder,
+			PlaceholderColor3 = Ui.Colors.Dim,
+			Text = "",
+			TextScaled = false,
+			TextSize = 16,
+			ClearTextOnFocus = false,
+			Parent = right,
+		})
+		Ui.corner(b, 8)
+		Ui.stroke(b)
+		return b
+	end
+	local target = box(0, "Player name (empty = you)")
+	local value = box(44, "Amount / speed / message")
+
+	local grid = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, 92), Size = UDim2.new(1, 0, 1, -92), Parent = right })
+	Ui.make("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 52), CellPadding = UDim2.new(0, 8, 0, 8), Parent = grid })
+	for _, c in ipairs(COMMANDS) do
+		Ui.button(grid, c[2], if c[1] == "Kick" or c[1] == "Kill" then Ui.Colors.Red else Ui.Colors.Panel2, {
+			TextScaled = false,
+			TextSize = 14,
+			TextWrapped = true,
+		}, function()
+			remotes.Admin:FireServer(c[1], target.Text, value.Text)
+		end)
+	end
+
+	local function rebuild()
+		for _, ch in ipairs(list:GetChildren()) do
+			if ch:IsA("TextButton") then
+				ch:Destroy()
+			end
+		end
+		for _, p in ipairs(Players:GetPlayers()) do
+			Ui.button(list, p.Name, Ui.Colors.Panel, { Size = UDim2.new(1, 0, 0, 28), TextScaled = false, TextSize = 14 }, function()
+				target.Text = p.Name
+			end)
+		end
+	end
+	Players.PlayerAdded:Connect(rebuild)
+	Players.PlayerRemoving:Connect(function()
+		task.defer(rebuild)
+	end)
+	rebuild()
+	return frame
+end
+
+return AdminPanel
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Menu</string><ProtectedString name="Source"><![CDATA[-- Menu (ModuleScript under ClientMain)
+-- The PLAY window: pick Duels, Free For All or Teams.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Ui = require(script.Parent:WaitForChild("Ui"))
+
+local Menu = {}
+
+local player = Players.LocalPlayer
+
+local MODES = {
+	{ Id = "Duel", Title = "DUELS", Icon = "⚔️", Color = Ui.Colors.Purple, Desc = "1v1 against one opponent. Best of 3 rounds. Win for 40 coins." },
+	{ Id = "FFA", Title = "FREE FOR ALL", Icon = "🔥", Color = Ui.Colors.Orange, Desc = "Everyone vs everyone. Kill streaks pay bonus coins." },
+	{ Id = "Team", Title = "TEAMS", Icon = "🛡️", Color = Ui.Colors.Blue, Desc = "Red vs Blue. First team to 25 kills wins the round." },
+}
+
+function Menu.build(gui, remotes)
+	local frame, body = Ui.window(gui, "CHOOSE A MODE", UDim2.new(0, 640, 0, 330))
+	Ui.make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		Padding = UDim.new(0, 12),
+		Parent = body,
+	})
+	local counts = {}
+	local buttons = {}
+	for _, m in ipairs(MODES) do
+		local card = Ui.make("Frame", {
+			Size = UDim2.new(1 / 3, -8, 1, 0),
+			BackgroundColor3 = Ui.Colors.Panel2,
+			Parent = body,
+		})
+		Ui.corner(card, 12)
+		Ui.stroke(card, m.Color, 2)
+		Ui.text(card, m.Icon, { Size = UDim2.new(1, 0, 0, 50), Position = UDim2.new(0, 0, 0, 8) })
+		Ui.text(card, m.Title, { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.new(0, 8, 0, 60), Font = Enum.Font.GothamBlack, TextColor3 = m.Color })
+		Ui.text(card, m.Desc, {
+			Size = UDim2.new(1, -20, 0, 74),
+			Position = UDim2.new(0, 10, 0, 90),
+			TextScaled = false,
+			TextSize = 14,
+			TextWrapped = true,
+			Font = Enum.Font.Gotham,
+			TextColor3 = Ui.Colors.Dim,
+			TextYAlignment = Enum.TextYAlignment.Top,
+		})
+		counts[m.Id] = Ui.text(card, "", { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 1, -78), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+		buttons[m.Id] = Ui.button(card, "PLAY", m.Color, {
+			Size = UDim2.new(1, -20, 0, 44),
+			Position = UDim2.new(0, 10, 1, -54),
+			Font = Enum.Font.GothamBlack,
+		}, function()
+			remotes.ChooseMode:FireServer(m.Id)
+			if m.Id ~= "Duel" or not player:GetAttribute("Queued") then
+				Ui.close(frame)
+			end
+		end)
+	end
+
+	local function refresh()
+		local n = { Duel = 0, FFA = 0, Team = 0 }
+		for _, p in ipairs(Players:GetPlayers()) do
+			local z = p:GetAttribute("Zone")
+			if n[z] then
+				n[z] += 1
+			end
+		end
+		local state = ReplicatedStorage:FindFirstChild("GameState")
+		local q = state and state:GetAttribute("QueueCount") or 0
+		counts.Duel.Text = n.Duel .. " dueling · " .. q .. " in queue"
+		counts.FFA.Text = n.FFA .. " fighting"
+		counts.Team.Text = n.Team .. " fighting"
+		local zone = player:GetAttribute("Zone")
+		buttons.Duel.Text = if player:GetAttribute("Queued") then "LEAVE QUEUE" elseif zone == "Duel" then "IN A DUEL" else "FIND DUEL"
+		buttons.FFA.Text = if zone == "FFA" then "YOU'RE HERE" else "PLAY"
+		buttons.Team.Text = if zone == "Team" then "YOU'RE HERE" else "PLAY"
+	end
+	task.spawn(function()
+		while true do
+			if frame.Visible then
+				refresh()
+			end
+			task.wait(0.5)
+		end
+	end)
+	frame:GetPropertyChangedSignal("Visible"):Connect(refresh)
+	return frame
+end
+
+return Menu
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
+-- SWORDS (buy with coins / equip), PASSES (Robux game passes), EFFECTS (kill effects).
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
+
+local Shop = {}
+
+local player = Players.LocalPlayer
+
+local EFFECT_TEXT = { Frost = "❄️ Slows enemies", Venom = "☠️ Poisons enemies", Burn = "🔥 Sets enemies on fire", Drain = "🩸 Heals you on hit" }
+
+local function owned()
+	local ok, list = pcall(function()
+		return HttpService:JSONDecode(player:GetAttribute("Owned") or "[]")
+	end)
+	local set = {}
+	if ok then
+		for _, id in ipairs(list) do
+			set[id] = true
+		end
+	end
+	return set
+end
+
+local function swordIcon(parent, sword)
+	local holder = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 70, 0, 70), Position = UDim2.new(0, 8, 0, 8), Parent = parent })
+	local rot = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Rotation = 45, Parent = holder })
+	local len = math.clamp(sword.Length / 4.2, 0.6, 1) * 0.72
+	local blade = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.66), Size = UDim2.new(0, 9, len, 0), BackgroundColor3 = sword.Blade, Parent = rot })
+	Ui.corner(blade, 4)
+	local guard = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.68), Size = UDim2.new(0, 30, 0, 6), BackgroundColor3 = sword.Guard, Parent = rot })
+	Ui.corner(guard, 3)
+	Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.7), Size = UDim2.new(0, 6, 0.18, 0), BackgroundColor3 = Color3.fromRGB(90, 60, 35), Parent = rot })
+	if sword.Material == Enum.Material.Neon then
+		Ui.make("UIStroke", { Color = sword.Blade, Thickness = 2, Transparency = 0.4, Parent = blade })
+	end
+end
+
+local function statBar(parent, y, name, frac, color)
+	Ui.text(parent, name, { Size = UDim2.new(0, 56, 0, 13), Position = UDim2.new(0, 86, 0, y), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+	local bg = Ui.make("Frame", { Size = UDim2.new(1, -152, 0, 8), Position = UDim2.new(0, 144, 0, y + 3), BackgroundColor3 = Color3.fromRGB(15, 15, 20), Parent = parent })
+	Ui.corner(bg, 4)
+	local fill = Ui.make("Frame", { Size = UDim2.fromScale(math.clamp(frac, 0.05, 1), 1), BackgroundColor3 = color, Parent = bg })
+	Ui.corner(fill, 4)
+end
+
+function Shop.build(gui, remotes)
+	local frame, body = Ui.window(gui, "SHOP", UDim2.new(0, 680, 0, 400))
+
+	local tabs = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 34), Parent = body })
+	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), Parent = tabs })
+	local pages = {}
+	local tabButtons = {}
+	local function page(name)
+		local s = Ui.make("ScrollingFrame", {
+			Name = name,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 0, 0, 42),
+			Size = UDim2.new(1, 0, 1, -42),
+			ScrollBarThickness = 6,
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			Visible = false,
+			Parent = body,
+		})
+		Ui.make("UIGridLayout", { CellSize = UDim2.new(0.5, -6, 0, 132), CellPadding = UDim2.new(0, 10, 0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = s })
+		pages[name] = s
+		return s
+	end
+	local function show(name)
+		for n, p in pairs(pages) do
+			p.Visible = n == name
+			tabButtons[n].BackgroundColor3 = if n == name then Ui.Colors.Gold else Ui.Colors.Panel2
+			tabButtons[n].TextColor3 = if n == name then Color3.fromRGB(30, 20, 0) else Ui.Colors.Text
+		end
+	end
+	for _, name in ipairs({ "SWORDS", "PASSES", "EFFECTS" }) do
+		tabButtons[name] = Ui.button(tabs, name, Ui.Colors.Panel2, { Size = UDim2.new(0, 130, 1, 0), Font = Enum.Font.GothamBlack }, function()
+			show(name)
+		end)
+		page(name)
+	end
+
+	-- Swords ---------------------------------------------------------------------
+	local swordButtons = {}
+	for i, sword in ipairs(Config.Swords) do
+		local card = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, LayoutOrder = i, Parent = pages.SWORDS })
+		Ui.corner(card, 12)
+		Ui.stroke(card, if sword.Pass then Ui.Colors.Gold else Ui.Colors.Stroke, if sword.Pass then 2 else 1.5)
+		swordIcon(card, sword)
+		Ui.text(card, sword.Name, { Size = UDim2.new(1, -94, 0, 20), Position = UDim2.new(0, 86, 0, 8), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack })
+		statBar(card, 33, "Damage", (sword.Lunge - 25) / 9, Ui.Colors.Red)
+		statBar(card, 50, "Speed", (0.36 - sword.Cooldown) / 0.1, Ui.Colors.Green)
+		statBar(card, 67, "Reach", (sword.Length - 2.5) / 1.8, Ui.Colors.Blue)
+		Ui.text(card, EFFECT_TEXT[sword.Effect] or (if sword.Pass then "⭐ Game pass sword" else ""), {
+			Size = UDim2.new(1, -94, 0, 14),
+			Position = UDim2.new(0, 86, 0, 83),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = Ui.Colors.Gold,
+			Font = Enum.Font.Gotham,
+		})
+		swordButtons[sword.Id] = Ui.button(card, "", Ui.Colors.Green, {
+			Size = UDim2.new(1, -16, 0, 26),
+			Position = UDim2.new(0, 8, 1, -32),
+			Font = Enum.Font.GothamBlack,
+		}, function()
+			local own = owned()
+			if sword.Pass then
+				if player:GetAttribute("Pass_" .. sword.Pass) then
+					remotes.Equip:FireServer(sword.Id)
+				elseif Config.Passes[sword.Pass].Id ~= 0 then
+					MarketplaceService:PromptGamePassPurchase(player, Config.Passes[sword.Pass].Id)
+				end
+			elseif own[sword.Id] then
+				remotes.Equip:FireServer(sword.Id)
+			else
+				remotes.Buy:FireServer(sword.Id)
+			end
+		end)
+	end
+	local function refreshSwords()
+		local own = owned()
+		local equipped = player:GetAttribute("Equipped")
+		local coins = player:GetAttribute("Coins") or 0
+		for _, sword in ipairs(Config.Swords) do
+			local b = swordButtons[sword.Id]
+			local has = if sword.Pass then player:GetAttribute("Pass_" .. sword.Pass) == true else own[sword.Id] == true
+			if equipped == sword.Id then
+				b.Text, b.BackgroundColor3 = "EQUIPPED", Ui.Colors.Panel
+			elseif has then
+				b.Text, b.BackgroundColor3 = "EQUIP", Ui.Colors.Blue
+			elseif sword.Pass then
+				local pass = Config.Passes[sword.Pass]
+				b.Text = if pass.Id ~= 0 then ("GET PASS  R$" .. pass.Price) else "COMING SOON"
+				b.BackgroundColor3 = Ui.Colors.Gold
+			else
+				b.Text = "🪙 " .. sword.Price
+				b.BackgroundColor3 = if coins >= sword.Price then Ui.Colors.Green else Color3.fromRGB(90, 60, 60)
+			end
+			b.TextColor3 = if b.BackgroundColor3 == Ui.Colors.Gold then Color3.fromRGB(30, 20, 0) else Ui.Colors.Text
+		end
+	end
+
+	-- Passes ----------------------------------------------------------------------
+	local passButtons = {}
+	for i, key in ipairs(Config.PassOrder) do
+		local pass = Config.Passes[key]
+		local card = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, LayoutOrder = i, Parent = pages.PASSES })
+		Ui.corner(card, 12)
+		Ui.stroke(card, Ui.Colors.Gold, 2)
+		Ui.text(card, pass.Name, { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.new(0, 10, 0, 10), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextColor3 = Ui.Colors.Gold })
+		Ui.text(card, pass.Desc, {
+			Size = UDim2.new(1, -20, 0, 48),
+			Position = UDim2.new(0, 10, 0, 38),
+			TextScaled = false,
+			TextSize = 14,
+			TextWrapped = true,
+			Font = Enum.Font.Gotham,
+			TextColor3 = Ui.Colors.Dim,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+		})
+		passButtons[key] = Ui.button(card, "", Ui.Colors.Gold, { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -36), Font = Enum.Font.GothamBlack }, function()
+			if pass.Id ~= 0 and not player:GetAttribute("Pass_" .. key) then
+				MarketplaceService:PromptGamePassPurchase(player, pass.Id)
+			end
+		end)
+	end
+	local function refreshPasses()
+		for key, b in pairs(passButtons) do
+			local pass = Config.Passes[key]
+			if player:GetAttribute("Pass_" .. key) then
+				b.Text, b.BackgroundColor3, b.TextColor3 = "OWNED ✓", Ui.Colors.Green, Ui.Colors.Text
+			elseif pass.Id == 0 then
+				b.Text, b.BackgroundColor3, b.TextColor3 = "COMING SOON", Ui.Colors.Panel, Ui.Colors.Dim
+			else
+				b.Text, b.BackgroundColor3, b.TextColor3 = "BUY  R$" .. pass.Price, Ui.Colors.Gold, Color3.fromRGB(30, 20, 0)
+			end
+		end
+	end
+
+	-- Kill effects ------------------------------------------------------------------
+	local fxButtons = {}
+	local FX_ICON = { None = "🚫", Lightning = "⚡", Confetti = "🎉", Vaporize = "👻" }
+	for i, fx in ipairs(Config.KillEffects) do
+		local card = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, LayoutOrder = i, Parent = pages.EFFECTS })
+		Ui.corner(card, 12)
+		Ui.stroke(card)
+		Ui.text(card, FX_ICON[fx.Id] or "✨", { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 10) })
+		Ui.text(card, fx.Name, { Size = UDim2.new(1, -20, 0, 22), Position = UDim2.new(0, 10, 0, 56), Font = Enum.Font.GothamBlack })
+		fxButtons[fx.Id] = Ui.button(card, "", Ui.Colors.Blue, { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -36), Font = Enum.Font.GothamBlack }, function()
+			if fx.Id == "None" or player:GetAttribute("Pass_KillEffects") then
+				remotes.SetKillFx:FireServer(fx.Id)
+			else
+				show("PASSES")
+			end
+		end)
+	end
+	local function refreshFx()
+		local current = player:GetAttribute("KillEffect") or "None"
+		local has = player:GetAttribute("Pass_KillEffects") == true
+		for id, b in pairs(fxButtons) do
+			if current == id then
+				b.Text, b.BackgroundColor3 = "SELECTED", Ui.Colors.Panel
+			elseif id == "None" or has then
+				b.Text, b.BackgroundColor3 = "SELECT", Ui.Colors.Blue
+			else
+				b.Text, b.BackgroundColor3 = "🔒 NEEDS PASS", Color3.fromRGB(70, 60, 80)
+			end
+		end
+	end
+
+	local function refreshAll()
+		refreshSwords()
+		refreshPasses()
+		refreshFx()
+	end
+	player.AttributeChanged:Connect(function(name)
+		if frame.Visible and (name == "Owned" or name == "Equipped" or name == "Coins" or name == "KillEffect" or string.sub(name, 1, 5) == "Pass_") then
+			refreshAll()
+		end
+	end)
+	frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if frame.Visible then
+			refreshAll()
+		end
+	end)
+	show("SWORDS")
+	return frame
+end
+
+return Shop
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
+-- Small helpers so every screen looks the same: dark glass panels, rounded corners, gold accent.
+
+local TweenService = game:GetService("TweenService")
+
+local Ui = {}
+
+Ui.Colors = {
+	Panel = Color3.fromRGB(22, 22, 30),
+	Panel2 = Color3.fromRGB(34, 34, 46),
+	Stroke = Color3.fromRGB(70, 70, 95),
+	Gold = Color3.fromRGB(255, 200, 60),
+	Text = Color3.fromRGB(240, 240, 248),
+	Dim = Color3.fromRGB(160, 160, 180),
+	Green = Color3.fromRGB(70, 200, 110),
+	Red = Color3.fromRGB(230, 70, 70),
+	Purple = Color3.fromRGB(170, 100, 255),
+	Orange = Color3.fromRGB(255, 150, 40),
+	Blue = Color3.fromRGB(70, 140, 255),
+}
+
+function Ui.make(class, props, children)
+	local inst = Instance.new(class)
+	if inst:IsA("GuiObject") then
+		inst.BorderSizePixel = 0
+	end
+	if inst:IsA("TextLabel") or inst:IsA("TextButton") or inst:IsA("TextBox") then
+		inst.Font = Enum.Font.GothamBold
+		inst.TextColor3 = Ui.Colors.Text
+		inst.TextScaled = true
+	end
+	for k, v in pairs(props or {}) do
+		if k ~= "Parent" then
+			(inst :: any)[k] = v
+		end
+	end
+	for _, c in ipairs(children or {}) do
+		c.Parent = inst
+	end
+	if props and props.Parent then
+		inst.Parent = props.Parent
+	end
+	return inst
+end
+
+function Ui.corner(parent, r)
+	return Ui.make("UICorner", { CornerRadius = UDim.new(0, r or 10), Parent = parent })
+end
+
+function Ui.stroke(parent, color, thickness)
+	return Ui.make("UIStroke", { Color = color or Ui.Colors.Stroke, Thickness = thickness or 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = parent })
+end
+
+function Ui.pad(parent, px)
+	return Ui.make("UIPadding", {
+		PaddingTop = UDim.new(0, px),
+		PaddingBottom = UDim.new(0, px),
+		PaddingLeft = UDim.new(0, px),
+		PaddingRight = UDim.new(0, px),
+		Parent = parent,
+	})
+end
+
+function Ui.text(parent, text, props)
+	local p = {
+		BackgroundTransparency = 1,
+		Text = text,
+		Parent = parent,
+	}
+	for k, v in pairs(props or {}) do
+		p[k] = v
+	end
+	return Ui.make("TextLabel", p)
+end
+
+-- a button that squishes when pressed
+function Ui.button(parent, text, color, props, onClick)
+	local p = {
+		BackgroundColor3 = color or Ui.Colors.Panel2,
+		Text = text,
+		AutoButtonColor = false,
+		Parent = parent,
+	}
+	for k, v in pairs(props or {}) do
+		p[k] = v
+	end
+	local b = Ui.make("TextButton", p)
+	Ui.corner(b, 10)
+	local scale = Ui.make("UIScale", { Parent = b })
+	b.MouseButton1Down:Connect(function()
+		TweenService:Create(scale, TweenInfo.new(0.06), { Scale = 0.94 }):Play()
+	end)
+	local function up()
+		TweenService:Create(scale, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end
+	b.MouseButton1Up:Connect(up)
+	b.MouseLeave:Connect(up)
+	if onClick then
+		b.Activated:Connect(onClick)
+	end
+	return b
+end
+
+-- a centred window with a title and a close button. Returns frame, body.
+function Ui.window(gui, title, size)
+	local frame = Ui.make("Frame", {
+		Name = title,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.52),
+		Size = size,
+		BackgroundColor3 = Ui.Colors.Panel,
+		BackgroundTransparency = 0.05,
+		Visible = false,
+		ZIndex = 10,
+		Parent = gui,
+	})
+	Ui.corner(frame, 16)
+	Ui.stroke(frame, Ui.Colors.Stroke, 2)
+	Ui.make("UIScale", { Name = "PopScale", Parent = frame })
+	Ui.text(frame, title, {
+		Size = UDim2.new(1, -80, 0, 34),
+		Position = UDim2.new(0, 18, 0, 10),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Font = Enum.Font.GothamBlack,
+		TextColor3 = Ui.Colors.Gold,
+		ZIndex = 11,
+	})
+	local close = Ui.button(frame, "X", Ui.Colors.Red, {
+		Size = UDim2.new(0, 38, 0, 38),
+		Position = UDim2.new(1, -48, 0, 8),
+		ZIndex = 12,
+	})
+	close.Activated:Connect(function()
+		Ui.close(frame)
+	end)
+	local body = Ui.make("Frame", {
+		Name = "Body",
+		BackgroundTransparency = 1,
+		Position = UDim2.new(0, 14, 0, 54),
+		Size = UDim2.new(1, -28, 1, -66),
+		ZIndex = 11,
+		Parent = frame,
+	})
+	return frame, body
+end
+
+local openWindow = nil
+
+function Ui.open(frame)
+	if openWindow and openWindow ~= frame then
+		openWindow.Visible = false
+	end
+	openWindow = frame
+	frame.Visible = true
+	local s = frame:FindFirstChild("PopScale")
+	if s then
+		s.Scale = 0.85
+		TweenService:Create(s, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end
+end
+
+function Ui.close(frame)
+	frame.Visible = false
+	if openWindow == frame then
+		openWindow = nil
+	end
+end
+
+function Ui.toggle(frame)
+	if frame.Visible then
+		Ui.close(frame)
+	else
+		Ui.open(frame)
+	end
+end
+
+return Ui
+]]></ProtectedString></Properties></Item></Item></Item></Item></roblox>

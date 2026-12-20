@@ -1,0 +1,79 @@
+"""Builds "Blade Clash.rbxlx" from the scripts in src/.
+Run: python3 build.py   (the GitHub publish workflow runs this for you)
+
+Layout:
+  src/ReplicatedStorage/*.lua                      -> ModuleScripts in ReplicatedStorage
+  src/ServerScriptService/X.server.lua             -> Script X, with src/ServerScriptService/X/*.lua inside it
+  src/StarterPlayerScripts/X.client.lua            -> LocalScript X, with src/StarterPlayerScripts/X/*.lua inside it
+"""
+import itertools
+import os
+from xml.sax.saxutils import escape
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(ROOT, "src")
+OUT = os.path.join(ROOT, "Blade Clash.rbxlx")
+
+_ref = itertools.count(1)
+
+
+def ref():
+    return "RBX%08X" % next(_ref)
+
+
+def cdata(text):
+    return "<![CDATA[" + text.replace("]]>", "]]]]><![CDATA[>") + "]]>"
+
+
+def item(cls, name, source=None, children=""):
+    props = '<string name="Name">%s</string>' % escape(name)
+    if source is not None:
+        props += '<ProtectedString name="Source">%s</ProtectedString>' % cdata(source)
+    return '<Item class="%s" referent="%s"><Properties>%s</Properties>%s</Item>' % (cls, ref(), props, children)
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def modules_in(folder):
+    out = ""
+    if os.path.isdir(folder):
+        for fn in sorted(os.listdir(folder)):
+            if fn.endswith(".lua"):
+                out += item("ModuleScript", fn[:-4], read(os.path.join(folder, fn)))
+    return out
+
+
+def scripts_in(folder, suffix, cls):
+    out = ""
+    for fn in sorted(os.listdir(folder)):
+        if fn.endswith(suffix):
+            name = fn[: -len(suffix)]
+            out += item(cls, name, read(os.path.join(folder, fn)), modules_in(os.path.join(folder, name)))
+    return out
+
+
+def main():
+    rs = modules_in(os.path.join(SRC, "ReplicatedStorage"))
+    sss = scripts_in(os.path.join(SRC, "ServerScriptService"), ".server.lua", "Script")
+    sps = scripts_in(os.path.join(SRC, "StarterPlayerScripts"), ".client.lua", "LocalScript")
+    body = (
+        item("Workspace", "Workspace")
+        + item("ReplicatedStorage", "ReplicatedStorage", children=rs)
+        + item("ServerScriptService", "ServerScriptService", children=sss)
+        + item("StarterPlayer", "StarterPlayer", children=item("StarterPlayerScripts", "StarterPlayerScripts", children=sps))
+    )
+    xml = (
+        '<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" '
+        'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
+        'xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">' + body + "</roblox>"
+    )
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write(xml)
+    print("Built", OUT, len(xml), "bytes")
+
+
+if __name__ == "__main__":
+    main()

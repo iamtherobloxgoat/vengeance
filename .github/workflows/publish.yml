@@ -1,0 +1,30 @@
+# Builds "Blade Clash.rbxlx" from src/ and uploads it to your Roblox game.
+# Run it from the Actions tab > "Publish to Roblox" > Run workflow.
+# Needs a repo secret called ROBLOX_API_KEY (Settings > Secrets and variables > Actions)
+# with "universe-places:write" permission for this experience.
+name: Publish to Roblox
+on: workflow_dispatch
+env:
+  UNIVERSE_ID: "0"   # your game's Universe ID (Creator Hub > your game > copy Universe ID)
+  PLACE_ID: "0"      # your game's start place ID (the number in the game's Roblox URL)
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the place file
+        run: python3 build.py
+      - name: Upload the game to Roblox
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: |
+          if [ -z "$ROBLOX_API_KEY" ]; then echo "Add the ROBLOX_API_KEY secret first."; exit 1; fi
+          if [ "$UNIVERSE_ID" = "0" ] || [ "$PLACE_ID" = "0" ]; then echo "Fill in UNIVERSE_ID and PLACE_ID at the top of this file first."; exit 1; fi
+          code=$(curl -sS -o resp.txt -w "%{http_code}" -X POST \
+            "https://apis.roblox.com/universes/v1/$UNIVERSE_ID/places/$PLACE_ID/versions?versionType=Published" \
+            -H "x-api-key: $ROBLOX_API_KEY" \
+            -H "Content-Type: application/xml" \
+            --data-binary @"Blade Clash.rbxlx")
+          cat resp.txt; echo
+          echo "Roblox answered: HTTP $code"
+          test "$code" = "200"

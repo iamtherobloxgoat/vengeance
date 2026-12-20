@@ -25,8 +25,8 @@ def cdata(text):
     return "<![CDATA[" + text.replace("]]>", "]]]]><![CDATA[>") + "]]>"
 
 
-def item(cls, name, source=None, children=""):
-    props = '<string name="Name">%s</string>' % escape(name)
+def item(cls, name, source=None, children="", extra=""):
+    props = '<string name="Name">%s</string>' % escape(name) + extra
     if source is not None:
         props += '<ProtectedString name="Source">%s</ProtectedString>' % cdata(source)
     return '<Item class="%s" referent="%s"><Properties>%s</Properties>%s</Item>' % (cls, ref(), props, children)
@@ -60,7 +60,7 @@ def main():
     sss = scripts_in(os.path.join(SRC, "ServerScriptService"), ".server.lua", "Script")
     sps = scripts_in(os.path.join(SRC, "StarterPlayerScripts"), ".client.lua", "LocalScript")
     body = (
-        item("Workspace", "Workspace")
+        item("Workspace", "Workspace", extra='<bool name="StreamingEnabled">false</bool>')
         + item("ReplicatedStorage", "ReplicatedStorage", children=rs)
         + item("ServerScriptService", "ServerScriptService", children=sss)
         + item("StarterPlayer", "StarterPlayer", children=item("StarterPlayerScripts", "StarterPlayerScripts", children=sps))

@@ -1,9 +1,12 @@
 -- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
--- The HUD: coins, PLAY / SHOP / LOBBY / ADMIN buttons, mode status, kill feed,
--- big announcements, damage numbers, the mobile LUNGE button and VIP / ADMIN chat tags.
+-- HUD: round status, INVENTORY / CRATES / SHOP buttons, money, player list, kill feed,
+-- voting, announcements, damage numbers, spectating, the mobile LUNGE button,
+-- spinning crate swords and coins, teammate outlines and VIP / ADMIN chat tags.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local TextChatService = game:GetService("TextChatService")
@@ -11,94 +14,95 @@ local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Ui = require(script:WaitForChild("Ui"))
-local Menu = require(script:WaitForChild("Menu"))
+local Inventory = require(script:WaitForChild("Inventory"))
+local CrateUi = require(script:WaitForChild("CrateUi"))
+local VotePanel = require(script:WaitForChild("VotePanel"))
+local PlayerList = require(script:WaitForChild("PlayerList"))
+local TradeUi = require(script:WaitForChild("TradeUi"))
 local Shop = require(script:WaitForChild("Shop"))
 local AdminPanel = require(script:WaitForChild("AdminPanel"))
 
 local player = Players.LocalPlayer
-local remotes = {}
 local folder = ReplicatedStorage:WaitForChild("Remotes")
-for _, name in ipairs({ "ChooseMode", "Lobby", "Buy", "Equip", "SetKillFx", "Lunge", "Admin", "Notify", "Big", "Feed", "Hit", "Coins" }) do
+local remotes = {}
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile" }) do
 	remotes[name] = folder:WaitForChild(name)
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")
 
-local gui = Ui.make("ScreenGui", {
-	Name = "BladeClashHud",
-	ResetOnSpawn = false,
-	IgnoreGuiInset = true,
-	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-	Parent = player:WaitForChild("PlayerGui"),
-})
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) -- we have our own list
+end)
 
--- scale everything to the screen (phones get a smaller UI)
+local gui = Ui.make("ScreenGui", { Name = "BladeClashHud", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
 local uiScale = Ui.make("UIScale", { Parent = gui })
+local root = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = gui })
 local function rescale()
-	local cam = workspace.CurrentCamera
-	if not cam then
-		return
-	end
-	local v = cam.ViewportSize
+	local v = workspace.CurrentCamera.ViewportSize
 	uiScale.Scale = math.clamp(math.min(v.X / 1000, v.Y / 560), 0.55, 1.25)
+	root.Size = UDim2.fromScale(1 / uiScale.Scale, 1 / uiScale.Scale)
 end
 rescale()
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
 
--- the root frame is sized in "design pixels" so UIScale can shrink it to fit
-local root = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = gui })
-local function fitRoot()
-	root.Size = UDim2.fromScale(1 / uiScale.Scale, 1 / uiScale.Scale)
+-- Toasts ----------------------------------------------------------------------------------
+local toasts = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 1, -240), Size = UDim2.new(0, 460, 0, 120), Parent = root })
+Ui.make("UIListLayout", { VerticalAlignment = Enum.VerticalAlignment.Bottom, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6), Parent = toasts })
+local function toast(text, color)
+	local t = Ui.make("TextLabel", {
+		Size = UDim2.new(0, 0, 0, 32),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Ui.Colors.Panel,
+		BackgroundTransparency = 0.1,
+		Text = "  " .. text .. "  ",
+		TextScaled = false,
+		TextSize = 17,
+		TextColor3 = color or Ui.Colors.Text,
+		Parent = toasts,
+	})
+	Ui.corner(t, 10)
+	Ui.stroke(t, color or Ui.Colors.Stroke, 1.5)
+	task.delay(3, function()
+		t:Destroy()
+	end)
 end
-fitRoot()
-uiScale:GetPropertyChangedSignal("Scale"):Connect(fitRoot)
+remotes.Notify.OnClientEvent:Connect(toast)
+remotes.Coins.OnClientEvent:Connect(function(amount, reason)
+	toast("+$" .. amount .. "  " .. (reason or ""), Color3.fromRGB(120, 255, 120))
+end)
 
--- Windows -----------------------------------------------------------------------
-local menu = Menu.build(root, remotes)
-local shop = Shop.build(root, remotes)
-local admin
+-- Windows ---------------------------------------------------------------------------------------
+local inventory = Inventory.build(root, remotes)
+local crates = CrateUi.build(root, remotes, toast)
+local shop = Shop.build(root)
+VotePanel.build(root, remotes, GameState)
+PlayerList.build(root, remotes)
+TradeUi.build(root, remotes, toast)
 
--- Coins ---------------------------------------------------------------------------
-local coinPill = Ui.make("Frame", {
-	Position = UDim2.new(0, 14, 0, 62),
-	Size = UDim2.new(0, 150, 0, 40),
-	BackgroundColor3 = Ui.Colors.Panel,
-	BackgroundTransparency = 0.15,
-	Parent = root,
-})
-Ui.corner(coinPill, 20)
-Ui.stroke(coinPill, Ui.Colors.Gold, 2)
-Ui.text(coinPill, "🪙", { Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(0, 6, 0, 5) })
-local coinText = Ui.text(coinPill, "0", { Size = UDim2.new(1, -46, 0, 26), Position = UDim2.new(0, 40, 0, 7), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextColor3 = Ui.Colors.Gold })
-local function updateCoins()
-	coinText.Text = tostring(player:GetAttribute("Coins") or 0)
-end
-updateCoins()
-player:GetAttributeChangedSignal("Coins"):Connect(updateCoins)
-
--- Dock ------------------------------------------------------------------------------
-local dock = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 14, 0, 112), Size = UDim2.new(0, 76, 0, 340), Parent = root })
-Ui.make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = dock })
-local function dockButton(order, icon, label, color, onClick)
-	local b = Ui.button(dock, "", Ui.Colors.Panel, { Size = UDim2.new(0, 76, 0, 70), LayoutOrder = order, BackgroundTransparency = 0.1 }, onClick)
-	Ui.stroke(b, color, 2)
-	Ui.text(b, icon, { Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(0, 0, 0, 6) })
-	Ui.text(b, label, { Size = UDim2.new(1, -6, 0, 18), Position = UDim2.new(0, 3, 0, 44), Font = Enum.Font.GothamBlack, TextColor3 = color })
+-- Top bar ------------------------------------------------------------------------------------------
+local topBar = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.new(0, 260, 0, 52), Parent = root })
+Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = topBar })
+local function topButton(order, icon, label, onClick)
+	local b = Ui.button(topBar, "", Color3.fromRGB(28, 34, 70), { Size = UDim2.new(0, 56, 0, 52), LayoutOrder = order, BackgroundTransparency = 0.05 }, onClick)
+	Ui.text(b, icon, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 4) })
+	Ui.text(b, label, { Size = UDim2.new(1, -4, 0, 12), Position = UDim2.new(0, 2, 0, 35), Font = Enum.Font.GothamBlack, TextColor3 = Ui.Colors.Dim })
 	return b
 end
-dockButton(1, "⚔️", "PLAY", Ui.Colors.Gold, function()
-	Ui.toggle(menu)
+topButton(1, "🎒", "SWORDS", function()
+	Ui.toggle(inventory)
 end)
-dockButton(2, "🛒", "SHOP", Ui.Colors.Green, function()
+topButton(2, "📦", "CRATES", function()
+	Ui.toggle(crates)
+end)
+topButton(3, "🛒", "SHOP", function()
 	Ui.toggle(shop)
 end)
-local lobbyButton = dockButton(3, "🏠", "LOBBY", Ui.Colors.Blue, function()
-	remotes.Lobby:FireServer()
-end)
-local adminButton
+local admin
 local function setupAdmin()
 	if player:GetAttribute("IsAdmin") and not admin then
 		admin = AdminPanel.build(root, remotes)
-		adminButton = dockButton(4, "🛠️", "ADMIN", Ui.Colors.Red, function()
+		topBar.Size = UDim2.new(0, 330, 0, 52)
+		topButton(4, "🛠️", "ADMIN", function()
 			Ui.toggle(admin)
 		end)
 	end
@@ -106,92 +110,102 @@ end
 setupAdmin()
 player:GetAttributeChangedSignal("IsAdmin"):Connect(setupAdmin)
 
--- Status bar (top centre) ------------------------------------------------------------
-local status = Ui.make("Frame", {
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 58),
-	Size = UDim2.new(0, 360, 0, 46),
-	BackgroundColor3 = Ui.Colors.Panel,
-	BackgroundTransparency = 0.15,
-	Parent = root,
-})
-Ui.corner(status, 14)
-local statusStroke = Ui.stroke(status, Ui.Colors.Gold, 2)
-local statusText = Ui.text(status, "", { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.new(0, 10, 0, 4), Font = Enum.Font.GothamBlack, RichText = true })
-local statusSub = Ui.text(status, "", { Size = UDim2.new(1, -20, 0, 14), Position = UDim2.new(0, 10, 0, 28), Font = Enum.Font.Gotham, TextColor3 = Ui.Colors.Dim })
-
-local function fmtTime(s)
-	s = math.max(0, s)
-	return string.format("%d:%02d", s // 60, s % 60)
+-- Money (top right) ---------------------------------------------------------------------------------
+local money = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.new(0, 130, 0, 42), BackgroundColor3 = Color3.fromRGB(28, 34, 70), Parent = root })
+Ui.corner(money, 12)
+local moneyText = Ui.text(money, "$0", { Size = UDim2.new(1, -16, 1, -12), Position = UDim2.new(0, 8, 0, 6), Font = Enum.Font.Montserrat, TextColor3 = Color3.fromRGB(120, 255, 120) })
+local function updateMoney()
+	moneyText.Text = "$" .. tostring(player:GetAttribute("Coins") or 0)
 end
+updateMoney()
+player:GetAttributeChangedSignal("Coins"):Connect(updateMoney)
 
+-- Round status (top centre, under the buttons) ----------------------------------------------------------
+local title = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 72), Size = UDim2.new(0, 600, 0, 42), Font = Enum.Font.Montserrat, TextStrokeTransparency = 0.7 })
+local sub = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 114), Size = UDim2.new(0, 400, 0, 20), Font = Enum.Font.Montserrat, TextColor3 = Color3.fromRGB(255, 150, 50) })
 local function updateStatus()
-	local zone = player:GetAttribute("Zone") or "Lobby"
-	lobbyButton.Visible = zone ~= "Lobby" or player:GetAttribute("Queued") == true
-	if zone == "Lobby" then
-		if player:GetAttribute("Queued") then
-			statusStroke.Color = Ui.Colors.Purple
-			statusText.Text = "LOOKING FOR A DUEL..."
-			statusSub.Text = (GameState:GetAttribute("QueueCount") or 1) .. " in queue · press PLAY to cancel"
-		else
-			statusStroke.Color = Ui.Colors.Gold
-			statusText.Text = "LOBBY"
-			statusSub.Text = "Press PLAY or walk into a portal"
-		end
-	elseif zone == "FFA" then
-		statusStroke.Color = Ui.Colors.Orange
-		statusText.Text = "FREE FOR ALL"
-		statusSub.Text = "Streak: " .. (player:GetAttribute("Streak") or 0) .. " · click to slash, double-click to lunge"
-	elseif zone == "Team" then
-		local red, blue = GameState:GetAttribute("RedScore") or 0, GameState:GetAttribute("BlueScore") or 0
-		local mine = player.Team and player.Team.Name or ""
-		statusStroke.Color = if mine == "Red" then Ui.Colors.Red else Ui.Colors.Blue
-		statusText.Text = string.format('<font color="#ff5555">RED %d</font>   %s   <font color="#5599ff">%d BLUE</font>', red, fmtTime(GameState:GetAttribute("TeamTime") or 0), blue)
-		statusSub.Text = if GameState:GetAttribute("TeamIntermission") then "Next round starting..." else ("You're on " .. string.upper(mine) .. " · first to " .. (GameState:GetAttribute("TeamTarget") or 25))
-	elseif zone == "Duel" then
-		statusStroke.Color = Ui.Colors.Purple
-		statusText.Text = "YOU  " .. (player:GetAttribute("DuelScore") or "0 - 0") .. "  " .. string.upper(player:GetAttribute("DuelOpp") or "?")
-		statusSub.Text = "Duel · best of 3"
+	title.Text = GameState:GetAttribute("Title") or ""
+	local s = GameState:GetAttribute("Sub") or ""
+	local endsAt = GameState:GetAttribute("EndsAt") or 0
+	if s ~= "" then
+		sub.Text = s
+		sub.TextColor3 = if GameState:GetAttribute("SubRed") then Color3.fromRGB(230, 50, 50) else Color3.fromRGB(255, 150, 50)
+	elseif endsAt > 0 then
+		local left = math.max(0, math.ceil(endsAt - workspace:GetServerTimeNow()))
+		sub.Text = string.format("%02d:%02d", left // 60, left % 60)
+		sub.TextColor3 = Color3.fromRGB(255, 150, 50)
+	else
+		sub.Text = ""
 	end
 end
-player.AttributeChanged:Connect(updateStatus)
-GameState.AttributeChanged:Connect(updateStatus)
-player:GetPropertyChangedSignal("Team"):Connect(updateStatus)
-updateStatus()
+task.spawn(function()
+	while true do
+		updateStatus()
+		task.wait(0.25)
+	end
+end)
 
--- Kill feed (right side) ------------------------------------------------------------------
-local feed = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0), BackgroundTransparency = 1, Position = UDim2.new(1, -14, 0.3, 0), Size = UDim2.new(0, 300, 0, 200), Parent = root })
-Ui.make("UIListLayout", { Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder, Parent = feed })
-local feedOrder = 0
-remotes.Feed.OnClientEvent:Connect(function(killer, victim, how, _zone)
-	feedOrder += 1
-	local mine = killer == player.Name or victim == player.Name
-	local row = Ui.make("Frame", {
-		Size = UDim2.new(1, 0, 0, 26),
-		BackgroundColor3 = if mine then Color3.fromRGB(70, 55, 15) else Ui.Colors.Panel,
-		BackgroundTransparency = 0.25,
-		LayoutOrder = feedOrder,
-		Parent = feed,
-	})
+-- Announcement (bottom) ------------------------------------------------------------------------------------
+local announce = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -170), Size = UDim2.new(0, 760, 0, 40), Font = Enum.Font.Montserrat, TextStrokeTransparency = 0.6, Visible = false })
+local announceId = 0
+remotes.Announce.OnClientEvent:Connect(function(text)
+	announceId += 1
+	local id = announceId
+	announce.Text = text
+	announce.Visible = true
+	task.delay(5, function()
+		if announceId == id then
+			announce.Visible = false
+		end
+	end)
+end)
+
+-- Big centre text ---------------------------------------------------------------------------------------------
+local bigText = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.new(0, 760, 0, 64), Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.3, Visible = false })
+local bigSub = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.4, 46), Size = UDim2.new(0, 600, 0, 24), Font = Enum.Font.GothamBold, TextStrokeTransparency = 0.4, Visible = false })
+local bigScale = Ui.make("UIScale", { Parent = bigText })
+local bigId = 0
+remotes.Big.OnClientEvent:Connect(function(text, color, s)
+	bigId += 1
+	local id = bigId
+	bigText.Text = text
+	bigText.TextColor3 = color or Color3.new(1, 1, 1)
+	bigText.Visible = true
+	bigSub.Text = s or ""
+	bigSub.Visible = s ~= nil
+	bigScale.Scale = 1.4
+	TweenService:Create(bigScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	task.delay(2.5, function()
+		if bigId == id then
+			bigText.Visible = false
+			bigSub.Visible = false
+		end
+	end)
+end)
+
+-- Kill feed (left) ----------------------------------------------------------------------------------------------
+local feed = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 12, 0, 150), Size = UDim2.new(0, 300, 0, 200), Parent = root })
+Ui.make("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder, Parent = feed })
+local feedN = 0
+remotes.Feed.OnClientEvent:Connect(function(killer, victim, sword, rarity)
+	feedN += 1
+	local color = Config.Rarities[rarity] and Config.Rarities[rarity].Color or Color3.new(1, 1, 1)
+	local hex = string.format("#%02x%02x%02x", color.R * 255, color.G * 255, color.B * 255)
+	local text = if killer == "" then string.format("<b>%s</b> %s", victim, sword) else string.format('<b>%s</b> <font color="%s">[%s]</font> <b>%s</b>', killer, hex, sword, victim)
+	local row = Ui.make("Frame", { Size = UDim2.new(1, 0, 0, 24), BackgroundColor3 = if killer == player.Name or victim == player.Name then Color3.fromRGB(70, 55, 15) else Ui.Colors.Panel, BackgroundTransparency = 0.3, LayoutOrder = feedN, Parent = feed })
 	Ui.corner(row, 8)
-	Ui.text(row, string.format('<b>%s</b>  <font color="#aaaacc">⚔ %s</font>  <b>%s</b>', killer, how, victim), {
-		RichText = true,
-		Size = UDim2.new(1, -12, 1, -6),
-		Position = UDim2.new(0, 6, 0, 3),
-		TextXAlignment = Enum.TextXAlignment.Right,
-		Font = Enum.Font.Gotham,
-	})
-	local rows = {}
+	Ui.text(row, text, { RichText = true, Size = UDim2.new(1, -12, 1, -6), Position = UDim2.new(0, 6, 0, 3), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.Gotham })
+	local list = {}
 	for _, c in ipairs(feed:GetChildren()) do
 		if c:IsA("Frame") then
-			table.insert(rows, c)
+			table.insert(list, c)
 		end
 	end
-	if #rows > 6 then
-		table.sort(rows, function(a, b)
+	if #list > 6 then
+		table.sort(list, function(a, b)
 			return a.LayoutOrder < b.LayoutOrder
 		end)
-		rows[1]:Destroy()
+		list[1]:Destroy()
 	end
 	task.delay(7, function()
 		if row.Parent then
@@ -200,71 +214,8 @@ remotes.Feed.OnClientEvent:Connect(function(killer, victim, how, _zone)
 	end)
 end)
 
--- Big centre text ------------------------------------------------------------------------
-local bigText = Ui.text(root, "", {
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.36),
-	Size = UDim2.new(0, 700, 0, 70),
-	Font = Enum.Font.GothamBlack,
-	TextStrokeTransparency = 0.3,
-	Visible = false,
-})
-local bigSub = Ui.text(root, "", {
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.new(0.5, 0, 0.36, 50),
-	Size = UDim2.new(0, 600, 0, 28),
-	Font = Enum.Font.GothamBold,
-	TextStrokeTransparency = 0.4,
-	Visible = false,
-})
-local bigScale = Ui.make("UIScale", { Parent = bigText })
-local bigId = 0
-remotes.Big.OnClientEvent:Connect(function(text, color, sub)
-	bigId += 1
-	local id = bigId
-	bigText.Text = text
-	bigText.TextColor3 = color or Color3.new(1, 1, 1)
-	bigText.Visible = true
-	bigSub.Text = sub or ""
-	bigSub.Visible = sub ~= nil
-	bigScale.Scale = 1.4
-	TweenService:Create(bigScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-	task.delay(2.2, function()
-		if bigId == id then
-			bigText.Visible = false
-			bigSub.Visible = false
-		end
-	end)
-end)
-
--- Toasts (bottom centre) -----------------------------------------------------------------
-local toasts = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 1, -110), Size = UDim2.new(0, 420, 0, 120), Parent = root })
-Ui.make("UIListLayout", { VerticalAlignment = Enum.VerticalAlignment.Bottom, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6), Parent = toasts })
-local function toast(text, color)
-	local t = Ui.make("TextLabel", {
-		Size = UDim2.new(0, 0, 0, 34),
-		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundColor3 = Ui.Colors.Panel,
-		BackgroundTransparency = 0.1,
-		Text = "  " .. text .. "  ",
-		TextScaled = false,
-		TextSize = 18,
-		TextColor3 = color or Ui.Colors.Text,
-		Parent = toasts,
-	})
-	Ui.corner(t, 10)
-	Ui.stroke(t, color or Ui.Colors.Stroke, 1.5)
-	task.delay(2.8, function()
-		t:Destroy()
-	end)
-end
-remotes.Notify.OnClientEvent:Connect(toast)
-remotes.Coins.OnClientEvent:Connect(function(amount, reason)
-	toast("+" .. amount .. " 🪙  " .. (reason or ""), Ui.Colors.Gold)
-end)
-
--- Damage numbers ---------------------------------------------------------------------------
-remotes.Hit.OnClientEvent:Connect(function(damage, position)
+-- Floating numbers (damage, coins) ---------------------------------------------------------------------------------
+local function floatText(position, text, color)
 	local anchor = Instance.new("Part")
 	anchor.Anchored = true
 	anchor.CanCollide = false
@@ -275,34 +226,109 @@ remotes.Hit.OnClientEvent:Connect(function(damage, position)
 	anchor.Position = position + Vector3.new(math.random(-10, 10) / 10, 2.5, math.random(-10, 10) / 10)
 	anchor.Parent = workspace
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.new(0, 80, 0, 40)
+	bb.Size = UDim2.new(0, 90, 0, 40)
 	bb.AlwaysOnTop = true
 	bb.Adornee = anchor
 	bb.Parent = anchor
-	local t = Ui.text(bb, tostring(math.floor(damage)), {
-		Size = UDim2.fromScale(1, 1),
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = if damage >= 25 then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(255, 230, 120),
-		TextStrokeTransparency = 0.2,
-	})
-	TweenService:Create(bb, TweenInfo.new(0.7), { StudsOffset = Vector3.new(0, 2.5, 0) }):Play()
-	TweenService:Create(t, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-	Debris:AddItem(anchor, 0.8)
+	local t = Ui.text(bb, text, { Size = UDim2.fromScale(1, 1), Font = Enum.Font.GothamBlack, TextColor3 = color, TextStrokeTransparency = 0.2 })
+	TweenService:Create(bb, TweenInfo.new(0.8), { StudsOffset = Vector3.new(0, 2.5, 0) }):Play()
+	TweenService:Create(t, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	Debris:AddItem(anchor, 0.9)
+end
+remotes.Hit.OnClientEvent:Connect(function(damage, position)
+	floatText(position, tostring(math.floor(damage)), if damage >= 25 then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(255, 230, 120))
+end)
+remotes.CoinPickup.OnClientEvent:Connect(function(amount, position)
+	floatText(position, "+$" .. amount, Color3.fromRGB(120, 255, 120))
+	local s = Instance.new("Sound")
+	s.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+	s.Volume = 0.4
+	s.PlaybackSpeed = 1.6
+	s.Parent = gui
+	s:Play()
+	Debris:AddItem(s, 2)
 end)
 
--- Mobile LUNGE button --------------------------------------------------------------------------
+-- Spectate (left, under the feed area) -------------------------------------------------------------------------
+local spectating = nil
+local specBar = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -100), Size = UDim2.new(0, 360, 0, 50), BackgroundColor3 = Ui.Colors.Panel, BackgroundTransparency = 0.1, Visible = false, Parent = root })
+Ui.corner(specBar, 12)
+local specName = Ui.text(specBar, "", { Size = UDim2.new(1, -120, 1, -16), Position = UDim2.new(0, 60, 0, 8), Font = Enum.Font.GothamBlack })
+local function aliveList()
+	local list = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player and p:GetAttribute("Alive") and p.Character and p.Character:FindFirstChildOfClass("Humanoid") then
+			table.insert(list, p)
+		end
+	end
+	return list
+end
+local function setSpectate(p)
+	spectating = p
+	local cam = workspace.CurrentCamera
+	if p and p.Character then
+		cam.CameraSubject = p.Character:FindFirstChildOfClass("Humanoid")
+		specName.Text = "👁 " .. p.Name
+		specBar.Visible = true
+	else
+		spectating = nil
+		specBar.Visible = false
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if hum then
+			cam.CameraSubject = hum
+		end
+	end
+end
+local function cycle(dir)
+	local list = aliveList()
+	if #list == 0 then
+		setSpectate(nil)
+		toast("Nobody to spectate right now", Ui.Colors.Dim)
+		return
+	end
+	local i = table.find(list, spectating) or 0
+	i = (i - 1 + dir) % #list + 1
+	setSpectate(list[i])
+end
+Ui.button(specBar, "◀", Ui.Colors.Panel2, { Size = UDim2.new(0, 44, 0, 38), Position = UDim2.new(0, 6, 0, 6) }, function()
+	cycle(-1)
+end)
+Ui.button(specBar, "▶", Ui.Colors.Panel2, { Size = UDim2.new(0, 44, 0, 38), Position = UDim2.new(1, -50, 0, 6) }, function()
+	cycle(1)
+end)
+local eye = Ui.button(root, "👁", Color3.fromRGB(28, 34, 70), { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -230), Size = UDim2.new(0, 52, 0, 52) }, function()
+	if spectating then
+		setSpectate(nil)
+	elseif player:GetAttribute("Alive") then
+		toast("You can spectate after you die", Ui.Colors.Dim)
+	else
+		cycle(1)
+	end
+end)
+local _ = eye
+RunService.Heartbeat:Connect(function()
+	if spectating and (not spectating.Parent or not spectating:GetAttribute("Alive") or player:GetAttribute("Alive")) then
+		local list = aliveList()
+		if #list > 0 and not player:GetAttribute("Alive") then
+			setSpectate(list[1])
+		else
+			setSpectate(nil)
+		end
+	end
+end)
+player.CharacterAdded:Connect(function()
+	if spectating then
+		task.wait()
+		setSpectate(spectating)
+	end
+end)
+
+-- Mobile LUNGE button ----------------------------------------------------------------------------------------------
 if UserInputService.TouchEnabled then
-	local lunge = Ui.button(root, "LUNGE", Ui.Colors.Red, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -150, 1, -40),
-		Size = UDim2.new(0, 86, 0, 86),
-		Font = Enum.Font.GothamBlack,
-		BackgroundTransparency = 0.2,
-		Visible = false,
-	}, function()
+	local lunge = Ui.button(root, "LUNGE", Ui.Colors.Red, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -170, 1, -40), Size = UDim2.new(0, 84, 0, 84), Font = Enum.Font.GothamBlack, BackgroundTransparency = 0.2, Visible = false }, function()
 		remotes.Lunge:FireServer()
 	end)
-	Ui.corner(lunge, 43)
+	Ui.corner(lunge, 42)
 	Ui.stroke(lunge, Color3.new(1, 1, 1), 2)
 	local function watch(character)
 		local function refresh()
@@ -318,27 +344,78 @@ if UserInputService.TouchEnabled then
 	end
 end
 
--- VIP / ADMIN chat tags -------------------------------------------------------------------------
+-- Spinning crate swords and coins (done here so it's smooth) ---------------------------------------------------------
+local spinners = {}
+local function track(m)
+	if m:IsA("Model") and m:GetAttribute("Spin") and not spinners[m] then
+		spinners[m] = { base = m:GetPivot(), angle = math.random() * 6, speed = m:GetAttribute("Spin"), bob = m:GetAttribute("Bob") }
+	end
+end
+for _, d in ipairs(workspace:GetDescendants()) do
+	track(d)
+end
+workspace.DescendantAdded:Connect(function(d)
+	task.defer(track, d)
+end)
+RunService.RenderStepped:Connect(function(dt)
+	local t = os.clock()
+	for m, s in pairs(spinners) do
+		if not m.Parent then
+			spinners[m] = nil
+		else
+			s.angle += s.speed * dt
+			local pos = s.base.Position
+			local rot = CFrame.new(pos) * CFrame.Angles(0, s.angle, 0) * (CFrame.new(pos):Inverse() * s.base)
+			if s.bob then
+				rot += Vector3.new(0, math.sin(t * 2 + s.angle) * 0.5, 0)
+			end
+			m:PivotTo(rot)
+		end
+	end
+end)
+
+-- Teammate outlines ---------------------------------------------------------------------------------------------------
+task.spawn(function()
+	while true do
+		task.wait(1)
+		local mySquad = player:GetAttribute("Squad")
+		for _, p in ipairs(Players:GetPlayers()) do
+			local char = p.Character
+			if char and p ~= player then
+				local h = char:FindFirstChild("TeamOutline")
+				local mate = mySquad ~= nil and p:GetAttribute("Squad") == mySquad and p:GetAttribute("Alive") and player:GetAttribute("Alive")
+				if mate and not h then
+					h = Instance.new("Highlight")
+					h.Name = "TeamOutline"
+					h.FillTransparency = 1
+					h.OutlineColor = Color3.fromRGB(80, 255, 120)
+					h.Parent = char
+				elseif not mate and h then
+					h:Destroy()
+				end
+			end
+		end
+	end
+end)
+
+-- VIP / ADMIN chat tags -------------------------------------------------------------------------------------------------
 TextChatService.OnIncomingMessage = function(message)
 	local props = Instance.new("TextChatMessageProperties")
 	local source = message.TextSource
-	if source then
-		local p = Players:GetPlayerByUserId(source.UserId)
-		if p then
-			local prefix = ""
-			if p:GetAttribute("IsAdmin") then
-				prefix ..= '<font color="#ff5a5a">[ADMIN]</font> '
-			end
-			if p:GetAttribute("Pass_VIP") then
-				prefix ..= '<font color="#ffc832">[VIP]</font> '
-			end
-			props.PrefixText = prefix .. message.PrefixText
+	local p = source and Players:GetPlayerByUserId(source.UserId)
+	if p then
+		local prefix = ""
+		if p:GetAttribute("IsAdmin") then
+			prefix ..= '<font color="#ff5a5a">[ADMIN]</font> '
 		end
+		if p:GetAttribute("Pass_VIP") then
+			prefix ..= '<font color="#ffc832">[VIP]</font> '
+		end
+		props.PrefixText = prefix .. message.PrefixText
 	end
 	return props
 end
 
--- First-time hint ---------------------------------------------------------------------------------
 task.delay(2, function()
-	toast("Welcome to " .. Config.GameName .. "! Press PLAY to fight.", Ui.Colors.Gold)
+	toast("Welcome to " .. Config.GameName .. "! Open crates with coins and win rounds.", Ui.Colors.Gold)
 end)

@@ -1,0 +1,616 @@
+-- Round (ModuleScript under GameServer)
+-- The game loop:  Waiting (not enough players) -> Voting (mode + map) -> "X Starting In"
+--   -> teleport to the map -> 10 s Grace Period (no damage, grab coins) -> Fighting -> winner -> back to lobby.
+-- Modes: Forced To Fight (FFA + a storm that 1-taps you), Teams (Red/Blue), FFA, Duos (teams of 2).
+-- Status for the UI lives in attributes on ReplicatedStorage.GameState:
+--   Phase, Title, Sub, SubRed, EndsAt (server time), Mode, Map, VoteOptions (JSON), VoteCounts (JSON)
+-- Player attributes: InRound, Alive, Squad.
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Debris = game:GetService("Debris")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+local Data = require(script.Parent:WaitForChild("Data"))
+local Passes = require(script.Parent:WaitForChild("Passes"))
+local Swords = require(script.Parent:WaitForChild("Swords"))
+local KillFx = require(script.Parent:WaitForChild("KillFx"))
+local Maps = require(script.Parent:WaitForChild("Maps"))
+local Lobby = require(script.Parent:WaitForChild("Lobby"))
+
+local Round = {}
+
+local R
+local GameState
+local rng = Random.new()
+
+local phase = "Waiting"
+local alive = {} -- [Player] = true
+local participants = {}
+local spawnFor = {} -- [Player] = CFrame
+local votes = {} -- [Player] = { Mode = id, Map = name }
+local forceStart = false
+local skipVote = false
+local stopRound = false
+local soloRound = false
+local currentMap
+local coinsFolder
+local storm
+
+-- status -----------------------------------------------------------------------------------
+local function status(title, sub, seconds, red)
+	GameState:SetAttribute("Title", title)
+	GameState:SetAttribute("Sub", sub or "")
+	GameState:SetAttribute("SubRed", red == true)
+	GameState:SetAttribute("EndsAt", if seconds then workspace:GetServerTimeNow() + seconds else 0)
+end
+
+local function setPhase(p)
+	phase = p
+	GameState:SetAttribute("Phase", p)
+end
+
+local function modeDef(id)
+	for _, m in ipairs(Config.Modes) do
+		if m.Id == id then
+			return m
+		end
+	end
+	return Config.Modes[1]
+end
+
+local function award(player, base, reason)
+	local amount = math.floor(base * Passes.coinMultiplier(player))
+	Data.addCoins(player, amount)
+	R.Coins:FireClient(player, amount, reason)
+end
+
+local function waitUntil(seconds, cancel)
+	local t = os.clock() + seconds
+	while os.clock() < t do
+		if cancel and cancel() then
+			return false
+		end
+		task.wait(0.2)
+	end
+	return true
+end
+
+local function readyPlayers()
+	local list = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if Data.get(p) then
+			table.insert(list, p)
+		end
+	end
+	return list
+end
+
+-- spawning ------------------------------------------------------------------------------------
+function Round.spawn(player)
+	if player.Parent then
+		player:LoadCharacter()
+	end
+end
+
+local function giveSword(player, character)
+	local d = Data.waitFor(player)
+	if not d then
+		return
+	end
+	local item, uid = Data.equippedItem(player)
+	if not item then
+		return
+	end
+	local def = Config.getSword(item.s)
+	local tool = Swords.makeTool(def, Config.levelFromXp(item.x), uid)
+	tool.Activated:Connect(function()
+		Swords.activate(player, tool)
+	end)
+	tool.Parent = player:FindFirstChildOfClass("Backpack")
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum:EquipTool(tool)
+	end
+end
+
+function Round.onCharacter(player, character)
+	local hum = character:WaitForChild("Humanoid", 10)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if not hum or not root then
+		return
+	end
+	hum.MaxHealth = Config.PlayerHealth
+	hum.Health = Config.PlayerHealth
+	hum.WalkSpeed = Config.WalkSpeed
+	hum.Died:Connect(function()
+		Round.onDied(player, character, hum)
+	end)
+	task.wait()
+	if not character.Parent then
+		return
+	end
+	local cf = alive[player] and spawnFor[player]
+	if cf then
+		pcall(function()
+			player:RequestStreamAroundAsync(cf.Position, 5)
+		end)
+		character:PivotTo(cf)
+		giveSword(player, character)
+	else
+		character:PivotTo(Lobby.Spawns[rng:NextInteger(1, #Lobby.Spawns)])
+	end
+end
+
+-- damage rules ------------------------------------------------------------------------------------
+function Round.canDamage(a, v)
+	return phase == "Fighting" and alive[a] == true and alive[v] == true and a:GetAttribute("Squad") ~= v:GetAttribute("Squad")
+end
+
+-- deaths and kills ---------------------------------------------------------------------------------
+local function eliminate(player)
+	if not alive[player] then
+		return
+	end
+	alive[player] = nil
+	player:SetAttribute("Alive", false)
+	player:SetAttribute("InRound", false)
+end
+
+local function registerKill(killer, victim, victimChar)
+	local tool = killer.Character and killer.Character:FindFirstChildOfClass("Tool")
+	local uid = tool and tool:GetAttribute("ItemId")
+	local item = uid and Data.item(killer, uid)
+	local def = Config.getSword(item and item.s or "Classic")
+	local level = 1
+	local leveled = false
+	if item then
+		level, leveled = Data.addXp(killer, uid)
+	end
+	Data.addStat(killer, "Kills", 1)
+	award(killer, Config.killCoins(level), "Kill")
+	if leveled then
+		R.Notify:FireClient(killer, def.Name .. " reached Level " .. level .. "! (+" .. Config.killCoins(level) .. " per kill)", Config.Rarities[def.Rarity].Color)
+		if tool then
+			tool.Name = def.Name .. " (Lv " .. level .. ")"
+		end
+	end
+	KillFx.play(def, victimChar)
+	R.Feed:FireAllClients(killer.Name, victim.Name, def.Name, def.Rarity)
+end
+
+function Round.onDied(player, character, hum)
+	local byId = hum:GetAttribute("LastHitBy")
+	local t = hum:GetAttribute("LastHitTime") or 0
+	local killer = byId and Players:GetPlayerByUserId(byId)
+	if alive[player] then
+		if killer and killer ~= player and alive[killer] and os.clock() - t < 10 then
+			registerKill(killer, player, character)
+		else
+			R.Feed:FireAllClients("", player.Name, "died", "Common")
+		end
+		eliminate(player)
+	end
+	task.delay(Config.RespawnTime, function()
+		if player.Parent and player.Character == character then
+			Round.spawn(player)
+		end
+	end)
+end
+
+-- squads and teleport ----------------------------------------------------------------------------
+local function assignSquads(list, mode)
+	for i = #list, 2, -1 do
+		local j = rng:NextInteger(1, i)
+		list[i], list[j] = list[j], list[i]
+	end
+	local squads = {}
+	for i, p in ipairs(list) do
+		local s
+		if mode == "Teams" then
+			s = if i % 2 == 1 then "Red" else "Blue"
+		elseif mode == "Duos" then
+			s = "Duo " .. math.ceil(i / 2)
+		else
+			s = p.Name
+		end
+		p:SetAttribute("Squad", s)
+		squads[s] = squads[s] or {}
+		table.insert(squads[s], p)
+	end
+	-- spread squads around the spawn ring; teammates spawn next to each other
+	local spawns = currentMap.spawns
+	local names = {}
+	for s in pairs(squads) do
+		table.insert(names, s)
+	end
+	table.sort(names)
+	for j, s in ipairs(names) do
+		local start = math.floor((j - 1) * #spawns / #names)
+		for k, p in ipairs(squads[s]) do
+			spawnFor[p] = spawns[(start + k - 1) % #spawns + 1]
+		end
+	end
+end
+
+local function aliveSquads()
+	local set, n, last = {}, 0, nil
+	for p in pairs(alive) do
+		if p.Parent then
+			local s = p:GetAttribute("Squad")
+			if not set[s] then
+				set[s] = true
+				n += 1
+				last = s
+			end
+		else
+			alive[p] = nil
+		end
+	end
+	return n, last
+end
+
+local function countAlive()
+	local n = 0
+	for p in pairs(alive) do
+		if p.Parent then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- map coins ---------------------------------------------------------------------------------------
+local function spawnCoin()
+	if not coinsFolder then
+		return
+	end
+	local pos = Maps.randomGround() + Vector3.new(0, 2.2, 0)
+	local coin = Instance.new("Part")
+	coin.Name = "Coin"
+	coin.Shape = Enum.PartType.Cylinder
+	coin.Size = Vector3.new(0.4, 2.2, 2.2)
+	coin.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, 0)
+	coin.Color = Color3.fromRGB(255, 205, 50)
+	coin.Material = Enum.Material.Neon
+	coin.Anchored = true
+	coin.CanCollide = false
+	coin:SetAttribute("Spin", 2.5)
+	local m = Instance.new("Model")
+	m.Name = "CoinModel"
+	m:SetAttribute("Spin", 2.5)
+	coin.Parent = m
+	m.PrimaryPart = coin
+	local light = Instance.new("PointLight")
+	light.Color = coin.Color
+	light.Range = 8
+	light.Parent = coin
+	local taken = false
+	coin.Touched:Connect(function(hit)
+		if taken then
+			return
+		end
+		local p = Players:GetPlayerFromCharacter(hit.Parent)
+		if p and alive[p] then
+			taken = true
+			local amount = math.floor(Config.Round.MapCoinValue * Passes.coinMultiplier(p))
+			Data.addCoins(p, amount)
+			R.CoinPickup:FireClient(p, amount, coin.Position)
+			m:Destroy()
+		end
+	end)
+	m.Parent = coinsFolder
+end
+
+-- storm (Forced To Fight) ---------------------------------------------------------------------------
+local function startStorm()
+	local s = Instance.new("Part")
+	s.Name = "Storm"
+	s.Shape = Enum.PartType.Cylinder
+	s.Anchored = true
+	s.CanCollide = false
+	s.CanQuery = false
+	s.CanTouch = false
+	s.Material = Enum.Material.ForceField
+	s.Color = Color3.fromRGB(190, 60, 255)
+	s.Transparency = 0.15
+	s.Parent = workspace
+	storm = s
+	local t0 = os.clock()
+	task.spawn(function()
+		while storm == s and s.Parent do
+			local k = math.clamp((os.clock() - t0) / Config.Storm.CloseTime, 0, 1)
+			local r = Config.Storm.StartRadius + (Config.Storm.EndRadius - Config.Storm.StartRadius) * k
+			s.Size = Vector3.new(260, r * 2, r * 2)
+			s.CFrame = CFrame.new(currentMap.center + Vector3.new(0, 60, 0)) * CFrame.Angles(0, 0, math.rad(90))
+			GameState:SetAttribute("StormRadius", r)
+			for p in pairs(alive) do
+				local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+				local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+				if root and hum and hum.Health > 0 then
+					local d = Vector3.new(root.Position.X - currentMap.center.X, 0, root.Position.Z - currentMap.center.Z).Magnitude
+					if d > r then
+						hum.Health = 0 -- the storm 1-taps you
+						R.Notify:FireClient(p, "The storm got you!", Color3.fromRGB(190, 60, 255))
+					end
+				end
+			end
+			task.wait(0.2)
+		end
+	end)
+end
+
+-- voting --------------------------------------------------------------------------------------------
+local voteOptions = { Modes = {}, Maps = {} }
+
+local function publishVotes()
+	local counts = { Modes = {}, Maps = {} }
+	for _, v in pairs(votes) do
+		if v.Mode then
+			counts.Modes[v.Mode] = (counts.Modes[v.Mode] or 0) + 1
+		end
+		if v.Map then
+			counts.Maps[v.Map] = (counts.Maps[v.Map] or 0) + 1
+		end
+	end
+	GameState:SetAttribute("VoteCounts", HttpService:JSONEncode(counts))
+	return counts
+end
+
+function Round.vote(player, kind, id)
+	if phase ~= "Voting" or type(id) ~= "string" then
+		return
+	end
+	votes[player] = votes[player] or {}
+	if kind == "Mode" then
+		for _, m in ipairs(voteOptions.Modes) do
+			if m.Id == id and m.Enabled then
+				votes[player].Mode = id
+			end
+		end
+	elseif kind == "Map" and table.find(voteOptions.Maps, id) then
+		votes[player].Map = id
+	end
+	publishVotes()
+end
+
+local function pickWinner(counts, options)
+	local best, bestN = {}, -1
+	for _, o in ipairs(options) do
+		local n = counts[o] or 0
+		if n > bestN then
+			best, bestN = { o }, n
+		elseif n == bestN then
+			table.insert(best, o)
+		end
+	end
+	return best[rng:NextInteger(1, #best)]
+end
+
+-- the loop ---------------------------------------------------------------------------------------------
+local function runRound()
+	local players = readyPlayers()
+
+	-- Voting
+	setPhase("Voting")
+	votes = {}
+	local maps = table.clone(Config.Maps)
+	for i = #maps, 2, -1 do
+		local j = rng:NextInteger(1, i)
+		maps[i], maps[j] = maps[j], maps[i]
+	end
+	voteOptions = { Modes = {}, Maps = { maps[1], maps[2], maps[3] } }
+	for _, m in ipairs(Config.Modes) do
+		table.insert(voteOptions.Modes, { Id = m.Id, Enabled = soloRound or #players >= m.MinPlayers })
+	end
+	GameState:SetAttribute("VoteOptions", HttpService:JSONEncode(voteOptions))
+	publishVotes()
+	status("Voting", nil, Config.Round.VoteTime)
+	skipVote = false
+	waitUntil(Config.Round.VoteTime, function()
+		return skipVote
+	end)
+	local counts = publishVotes()
+	local enabled = {}
+	for _, m in ipairs(voteOptions.Modes) do
+		if m.Enabled then
+			table.insert(enabled, m.Id)
+		end
+	end
+	local modeId = pickWinner(counts.Modes, enabled)
+	local mapName = pickWinner(counts.Maps, voteOptions.Maps)
+	local mode = modeDef(modeId)
+	GameState:SetAttribute("Mode", mode.Name)
+	GameState:SetAttribute("Map", mapName)
+
+	-- Announce
+	setPhase("Starting")
+	R.Announce:FireAllClients("Mode selected " .. mode.Name .. " on map " .. mapName)
+	status(mode.Name .. " Starting In", nil, Config.Round.Announce)
+	currentMap = Maps.build(mapName)
+	waitUntil(Config.Round.Announce)
+
+	-- Teleport everyone who's ready
+	participants = readyPlayers()
+	if #participants < (if soloRound then 1 else Config.Round.MinPlayers) then
+		Maps.clear()
+		Maps.resetLighting()
+		return
+	end
+	alive = {}
+	spawnFor = {}
+	assignSquads(participants, mode.Id)
+	for _, p in ipairs(participants) do
+		alive[p] = true
+		p:SetAttribute("Alive", true)
+		p:SetAttribute("InRound", true)
+		task.spawn(Round.spawn, p)
+	end
+	coinsFolder = Instance.new("Folder")
+	coinsFolder.Name = "MapCoins"
+	coinsFolder.Parent = workspace
+	for _ = 1, Config.Round.MapCoins do
+		spawnCoin()
+	end
+
+	-- Grace period
+	setPhase("Grace")
+	status("Grace Period", nil, Config.Round.Grace)
+	R.Big:FireAllClients("GRACE PERIOD", Color3.fromRGB(120, 255, 140), "Fighting starts in " .. Config.Round.Grace .. " seconds")
+	waitUntil(Config.Round.Grace)
+
+	-- Fight
+	setPhase("Fighting")
+	stopRound = false
+	R.Big:FireAllClients("FIGHT!", Color3.fromRGB(255, 80, 80), mode.Name)
+	if mode.Id == "FTF" then
+		startStorm()
+	end
+	local started = os.clock()
+	local lastCoin = os.clock()
+	local winnerSquad = nil
+	while true do
+		task.wait(0.25)
+		local left = Config.Round.RoundTime - (os.clock() - started)
+		local n = countAlive()
+		status(n .. " Players Left", nil, left)
+		if os.clock() - lastCoin > 6 then
+			lastCoin = os.clock()
+			spawnCoin()
+		end
+		local squads, last = aliveSquads()
+		if stopRound then
+			break
+		end
+		if not soloRound and squads <= 1 then
+			winnerSquad = last
+			break
+		end
+		if soloRound and squads == 0 then
+			break
+		end
+		if left <= 0 then
+			break
+		end
+	end
+
+	-- Results
+	setPhase("Ended")
+	if storm then
+		storm:Destroy()
+		storm = nil
+	end
+	if winnerSquad then
+		local winners = {}
+		for _, p in ipairs(participants) do
+			if p.Parent and p:GetAttribute("Squad") == winnerSquad then
+				table.insert(winners, p)
+				Data.addStat(p, "Wins", 1)
+				award(p, Config.Coins.Win, "Win")
+			end
+		end
+		local names = {}
+		for _, p in ipairs(winners) do
+			table.insert(names, p.Name)
+		end
+		local title = if mode.Id == "Teams" then (string.upper(winnerSquad) .. " TEAM WINS!") else (table.concat(names, " & ") .. " WON!")
+		R.Big:FireAllClients(title, Color3.fromRGB(255, 210, 60), mode.Name .. " on " .. mapName)
+		status(title, "Back to the lobby soon", 5)
+	else
+		R.Big:FireAllClients("NO WINNER", Color3.new(1, 1, 1), "Time's up")
+		status("No Winner", "Back to the lobby soon", 5)
+	end
+	waitUntil(5)
+
+	-- Back to the lobby
+	for p in pairs(alive) do
+		eliminate(p)
+		task.spawn(Round.spawn, p)
+	end
+	alive = {}
+	spawnFor = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		p:SetAttribute("Squad", nil)
+		p:SetAttribute("Alive", false)
+		p:SetAttribute("InRound", false)
+	end
+	if coinsFolder then
+		coinsFolder:Destroy()
+		coinsFolder = nil
+	end
+	Maps.clear()
+	Maps.resetLighting()
+	GameState:SetAttribute("StormRadius", 0)
+end
+
+local function loop()
+	while true do
+		setPhase("Waiting")
+		local players = readyPlayers()
+		if #players >= Config.Round.MinPlayers or forceStart then
+			soloRound = forceStart and #players < Config.Round.MinPlayers
+			forceStart = false
+			local ok, err = pcall(runRound)
+			if not ok then
+				warn("[Round] error:", err)
+				if storm then
+					storm:Destroy()
+					storm = nil
+				end
+				Maps.clear()
+				Maps.resetLighting()
+				for p in pairs(alive) do
+					eliminate(p)
+					task.spawn(Round.spawn, p)
+				end
+				alive = {}
+			end
+			soloRound = false
+			setPhase("Intermission")
+			status("Intermission", nil, Config.Round.Intermission)
+			waitUntil(Config.Round.Intermission)
+		else
+			status("Invite Your Friends", "NOT ENOUGH PLAYERS", nil, true)
+			task.wait(1)
+		end
+	end
+end
+
+-- admin hooks
+function Round.forceStart()
+	forceStart = true
+	if phase == "Voting" then
+		skipVote = true
+	end
+end
+
+function Round.endRound()
+	stopRound = true
+end
+
+function Round.phase()
+	return phase
+end
+
+function Round.isAlive(p)
+	return alive[p] == true
+end
+
+function Round.onLeave(player)
+	alive[player] = nil
+	votes[player] = nil
+	spawnFor[player] = nil
+end
+
+function Round.init(remotes)
+	R = remotes
+	GameState = Instance.new("Folder")
+	GameState.Name = "GameState"
+	GameState.Parent = ReplicatedStorage
+	Swords.canDamage = Round.canDamage
+	task.spawn(loop)
+end
+
+local _ = Debris
+return Round

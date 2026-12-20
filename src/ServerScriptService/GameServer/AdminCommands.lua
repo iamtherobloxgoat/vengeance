@@ -1,13 +1,14 @@
 -- AdminCommands (ModuleScript under GameServer)
--- Runs the buttons from the ADMIN panel. Every call checks Admin.isAdmin again.
+-- Runs the ADMIN panel buttons. Every call checks Admin.isAdmin again.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
 local Data = require(script.Parent:WaitForChild("Data"))
-local Modes = require(script.Parent:WaitForChild("Modes"))
+local Round = require(script.Parent:WaitForChild("Round"))
 
 local AdminCommands = {}
 
@@ -29,12 +30,30 @@ local function findPlayer(text)
 	return nil
 end
 
-local function root(p)
-	return p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+local function findSword(text)
+	if type(text) ~= "string" or text == "" then
+		return nil
+	end
+	text = string.lower(text)
+	for _, s in ipairs(Config.SwordList) do
+		if string.lower(s.Name) == text or string.lower(s.Id) == text then
+			return s
+		end
+	end
+	for _, s in ipairs(Config.SwordList) do
+		if string.find(string.lower(s.Name), text, 1, true) then
+			return s
+		end
+	end
+	return nil
 end
 
 local function hum(p)
 	return p and p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+end
+
+local function root(p)
+	return p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
 end
 
 function AdminCommands.run(admin, R, cmd, targetName, value)
@@ -49,39 +68,34 @@ function AdminCommands.run(admin, R, cmd, targetName, value)
 	if cmd == "Coins" then
 		local n = tonumber(value)
 		if not n then
-			return reply("Type an amount first")
+			reply("Type an amount first")
+			return
 		end
 		Data.addCoins(target, math.clamp(math.floor(n), -1e9, 1e9))
-		reply("Gave " .. math.floor(n) .. " coins to " .. target.Name)
-	elseif cmd == "AllSwords" then
-		for _, s in ipairs(Config.Swords) do
-			if not s.Pass then
-				Data.grant(target, s.Id)
-			end
+		reply("Gave $" .. math.floor(n) .. " to " .. target.Name)
+	elseif cmd == "GiveSword" then
+		local s = findSword(value)
+		if not s then
+			reply("Type a sword name in the box (e.g. Excalibur)")
+			return
 		end
-		reply("Unlocked every sword for " .. target.Name)
+		Data.addItem(target, s.Id)
+		reply("Gave " .. s.Name .. " (" .. s.Rarity .. ") to " .. target.Name)
+	elseif cmd == "ForceStart" then
+		Round.forceStart()
+		reply("Starting a round (works even if you're alone)")
+	elseif cmd == "EndRound" then
+		Round.endRound()
+		reply("Ending the round")
 	elseif cmd == "Kill" then
 		local h = hum(target)
 		if h then
 			h.Health = 0
 		end
-		reply("Killed " .. target.Name)
 	elseif cmd == "Heal" then
 		local h = hum(target)
 		if h then
 			h.Health = h.MaxHealth
-		end
-		reply("Healed " .. target.Name)
-	elseif cmd == "Bring" then
-		local a, t = root(admin), root(target)
-		if a and t and target ~= admin then
-			target.Character:PivotTo(a.CFrame * CFrame.new(0, 0, -4))
-		end
-		reply("Brought " .. target.Name)
-	elseif cmd == "Goto" then
-		local a, t = root(admin), root(target)
-		if a and t and target ~= admin then
-			admin.Character:PivotTo(t.CFrame * CFrame.new(0, 0, 4))
 		end
 	elseif cmd == "God" then
 		local h = hum(target)
@@ -89,39 +103,33 @@ function AdminCommands.run(admin, R, cmd, targetName, value)
 			h:SetAttribute("God", not h:GetAttribute("God"))
 			reply("God mode " .. (if h:GetAttribute("God") then "ON" else "OFF") .. " for " .. target.Name)
 		end
-	elseif cmd == "Speed" then
-		local h = hum(target)
-		local n = tonumber(value) or Config.WalkSpeed
-		if h then
-			h.WalkSpeed = math.clamp(n, 0, 200)
+	elseif cmd == "Bring" then
+		local a = root(admin)
+		if a and root(target) and target ~= admin then
+			target.Character:PivotTo(a.CFrame * CFrame.new(0, 0, -4))
 		end
-		reply(target.Name .. " speed = " .. math.clamp(n, 0, 200))
-	elseif cmd == "Lobby" then
-		Modes.toLobby(target)
+	elseif cmd == "Goto" then
+		local t = root(target)
+		if t and root(admin) and target ~= admin then
+			admin.Character:PivotTo(t.CFrame * CFrame.new(0, 0, 4))
+		end
 	elseif cmd == "Kick" then
-		if target == admin then
-			return reply("Type someone else's name to kick")
-		end
-		if Admin.isAdmin(target) then
-			return reply("You can't kick another admin")
+		if target == admin or Admin.isAdmin(target) then
+			reply("Type the name of someone who isn't an admin")
+			return
 		end
 		target:Kick("Kicked by an admin")
-		reply("Kicked " .. target.Name)
 	elseif cmd == "Announce" then
 		if type(value) ~= "string" or value == "" then
-			return reply("Type a message in the amount box")
+			reply("Type a message in the box")
+			return
 		end
-		local text = string.sub(value, 1, 120)
 		local ok, filtered = pcall(function()
-			local result = game:GetService("TextService"):FilterStringAsync(text, admin.UserId)
-			return result:GetNonChatStringForBroadcastAsync()
+			return TextService:FilterStringAsync(string.sub(value, 1, 120), admin.UserId):GetNonChatStringForBroadcastAsync()
 		end)
 		if ok then
 			R.Big:FireAllClients(filtered, Color3.fromRGB(255, 90, 90), "Announcement from " .. admin.Name)
 		end
-	elseif cmd == "EndRound" then
-		Modes.endTeamRound()
-		reply("Ended the team round")
 	end
 end
 

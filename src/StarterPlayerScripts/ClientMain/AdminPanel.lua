@@ -8,18 +8,17 @@ local Ui = require(script.Parent:WaitForChild("Ui"))
 local AdminPanel = {}
 
 local COMMANDS = {
-	{ "Coins", "🪙 Give coins" },
-	{ "AllSwords", "⚔️ All swords" },
+	{ "ForceStart", "▶️ Force start round" },
+	{ "EndRound", "🏁 End round" },
+	{ "Coins", "💵 Give coins" },
+	{ "GiveSword", "⚔️ Give sword (name)" },
 	{ "Heal", "💚 Heal" },
 	{ "Kill", "💀 Kill" },
 	{ "God", "🛡️ God mode" },
-	{ "Speed", "💨 Set speed" },
 	{ "Bring", "🧲 Bring" },
 	{ "Goto", "🚀 Go to" },
-	{ "Lobby", "🏠 To lobby" },
 	{ "Kick", "👢 Kick" },
 	{ "Announce", "📢 Announce" },
-	{ "EndRound", "🏁 End team round" },
 }
 
 function AdminPanel.build(gui, remotes)
@@ -58,7 +57,7 @@ function AdminPanel.build(gui, remotes)
 		return b
 	end
 	local target = box(0, "Player name (empty = you)")
-	local value = box(44, "Amount / speed / message")
+	local value = box(44, "Amount / sword name / message")
 
 	local grid = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, 92), Size = UDim2.new(1, 0, 1, -92), Parent = right })
 	Ui.make("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 52), CellPadding = UDim2.new(0, 8, 0, 8), Parent = grid })

@@ -1,57 +1,63 @@
-# Blade Clash — Roblox sword fighting
+# Blade Clash — classic Roblox sword fighting
 
-Classic Roblox sword fights in three modes, picked from a menu or by walking into a portal in the lobby.
+Round-based classic sword fights. Everyone waits in the lobby, votes on a mode and a map, gets teleported, gets a 10 second grace period, then fights until one player or team is left.
 
-| Mode | How it works | Reward |
+## Round flow
+1. **Not enough players** → "Invite Your Friends" (needs 2 players; admins can Force Start alone to test).
+2. **Voting** (15 s): pick a mode and one of 3 random maps.
+3. **"Mode selected X on map Y"** → teleport.
+4. **Grace period** (10 s): no damage, grab the coins scattered around the map.
+5. **Fight** until one player/team is left (4 min max). Winners get $50 and a Win.
+
+| Mode | Rules |
+|---|---|
+| Forced To Fight | Free for all, a purple storm shrinks to the middle and 1-taps anyone outside it |
+| Teams | Red vs Blue, last team standing |
+| FFA | Last one standing |
+| Duos | Teams of 2 (needs 3+ players) |
+
+**Maps (6, big):** Beach, Castle, Volcano (lava kills), Snowy Peaks (slippery lake), Neon City (night), Jungle Temple.
+
+## Combat (classic)
+Every sword fights the same: click to slash (10), double-click to lunge (30). Mobile gets a LUNGE button. Forced R6.
+
+## Coins, crates and levels
+- Coins come from kills, wins and coins on the map.
+- **Sword levels:** every kill with a sword levels it up (Lv 1–10). Each level adds $3 per kill ($10 at Lv 1, $37 at Lv 10).
+- **8 crates**, 4 on each side of the lobby, each with one sword per rarity:
+
+| Rarity | Chance | Kill effect |
 |---|---|---|
-| Duels | Queue up, get matched 1v1 in one of 4 duel arenas, best of 3 rounds with a 3-2-1 countdown | 40 coins for the win |
-| Free For All | Everyone vs everyone in a sand arena with pillars and a centre stage | 10 per kill, bonus at 3 / 5 / 10 kill streaks |
-| Teams | Red vs Blue, first to 25 kills or most kills after 5 minutes, teams rebalance each round | 50 coins to the winners |
+| Common | 50% | Poof |
+| Uncommon | 28% | Sparks |
+| Rare | 14.5% | Shatter |
+| Legendary | 6% | The crate's theme effect |
+| Godly | 1.5% | Huge version of the theme + shockwave + sky beam |
 
-The lobby is a safe zone. Everything (map, lighting, swords) is built by code, and every player is forced to R6 with their own avatar look.
+| Crate | Price | Theme effect | Godly |
+|---|---|---|---|
+| Starter | $100 | Lightning | Excalibur |
+| Forest | $200 | Nature's Grasp | Gaia's Wrath |
+| Ocean | $350 | Tidal Splash | Poseidon's Fury |
+| Inferno | $500 | Flame Pillar | Hellfire Reaver |
+| Frost | $750 | Deep Freeze | Absolute Zero |
+| Shadow | $1,000 | Black Hole | Eclipse |
+| Celestial | $1,500 | Starburst | Supernova |
+| Divine | $2,500 | Ascension | Heaven's Judgment |
 
-## Controls
-| Action | PC | Mobile |
-|---|---|---|
-| Slash (10 damage) | Click | Tap |
-| Lunge (30 damage, small hop) | Double-click fast | LUNGE button or double tap |
-| Equip / unequip sword | 1 | Tap the sword in the hotbar |
-
-## Swords (coins)
-| Sword | Price | Special |
-|---|---|---|
-| Classic Sword | Free | — |
-| Iron Blade | 150 | A bit more slash damage |
-| Crimson Saber | 400 | Faster |
-| Frost Edge | 750 | Slows enemies |
-| Venom Fang | 1,200 | Poison |
-| Thunder Katana | 2,000 | Longest reach, fastest |
-| Shadow Reaper | 3,500 | Heals you 30% of damage dealt |
-| Inferno Greatsword | 5,000 | Sets enemies on fire |
-| Golden Blade | VIP pass | — |
-| Galaxy Blade | Galaxy pass | Star trail |
+## Social
+- **Player list** (top right): tap anyone to see their kills, wins, time played and full inventory, and send a **trade**.
+- **Trading:** both add swords, both press READY, 3 second countdown, swap. Lobby only. The Classic Sword can't be traded.
+- **Lobby leaderboards:** top WINS, top TIME, top KILLS (all-time, saved).
+- **Spectate** (eye button) after you die.
 
 ## Game passes
-VIP (tag, +25% coins, Golden Blade) · 2x Coins · Kill Effects (Lightning, Confetti, Vaporize) · Galaxy Blade.
-Create them on the Creator Hub (your game > Monetization > Passes) and paste each ID into `Config.Passes` in `src/ReplicatedStorage/SwordConfig.lua`. Until then they show "Coming soon".
+VIP (+25% coins, chat tag) · 2x Coins · Lucky Crates (2x Godly, 1.5x Legendary). Paste the IDs into `Config.Passes` in `src/ReplicatedStorage/SwordConfig.lua`.
 
 ## Admin
-The game owner and **abitenvy** get every pass, every pass sword and the ADMIN panel: give coins, unlock all swords, heal, kill, god mode, speed, bring, go to, send to lobby, kick, announce, end team round.
+The owner and **abitenvy**: force start (even alone), end round, give coins, give any sword by name, heal, kill, god mode, bring, go to, kick, announce.
 
 ## Publishing (no computer needed)
-1. Fill in `UNIVERSE_ID` and `PLACE_ID` at the top of `.github/workflows/publish.yml`.
-2. Add a repo secret `ROBLOX_API_KEY` (an Open Cloud key with `universe-places:write` for this game).
-3. Actions tab > **Publish to Roblox** > Run workflow. It rebuilds `Blade Clash.rbxlx` from `src/` and uploads it.
-
-## Files
-| File | What it is |
-|---|---|
-| `src/ReplicatedStorage/SwordConfig.lua` | Every number: damage, prices, swords, passes, admins |
-| `src/ServerScriptService/GameServer.server.lua` | Starts everything |
-| `GameServer/Map` | Builds lobby, arenas, lighting |
-| `GameServer/Swords` | Sword models and classic slash / lunge combat |
-| `GameServer/Modes` | Spawning, Duels queue, FFA streaks, Team rounds |
-| `GameServer/Data` | Saving coins, swords, kills, wins |
-| `GameServer/Passes`, `Admin`, `AdminCommands`, `KillFx` | Passes, admins, admin panel commands, kill effects |
-| `src/StarterPlayerScripts/ClientMain.client.lua` + modules | HUD, PLAY menu, shop, admin panel |
-| `build.py` | Turns `src/` into `Blade Clash.rbxlx` |
+1. Fill in `UNIVERSE_ID` and `PLACE_ID` in `.github/workflows/publish.yml`.
+2. Add the repo secret `ROBLOX_API_KEY` (Open Cloud key with `universe-places:write` for this game).
+3. Actions → **Publish to Roblox** → Run workflow. It rebuilds `Blade Clash.rbxlx` from `src/` and uploads it.

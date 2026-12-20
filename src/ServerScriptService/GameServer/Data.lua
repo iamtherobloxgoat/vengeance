@@ -1,7 +1,7 @@
 -- Data (ModuleScript under GameServer)
--- Saves coins, owned swords, equipped sword, kill effect, kills and wins.
--- Mirrors them to player attributes so the client UI can read them:
---   Coins, Equipped, KillEffect, Owned (JSON list), and leaderstats Kills / Wins.
+-- Saves coins, the sword inventory (every sword has its own level), equipped sword,
+-- kills, wins and time played. Mirrors everything to player attributes for the UI:
+--   Coins, Kills, Wins, Time, Equipped (item id), Inventory (JSON list of {u, s, x, l})
 
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
@@ -14,27 +14,37 @@ local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Data = {}
 
 local store
+local boards = {}
 do
-	local ok, s = pcall(function()
-		return DataStoreService:GetDataStore(Config.DataStoreName)
+	local ok, err = pcall(function()
+		store = DataStoreService:GetDataStore(Config.DataStoreName)
+		for _, stat in ipairs({ "Wins", "Kills", "Time" }) do
+			boards[stat] = DataStoreService:GetOrderedDataStore(Config.DataStoreName .. "_" .. stat)
+		end
 	end)
-	if ok then
-		store = s
-	else
-		warn("[Data] DataStores unavailable (turn on Studio API access to test saving):", s)
+	if not ok then
+		warn("[Data] DataStores unavailable (turn on Studio API access to test saving):", err)
+		store = nil
 	end
 end
+Data.Boards = boards
 
-local profiles = {} -- [Player] = table
-local loaded = {} -- [Player] = true when the load finished (even if it failed)
-local canSave = {} -- [Player] = true only if the load worked, so a failed load never wipes a save
+local profiles = {}
+local loaded = {}
+local canSave = {}
+local joinedAt = {}
 
-local function default()
-	return { Coins = Config.Coins.Start, Owned = { Classic = true }, Equipped = "Classic", KillEffect = "None", Kills = 0, Wins = 0 }
+local function newItem(d, swordId, locked)
+	d.NextId = (d.NextId or 0) + 1
+	local uid = tostring(d.NextId)
+	d.Items[uid] = { s = swordId, x = 0, l = locked or nil }
+	return uid
 end
 
-local function key(player)
-	return "p_" .. player.UserId
+local function default()
+	local d = { Coins = Config.Coins.Start, Items = {}, NextId = 0, Kills = 0, Wins = 0, Time = 0 }
+	d.Equipped = newItem(d, "Classic", true) -- the Classic Sword can't be traded away
+	return d
 end
 
 local function mirror(player)
@@ -43,52 +53,46 @@ local function mirror(player)
 		return
 	end
 	player:SetAttribute("Coins", d.Coins)
+	player:SetAttribute("Kills", d.Kills)
+	player:SetAttribute("Wins", d.Wins)
+	player:SetAttribute("Time", d.Time)
 	player:SetAttribute("Equipped", d.Equipped)
-	player:SetAttribute("KillEffect", d.KillEffect)
 	local list = {}
-	for id in pairs(d.Owned) do
-		table.insert(list, id)
+	for uid, it in pairs(d.Items) do
+		table.insert(list, { u = uid, s = it.s, x = it.x, l = it.l })
 	end
-	player:SetAttribute("Owned", HttpService:JSONEncode(list))
-	local ls = player:FindFirstChild("leaderstats")
-	if ls then
-		ls.Kills.Value = d.Kills
-		ls.Wins.Value = d.Wins
-	end
+	player:SetAttribute("Inventory", HttpService:JSONEncode(list))
 end
+Data.mirror = mirror
 
 function Data.load(player)
-	local ls = Instance.new("Folder")
-	ls.Name = "leaderstats"
-	local kills = Instance.new("IntValue")
-	kills.Name = "Kills"
-	kills.Parent = ls
-	local wins = Instance.new("IntValue")
-	wins.Name = "Wins"
-	wins.Parent = ls
-	ls.Parent = player
-
+	joinedAt[player] = os.clock()
 	local d = default()
 	local ok = true
 	if store and player.UserId > 0 then
 		local saved
 		for attempt = 1, 3 do
 			ok, saved = pcall(function()
-				return store:GetAsync(key(player))
+				return store:GetAsync("p_" .. player.UserId)
 			end)
 			if ok then
 				break
 			end
 			task.wait(attempt)
 		end
-		if ok and type(saved) == "table" then
-			for k, v in pairs(saved) do
-				d[k] = v
+		if ok and type(saved) == "table" and type(saved.Items) == "table" then
+			d = saved
+			-- drop swords that no longer exist in the config
+			for uid, it in pairs(d.Items) do
+				if not Config.Swords[it.s] then
+					d.Items[uid] = nil
+				end
 			end
-			d.Owned = type(saved.Owned) == "table" and saved.Owned or { Classic = true }
-			d.Owned.Classic = true
+			if not d.Items[d.Equipped or ""] then
+				d.Equipped = next(d.Items) or newItem(d, "Classic", true)
+			end
 		elseif not ok then
-			warn("[Data] Couldn't load " .. player.Name .. "'s save; progress this session won't be saved.")
+			warn("[Data] Couldn't load " .. player.Name .. "'s save; this session won't be saved.")
 		end
 	end
 	if not player.Parent then
@@ -114,56 +118,146 @@ function Data.waitFor(player)
 	return profiles[player]
 end
 
+local function addTime(player)
+	local d = profiles[player]
+	if d and joinedAt[player] then
+		local now = os.clock()
+		d.Time = (d.Time or 0) + math.floor(now - joinedAt[player])
+		joinedAt[player] = now
+	end
+end
+
 function Data.save(player)
+	addTime(player)
 	local d = profiles[player]
 	if not d or not canSave[player] then
 		return
 	end
 	local ok, err = pcall(function()
-		store:SetAsync(key(player), d)
+		store:SetAsync("p_" .. player.UserId, d)
 	end)
 	if not ok then
 		warn("[Data] Save failed for " .. player.Name .. ":", err)
+	end
+	for stat, b in pairs(boards) do
+		pcall(function()
+			b:SetAsync(tostring(player.UserId), math.floor(d[stat] or 0))
+		end)
 	end
 end
 
 function Data.addCoins(player, amount)
 	local d = profiles[player]
-	if not d then
-		return
+	if d then
+		d.Coins = math.max(0, math.floor(d.Coins + amount))
+		mirror(player)
 	end
-	d.Coins = math.max(0, math.floor(d.Coins + amount))
-	mirror(player)
 end
 
 function Data.addStat(player, stat, amount)
 	local d = profiles[player]
+	if d then
+		d[stat] = (d[stat] or 0) + (amount or 1)
+		mirror(player)
+	end
+end
+
+function Data.addItem(player, swordId)
+	local d = profiles[player]
 	if not d then
-		return
+		return nil
 	end
-	d[stat] = (d[stat] or 0) + (amount or 1)
+	local uid = newItem(d, swordId)
 	mirror(player)
+	return uid
 end
 
-function Data.owns(player, swordId)
+function Data.item(player, uid)
 	local d = profiles[player]
-	return d ~= nil and d.Owned[swordId] == true
+	return d and d.Items[uid]
 end
 
-function Data.grant(player, swordId)
+function Data.equippedItem(player)
 	local d = profiles[player]
-	if d then
-		d.Owned[swordId] = true
-		mirror(player)
+	if not d then
+		return nil, nil
 	end
+	return d.Items[d.Equipped], d.Equipped
 end
 
-function Data.set(player, field, value)
+function Data.equip(player, uid)
 	local d = profiles[player]
-	if d then
-		d[field] = value
+	if d and d.Items[uid] then
+		d.Equipped = uid
 		mirror(player)
+		return true
 	end
+	return false
+end
+
+-- one kill with the equipped sword. Returns (newLevel, leveledUp)
+function Data.addXp(player, uid)
+	local d = profiles[player]
+	local it = d and d.Items[uid]
+	if not it then
+		return 1, false
+	end
+	local before = Config.levelFromXp(it.x)
+	it.x += 1
+	local after = Config.levelFromXp(it.x)
+	mirror(player)
+	return after, after > before
+end
+
+-- move items between two players (used by trading). Both lists are item ids.
+function Data.swap(a, aItems, b, bItems)
+	local da, db = profiles[a], profiles[b]
+	if not da or not db then
+		return false
+	end
+	for _, uid in ipairs(aItems) do
+		local it = da.Items[uid]
+		if not it or it.l then
+			return false
+		end
+	end
+	for _, uid in ipairs(bItems) do
+		local it = db.Items[uid]
+		if not it or it.l then
+			return false
+		end
+	end
+	local function move(from, to, uid)
+		local it = from.Items[uid]
+		from.Items[uid] = nil
+		to.NextId = (to.NextId or 0) + 1
+		to.Items[tostring(to.NextId)] = { s = it.s, x = it.x }
+		if from.Equipped == uid then
+			for id, other in pairs(from.Items) do
+				if other.l then
+					from.Equipped = id
+				end
+			end
+			if not from.Items[from.Equipped] then
+				from.Equipped = next(from.Items)
+			end
+		end
+	end
+	for _, uid in ipairs(aItems) do
+		move(da, db, uid)
+	end
+	for _, uid in ipairs(bItems) do
+		move(db, da, uid)
+	end
+	if not da.Items[da.Equipped or ""] then
+		da.Equipped = newItem(da, "Classic", true)
+	end
+	if not db.Items[db.Equipped or ""] then
+		db.Equipped = newItem(db, "Classic", true)
+	end
+	mirror(a)
+	mirror(b)
+	return true
 end
 
 function Data.release(player)
@@ -171,14 +265,28 @@ function Data.release(player)
 	profiles[player] = nil
 	loaded[player] = nil
 	canSave[player] = nil
+	joinedAt[player] = nil
 end
 
--- autosave
 task.spawn(function()
 	while true do
 		task.wait(120)
 		for _, p in ipairs(Players:GetPlayers()) do
 			task.spawn(Data.save, p)
+		end
+	end
+end)
+
+-- time played ticks up on screen every 30 seconds
+task.spawn(function()
+	while true do
+		task.wait(30)
+		for _, p in ipairs(Players:GetPlayers()) do
+			addTime(p)
+			local d = profiles[p]
+			if d then
+				p:SetAttribute("Time", d.Time)
+			end
 		end
 	end
 end)

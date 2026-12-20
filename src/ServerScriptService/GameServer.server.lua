@@ -1,5 +1,5 @@
 -- GameServer (Script in ServerScriptService)
--- Starts Blade Clash: builds the map, makes the remotes, forces R6 and wires every module.
+-- Starts Blade Clash: builds the lobby, makes the remotes, forces R6 and wires every module.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,15 +9,18 @@ local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Admin = require(script:WaitForChild("Admin"))
 local Data = require(script:WaitForChild("Data"))
 local Passes = require(script:WaitForChild("Passes"))
-local Map = require(script:WaitForChild("Map"))
+local Lobby = require(script:WaitForChild("Lobby"))
 local Swords = require(script:WaitForChild("Swords"))
-local Modes = require(script:WaitForChild("Modes"))
+local Round = require(script:WaitForChild("Round"))
+local Crates = require(script:WaitForChild("Crates"))
+local Trading = require(script:WaitForChild("Trading"))
+local Leaderboards = require(script:WaitForChild("Leaderboards"))
 local AdminCommands = require(script:WaitForChild("AdminCommands"))
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
 
--- Remotes ---------------------------------------------------------------------
+-- Remotes ----------------------------------------------------------------------------
 local old = ReplicatedStorage:FindFirstChild("Remotes")
 if old then
 	old:Destroy()
@@ -25,24 +28,30 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "ChooseMode", "Lobby", "Buy", "Equip", "SetKillFx", "Lunge", "Admin", "Notify", "Big", "Feed", "Hit", "Coins" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
 	R[name] = e
 end
+for _, name in ipairs({ "OpenCrate", "GetProfile" }) do
+	local f = Instance.new("RemoteFunction")
+	f.Name = name
+	f.Parent = folder
+	R[name] = f
+end
 folder.Parent = ReplicatedStorage
 
--- World --------------------------------------------------------------------------
-Map.build(Config.Duels.Arenas)
-Modes.init(R)
-Swords.canDamage = Modes.canDamage
+-- World ---------------------------------------------------------------------------------
+Lobby.build()
+Round.init(R)
+Trading.init(R)
+Leaderboards.start()
 Swords.onHit = function(attacker, _victim, damage, position)
 	R.Hit:FireClient(attacker, damage, position)
 end
 
 -- Forced R6: every player spawns as an R6 body wearing their own avatar look.
--- (Also set Game Settings > Avatar > Avatar Type to R6 if you open this in Studio.)
 do
 	local existing = StarterPlayer:FindFirstChild("StarterCharacter")
 	if existing then
@@ -59,7 +68,7 @@ do
 	end
 end
 
--- Spam guard for remotes -----------------------------------------------------------
+-- Spam guard ---------------------------------------------------------------------------------
 local last = {}
 local function allowed(player, key, gap)
 	last[player] = last[player] or {}
@@ -71,15 +80,9 @@ local function allowed(player, key, gap)
 	return true
 end
 
-R.ChooseMode.OnServerEvent:Connect(function(player, mode)
-	if allowed(player, "mode", 1) then
-		Modes.choose(player, mode)
-	end
-end)
-
-R.Lobby.OnServerEvent:Connect(function(player)
-	if allowed(player, "lobby", 1) then
-		Modes.toLobby(player)
+R.Vote.OnServerEvent:Connect(function(player, kind, id)
+	if allowed(player, "vote", 0.2) then
+		Round.vote(player, kind, id)
 	end
 end)
 
@@ -89,71 +92,65 @@ R.Lunge.OnServerEvent:Connect(function(player)
 	end
 end)
 
-R.Buy.OnServerEvent:Connect(function(player, id)
-	if not allowed(player, "shop", 0.3) or type(id) ~= "string" then
+R.Equip.OnServerEvent:Connect(function(player, uid)
+	if not allowed(player, "equip", 0.3) or type(uid) ~= "string" then
 		return
 	end
-	local sword = Config.getSword(id)
-	if sword.Id ~= id or sword.Pass or Data.owns(player, id) then
-		return
-	end
-	local d = Data.get(player)
-	if not d then
-		return
-	end
-	if d.Coins < sword.Price then
-		R.Notify:FireClient(player, "Not enough coins", Color3.fromRGB(255, 90, 90))
-		return
-	end
-	Data.addCoins(player, -sword.Price)
-	Data.grant(player, id)
-	Data.set(player, "Equipped", id)
-	R.Notify:FireClient(player, "Bought " .. sword.Name .. "!", Color3.fromRGB(255, 210, 60))
-	task.spawn(Data.save, player)
-end)
-
-R.Equip.OnServerEvent:Connect(function(player, id)
-	if not allowed(player, "shop", 0.3) or type(id) ~= "string" then
-		return
-	end
-	local sword = Config.getSword(id)
-	if sword.Id ~= id then
-		return
-	end
-	local canUse = if sword.Pass then Passes.has(player, sword.Pass) else Data.owns(player, id)
-	if not canUse then
-		return
-	end
-	Data.set(player, "Equipped", id)
-	-- swap the sword right away if they're holding one
-	local char = player.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if hum and hum.Health > 0 and player:GetAttribute("Zone") ~= "Lobby" then
-		for _, container in ipairs({ char, player:FindFirstChildOfClass("Backpack") }) do
-			for _, t in ipairs(container and container:GetChildren() or {}) do
-				if t:IsA("Tool") and t:GetAttribute("SwordId") then
-					t:Destroy()
+	if Data.equip(player, uid) then
+		local item = Data.item(player, uid)
+		local def = Config.getSword(item.s)
+		R.Notify:FireClient(player, "Equipped " .. def.Name, Config.Rarities[def.Rarity].Color)
+		-- swap the sword in your hand right away if you're in a round
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > 0 and Round.isAlive(player) then
+			for _, container in ipairs({ char, player:FindFirstChildOfClass("Backpack") }) do
+				for _, t in ipairs(container and container:GetChildren() or {}) do
+					if t:IsA("Tool") and t:GetAttribute("SwordId") then
+						t:Destroy()
+					end
 				end
 			end
+			local tool = Swords.makeTool(def, Config.levelFromXp(item.x), uid)
+			tool.Activated:Connect(function()
+				Swords.activate(player, tool)
+			end)
+			tool.Parent = player:FindFirstChildOfClass("Backpack")
+			hum:EquipTool(tool)
 		end
-		local tool = Swords.makeTool(sword)
-		tool.Activated:Connect(function()
-			Swords.activate(player, tool)
-		end)
-		tool.Parent = player:FindFirstChildOfClass("Backpack")
-		hum:EquipTool(tool)
 	end
-	R.Notify:FireClient(player, "Equipped " .. sword.Name, Color3.new(1, 1, 1))
 end)
 
-R.SetKillFx.OnServerEvent:Connect(function(player, id)
-	if type(id) ~= "string" then
-		return
+R.OpenCrate.OnServerInvoke = function(player, crateId)
+	return Crates.open(player, crateId)
+end
+
+R.GetProfile.OnServerInvoke = function(_player, target)
+	if typeof(target) ~= "Instance" or not target:IsA("Player") then
+		return nil
 	end
-	for _, fx in ipairs(Config.KillEffects) do
-		if fx.Id == id and (id == "None" or Passes.has(player, "KillEffects")) then
-			Data.set(player, "KillEffect", id)
-		end
+	local d = Data.get(target)
+	if not d then
+		return nil
+	end
+	local items = {}
+	for uid, it in pairs(d.Items) do
+		table.insert(items, { u = uid, s = it.s, x = it.x, l = it.l })
+	end
+	return { Name = target.Name, Kills = d.Kills, Wins = d.Wins, Time = d.Time, Equipped = d.Equipped, Items = items }
+end
+
+R.TradeRequest.OnServerEvent:Connect(function(player, target)
+	if allowed(player, "treq", 2) then
+		Trading.request(player, target)
+	end
+end)
+R.TradeRespond.OnServerEvent:Connect(function(player, from, accept)
+	Trading.respond(player, from, accept == true)
+end)
+R.TradeAction.OnServerEvent:Connect(function(player, action, uid)
+	if allowed(player, "tact", 0.15) then
+		Trading.action(player, action, uid)
 	end
 end)
 
@@ -163,15 +160,19 @@ R.Admin.OnServerEvent:Connect(function(player, cmd, target, value)
 	end
 end)
 
--- Players ------------------------------------------------------------------------------
+-- Players -----------------------------------------------------------------------------------------
 local function onPlayerAdded(player)
 	Admin.isAdmin(player)
-	Modes.onJoin(player)
+	player:SetAttribute("InRound", false)
+	player:SetAttribute("Alive", false)
 	task.spawn(Passes.load, player)
 	task.spawn(Data.load, player)
-
+	player:GetAttributeChangedSignal("InRound"):Connect(function()
+		if player:GetAttribute("InRound") then
+			Trading.cancelFor(player, "Trade cancelled (a round started)")
+		end
+	end)
 	player.CharacterAdded:Connect(function(character)
-		-- put the player's own avatar look on the R6 body
 		local hum = character:WaitForChild("Humanoid", 10)
 		if hum and player.UserId > 0 then
 			local ok, desc = pcall(function()
@@ -187,9 +188,9 @@ local function onPlayerAdded(player)
 			return
 		end
 		Passes.applyCharacter(player, character)
-		Modes.onCharacter(player, character)
+		Round.onCharacter(player, character)
 	end)
-	Modes.spawn(player)
+	Round.spawn(player)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -198,7 +199,7 @@ for _, p in ipairs(Players:GetPlayers()) do
 end
 
 Players.PlayerRemoving:Connect(function(player)
-	Modes.onLeave(player)
+	Round.onLeave(player)
 	Data.release(player)
 	last[player] = nil
 end)

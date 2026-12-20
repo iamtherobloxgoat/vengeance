@@ -5,117 +5,213 @@ local Config = {}
 
 Config.GameName = "BLADE CLASH"
 
--- Player ------------------------------------------------------------------
+-- Player ---------------------------------------------------------------------
 Config.PlayerHealth = 100
 Config.WalkSpeed = 16
 Config.RespawnTime = 3
-Config.SpawnShield = 2 -- seconds of ForceField after spawning in an arena
 
--- Classic sword combat ------------------------------------------------------
--- Click = slash. Click twice fast (or tap LUNGE on mobile) = lunge.
+-- Classic sword combat (every sword fights the same, like a normal sword fight game) --
 Config.Combat = {
-	LungeWindow = 0.25, -- second click within this many seconds = lunge
-	SlashTime = 0.3, -- how long a slash can hit
-	LungeTime = 0.55, -- how long a lunge can hit
+	Slash = 10,
+	Lunge = 30,
+	SlashCooldown = 0.3,
+	LungeWindow = 0.25, -- click again within this time = lunge
 	LungeCooldown = 1.0,
-	LungeHop = 14, -- small hop forward when lunging (classic feel)
+	SlashTime = 0.3,
+	LungeTime = 0.55,
+	LungeHop = 14,
+	Length = 3.2, -- blade length (same for every sword)
 }
 
--- Coins ---------------------------------------------------------------------
+-- Rounds ------------------------------------------------------------------------
+Config.Round = {
+	MinPlayers = 2,
+	Intermission = 8, -- after a round, before voting
+	VoteTime = 15,
+	Announce = 4, -- "Mode selected X on map Y"
+	Grace = 10, -- no damage for the first 10 seconds
+	RoundTime = 240,
+	MapCoins = 45, -- coins scattered on the map each round
+	MapCoinValue = 5,
+}
+
+Config.Modes = {
+	{ Id = "FTF", Name = "Forced To Fight", Desc = "Free for all. The storm closes in and 1-taps you.", Color = Color3.fromRGB(190, 80, 255), MinPlayers = 2 },
+	{ Id = "Teams", Name = "Teams", Desc = "Red vs Blue. Last team standing wins.", Color = Color3.fromRGB(70, 140, 255), MinPlayers = 2 },
+	{ Id = "FFA", Name = "FFA", Desc = "Everyone for themselves. Last one standing wins.", Color = Color3.fromRGB(255, 150, 40), MinPlayers = 2 },
+	{ Id = "Duos", Name = "Duos", Desc = "Teams of 2. Last duo standing wins.", Color = Color3.fromRGB(80, 220, 120), MinPlayers = 3 },
+}
+
+Config.Storm = {
+	StartRadius = 170,
+	EndRadius = 18,
+	CloseTime = 100, -- seconds to shrink after the grace period
+}
+
+Config.Maps = { "Beach", "Castle", "Volcano", "Snowy Peaks", "Neon City", "Jungle Temple" }
+
+-- Coins ------------------------------------------------------------------------------
 Config.Coins = {
-	Start = 50,
-	Kill = 10,
-	Streak = { [3] = 15, [5] = 30, [10] = 75 }, -- bonus for kill streaks
-	DuelWin = 40,
-	TeamWin = 50,
+	Start = 100,
+	KillBase = 10, -- coins per kill with a level 1 sword
+	KillPerLevel = 3, -- + this much per sword level above 1
+	Win = 50,
 }
 
--- Teams mode ------------------------------------------------------------------
-Config.Teams = {
-	KillTarget = 25, -- first team to this many kills wins the round
-	RoundTime = 300, -- or the team ahead when time runs out
-	Intermission = 6,
-}
+-- Sword levels: total kills with that sword needed for each level ------------------------
+Config.Levels = { 0, 3, 8, 15, 25, 40, 60, 85, 115, 150 } -- level 1..10
 
--- Duels -----------------------------------------------------------------------
-Config.Duels = {
-	RoundsToWin = 2, -- best of 3
-	Countdown = 3,
-	BetweenRounds = 2.5,
-	Arenas = 4, -- duels that can run at the same time
-}
-
--- Swords ----------------------------------------------------------------------
--- Slash / Lunge = damage. Cooldown = time between slashes. Length = blade length (reach).
--- Effect: "Frost" slows, "Venom" poisons, "Burn" sets on fire, "Drain" heals you, nil = none.
--- Price = coins. Pass = only for owners of that game pass.
-Config.Swords = {
-	{ Id = "Classic", Name = "Classic Sword", Price = 0, Slash = 10, Lunge = 30, Cooldown = 0.3, Length = 3,
-		Blade = Color3.fromRGB(200, 205, 215), Guard = Color3.fromRGB(120, 85, 40), Material = Enum.Material.Metal },
-	{ Id = "Iron", Name = "Iron Blade", Price = 150, Slash = 11, Lunge = 30, Cooldown = 0.3, Length = 3.2,
-		Blade = Color3.fromRGB(150, 155, 165), Guard = Color3.fromRGB(60, 60, 70), Material = Enum.Material.Metal },
-	{ Id = "Crimson", Name = "Crimson Saber", Price = 400, Slash = 11, Lunge = 31, Cooldown = 0.27, Length = 3.2,
-		Blade = Color3.fromRGB(230, 40, 50), Guard = Color3.fromRGB(40, 20, 20), Material = Enum.Material.Neon },
-	{ Id = "Frost", Name = "Frost Edge", Price = 750, Slash = 10, Lunge = 30, Cooldown = 0.3, Length = 3.4,
-		Blade = Color3.fromRGB(140, 220, 255), Guard = Color3.fromRGB(230, 245, 255), Material = Enum.Material.Ice, Effect = "Frost" },
-	{ Id = "Venom", Name = "Venom Fang", Price = 1200, Slash = 10, Lunge = 30, Cooldown = 0.28, Length = 3.2,
-		Blade = Color3.fromRGB(90, 230, 70), Guard = Color3.fromRGB(30, 60, 30), Material = Enum.Material.Neon, Effect = "Venom" },
-	{ Id = "Thunder", Name = "Thunder Katana", Price = 2000, Slash = 11, Lunge = 31, Cooldown = 0.26, Length = 3.8,
-		Blade = Color3.fromRGB(255, 230, 60), Guard = Color3.fromRGB(30, 30, 40), Material = Enum.Material.Neon, Sparkles = true },
-	{ Id = "Reaper", Name = "Shadow Reaper", Price = 3500, Slash = 11, Lunge = 32, Cooldown = 0.3, Length = 3.6,
-		Blade = Color3.fromRGB(130, 50, 220), Guard = Color3.fromRGB(15, 10, 25), Material = Enum.Material.Neon, Effect = "Drain" },
-	{ Id = "Inferno", Name = "Inferno Greatsword", Price = 5000, Slash = 12, Lunge = 33, Cooldown = 0.34, Length = 4.2,
-		Blade = Color3.fromRGB(255, 110, 20), Guard = Color3.fromRGB(50, 20, 10), Material = Enum.Material.Neon, Effect = "Burn", Fire = true },
-	{ Id = "Golden", Name = "Golden Blade", Pass = "VIP", Slash = 11, Lunge = 31, Cooldown = 0.28, Length = 3.5,
-		Blade = Color3.fromRGB(255, 200, 50), Guard = Color3.fromRGB(255, 240, 180), Material = Enum.Material.Neon, Sparkles = true },
-	{ Id = "Galaxy", Name = "Galaxy Blade", Pass = "Galaxy", Slash = 11, Lunge = 32, Cooldown = 0.27, Length = 3.7,
-		Blade = Color3.fromRGB(80, 120, 255), Guard = Color3.fromRGB(255, 80, 220), Material = Enum.Material.Neon, Sparkles = true, Trail = true },
-}
-
-Config.Effects = {
-	Frost = { Slow = 9, Time = 1.2 }, -- walk speed while frozen
-	Venom = { Tick = 3, Ticks = 3 },
-	Burn = { Tick = 3, Ticks = 2 },
-	Drain = { Percent = 0.3 }, -- heal 30% of damage dealt
-}
-
--- Game passes ---------------------------------------------------------------
--- Make these on the Creator Hub (your game > Monetization > Passes), then paste each ID.
--- While an ID is 0 the pass just shows as "coming soon".
-Config.Passes = {
-	VIP = { Id = 0, Name = "VIP", Desc = "VIP tag, +25% coins and the Golden Blade", Price = 199 },
-	DoubleCoins = { Id = 0, Name = "2x Coins", Desc = "Double coins from everything", Price = 149 },
-	KillEffects = { Id = 0, Name = "Kill Effects", Desc = "Lightning, Confetti and Vaporize on your kills", Price = 99 },
-	Galaxy = { Id = 0, Name = "Galaxy Blade", Desc = "The exclusive Galaxy Blade with a star trail", Price = 249 },
-}
-Config.PassOrder = { "VIP", "DoubleCoins", "KillEffects", "Galaxy" }
-Config.TestPassesInStudio = false -- true = everyone owns every pass when testing in Studio
-
-Config.KillEffects = {
-	{ Id = "None", Name = "None" },
-	{ Id = "Lightning", Name = "Lightning" },
-	{ Id = "Confetti", Name = "Confetti" },
-	{ Id = "Vaporize", Name = "Vaporize" },
-}
-
--- Admins ------------------------------------------------------------------------
--- The game's owner is always an admin. Admins get every pass, every sword and the ADMIN panel.
-Config.Admins = {
-	Usernames = { "abitenvy" },
-	UserIds = {},
-	GroupRank = 255,
-}
-
--- Saving --------------------------------------------------------------------------
-Config.DataStoreName = "BladeClash_v1"
-
-function Config.getSword(id)
-	for _, s in ipairs(Config.Swords) do
-		if s.Id == id then
-			return s
+function Config.levelFromXp(xp)
+	local lvl = 1
+	for i, need in ipairs(Config.Levels) do
+		if xp >= need then
+			lvl = i
 		end
 	end
-	return Config.Swords[1]
+	return lvl
 end
+
+function Config.killCoins(level)
+	return Config.Coins.KillBase + (level - 1) * Config.Coins.KillPerLevel
+end
+
+-- Rarities -------------------------------------------------------------------------------------
+Config.Rarities = {
+	Common = { Order = 1, Color = Color3.fromRGB(190, 190, 200), Chance = 50 },
+	Uncommon = { Order = 2, Color = Color3.fromRGB(80, 210, 90), Chance = 28 },
+	Rare = { Order = 3, Color = Color3.fromRGB(60, 140, 255), Chance = 14.5 },
+	Legendary = { Order = 4, Color = Color3.fromRGB(255, 170, 30), Chance = 6 },
+	Godly = { Order = 5, Color = Color3.fromRGB(255, 60, 200), Chance = 1.5 },
+}
+Config.RarityOrder = { "Common", "Uncommon", "Rare", "Legendary", "Godly" }
+
+-- Crates: 4 on each side of the lobby. Each crate has one sword of every rarity. ------------------
+-- Effect = the crate's kill effect theme. Commons get a small puff, uncommons sparks,
+-- rares shatter, legendaries the theme effect, godlies a huge version of it.
+local C = Color3.fromRGB
+Config.Crates = {
+	{ Id = "Starter", Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210), Effect = "Lightning",
+		Swords = {
+			{ "Wooden Blade", C(150, 105, 60), C(90, 60, 30) },
+			{ "Stone Cutter", C(130, 130, 135), C(70, 70, 75) },
+			{ "Steel Saber", C(210, 215, 225), C(40, 40, 50) },
+			{ "Knight's Honor", C(235, 240, 255), C(200, 160, 50) },
+			{ "Excalibur", C(140, 220, 255), C(255, 210, 60) },
+		} },
+	{ Id = "Forest", Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90), Effect = "Leaves",
+		Swords = {
+			{ "Twig Sword", C(120, 85, 50), C(70, 110, 40) },
+			{ "Thorn Blade", C(70, 140, 50), C(60, 40, 25) },
+			{ "Emerald Edge", C(40, 220, 110), C(30, 70, 40) },
+			{ "Wildwood Fang", C(120, 255, 80), C(90, 55, 25) },
+			{ "Gaia's Wrath", C(60, 255, 140), C(255, 220, 90) },
+		} },
+	{ Id = "Ocean", Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255), Effect = "Splash",
+		Swords = {
+			{ "Driftwood Blade", C(170, 140, 100), C(90, 75, 55) },
+			{ "Coral Cutter", C(255, 120, 110), C(250, 220, 200) },
+			{ "Tidecaller", C(40, 160, 230), C(220, 240, 255) },
+			{ "Kraken's Bite", C(30, 90, 200), C(120, 40, 160) },
+			{ "Poseidon's Fury", C(60, 230, 255), C(255, 215, 70) },
+		} },
+	{ Id = "Inferno", Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30), Effect = "Flame",
+		Swords = {
+			{ "Ember Blade", C(200, 90, 50), C(60, 30, 20) },
+			{ "Cinder Saber", C(90, 80, 80), C(255, 120, 40) },
+			{ "Magma Edge", C(255, 90, 20), C(40, 20, 15) },
+			{ "Phoenix Talon", C(255, 170, 40), C(220, 40, 30) },
+			{ "Hellfire Reaver", C(255, 60, 20), C(20, 10, 10) },
+		} },
+	{ Id = "Frost", Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255), Effect = "Freeze",
+		Swords = {
+			{ "Icicle", C(200, 235, 255), C(150, 180, 200) },
+			{ "Snowbite", C(240, 250, 255), C(80, 120, 170) },
+			{ "Glacier Edge", C(120, 210, 255), C(230, 245, 255) },
+			{ "Blizzard Fang", C(170, 240, 255), C(40, 80, 140) },
+			{ "Absolute Zero", C(110, 255, 255), C(255, 255, 255) },
+		} },
+	{ Id = "Shadow", Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220), Effect = "BlackHole",
+		Swords = {
+			{ "Dusk Blade", C(90, 80, 110), C(40, 35, 50) },
+			{ "Nightshade", C(110, 50, 160), C(25, 20, 35) },
+			{ "Shadow Edge", C(60, 30, 90), C(170, 90, 255) },
+			{ "Void Reaper", C(150, 60, 255), C(10, 5, 20) },
+			{ "Eclipse", C(20, 10, 30), C(255, 80, 230) },
+		} },
+	{ Id = "Celestial", Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255), Effect = "Stars",
+		Swords = {
+			{ "Starlight Blade", C(220, 220, 255), C(90, 90, 150) },
+			{ "Moonbeam", C(200, 210, 240), C(120, 130, 200) },
+			{ "Comet Edge", C(120, 180, 255), C(255, 255, 255) },
+			{ "Nebula Saber", C(200, 90, 255), C(70, 120, 255) },
+			{ "Supernova", C(255, 240, 120), C(90, 60, 255) },
+		} },
+	{ Id = "Divine", Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110), Effect = "Ascend",
+		Swords = {
+			{ "Halo Blade", C(255, 250, 230), C(230, 200, 120) },
+			{ "Seraph Edge", C(255, 240, 200), C(255, 255, 255) },
+			{ "Radiant Saber", C(255, 225, 120), C(255, 250, 230) },
+			{ "Archangel", C(255, 255, 255), C(255, 200, 60) },
+			{ "Heaven's Judgment", C(255, 245, 160), C(120, 220, 255) },
+		} },
+}
+
+-- Build the sword list from the crates -----------------------------------------------------------
+Config.Swords = {}
+Config.SwordList = {}
+local function addSword(def)
+	Config.Swords[def.Id] = def
+	table.insert(Config.SwordList, def)
+end
+addSword({ Id = "Classic", Name = "Classic Sword", Rarity = "Common", Crate = nil, Blade = C(200, 205, 215), Guard = C(120, 85, 40), Effect = "Poof" })
+for _, crate in ipairs(Config.Crates) do
+	crate.Pool = {}
+	for i, s in ipairs(crate.Swords) do
+		local rarity = Config.RarityOrder[i]
+		local fx = if rarity == "Common" then "Poof" elseif rarity == "Uncommon" then "Sparks" elseif rarity == "Rare" then "Shatter" else crate.Effect
+		local def = {
+			Id = crate.Id .. "_" .. rarity,
+			Name = s[1],
+			Rarity = rarity,
+			Crate = crate.Id,
+			Blade = s[2],
+			Guard = s[3],
+			Effect = fx,
+			Big = rarity == "Godly", -- godly = the huge version of the effect
+		}
+		addSword(def)
+		table.insert(crate.Pool, def.Id)
+	end
+end
+
+function Config.getSword(id)
+	return Config.Swords[id] or Config.Swords.Classic
+end
+
+function Config.getCrate(id)
+	for _, c in ipairs(Config.Crates) do
+		if c.Id == id then
+			return c
+		end
+	end
+	return nil
+end
+
+-- Game passes ---------------------------------------------------------------------------------
+-- Make these on the Creator Hub (your game > Monetization > Passes), then paste each ID.
+Config.Passes = {
+	VIP = { Id = 0, Name = "VIP", Desc = "VIP chat tag and +25% coins", Price = 199 },
+	DoubleCoins = { Id = 0, Name = "2x Coins", Desc = "Double coins from kills, wins and map coins", Price = 149 },
+	Lucky = { Id = 0, Name = "Lucky Crates", Desc = "2x Godly and 1.5x Legendary chance", Price = 299 },
+}
+Config.PassOrder = { "VIP", "DoubleCoins", "Lucky" }
+Config.TestPassesInStudio = false
+
+-- Admins ----------------------------------------------------------------------------------------
+Config.Admins = { Usernames = { "abitenvy" }, UserIds = {}, GroupRank = 255 }
+
+-- Saving -----------------------------------------------------------------------------------------
+Config.DataStoreName = "BladeClash_v2"
+Config.LeaderboardRefresh = 60
 
 return Config

@@ -67,7 +67,15 @@ do
 		existing:Destroy()
 	end
 	local ok, rig = pcall(function()
-		return Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R6)
+		-- classic default colours so nobody is ever a black body while their look loads
+		local d = Instance.new("HumanoidDescription")
+		d.HeadColor = Color3.fromRGB(245, 205, 48)
+		d.LeftArmColor = Color3.fromRGB(245, 205, 48)
+		d.RightArmColor = Color3.fromRGB(245, 205, 48)
+		d.TorsoColor = Color3.fromRGB(13, 105, 172)
+		d.LeftLegColor = Color3.fromRGB(164, 189, 71)
+		d.RightLegColor = Color3.fromRGB(164, 189, 71)
+		return Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R6)
 	end)
 	if ok and rig then
 		rig.Name = "StarterCharacter"

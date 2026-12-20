@@ -44,6 +44,22 @@ function Swords.makeTool(def, level, uid)
 	tool.Grip = grip
 	tool:SetAttribute("IdleGrip", grip)
 
+	-- every sword hits with the exact classic sword hitbox (1 x 0.8 x 4, where the classic blade
+	-- would be in your hand), so all swords have the same classic reach whatever the model looks like
+	local hitbox = Instance.new("Part")
+	hitbox.Name = "Hitbox"
+	hitbox.Size = Vector3.new(1, 0.8, 4)
+	hitbox.Transparency = 1
+	hitbox.CanCollide = false
+	hitbox.CanTouch = false
+	hitbox.Massless = true
+	hitbox.CFrame = handle.CFrame * grip * SwordModel.CLASSIC_GRIP:Inverse()
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = handle
+	w.Part1 = hitbox
+	w.Parent = hitbox
+	hitbox.Parent = tool
+
 	for name, id in pairs(SOUNDS) do
 		local snd = Instance.new("Sound")
 		snd.Name = name
@@ -194,25 +210,39 @@ end
 local overlap = OverlapParams.new()
 overlap.FilterType = Enum.RaycastFilterType.Exclude
 
+local idleHits = {} -- [attacker][humanoid] = last time (classic touch damage when not swinging)
+
 RunService.Heartbeat:Connect(function()
 	local now = os.clock()
-	for player, s in pairs(state) do
-		local a = s.attack
-		if a then
-			if now > a.untilT or not a.tool.Parent or not player.Character then
+	for _, player in ipairs(Players:GetPlayers()) do
+		local char = player.Character
+		local tool = char and char:FindFirstChildOfClass("Tool")
+		local box = tool and tool:GetAttribute("SwordId") and (tool:FindFirstChild("Hitbox") or tool:FindFirstChild("Handle"))
+		if box then
+			local s = state[player]
+			local a = s and s.attack
+			if a and (now > a.untilT or a.tool ~= tool) then
 				s.attack = nil
-			else
-				local handle = a.tool:FindFirstChild("Handle")
-				if handle then
-					overlap.FilterDescendantsInstances = { player.Character }
-					for _, p in ipairs(workspace:GetPartsInPart(handle, overlap)) do
-						local model = p:FindFirstAncestorOfClass("Model")
-						local hum = model and model:FindFirstChildOfClass("Humanoid")
-						if hum and not a.hit[hum] and hum.Health > 0 then
-							local victim = Players:GetPlayerFromCharacter(model)
-							if victim and victim ~= player and Swords.canDamage(player, victim) then
+				a = nil
+			end
+			overlap.FilterDescendantsInstances = { char }
+			for _, p in ipairs(workspace:GetPartsInPart(box, overlap)) do
+				local model = p:FindFirstAncestorOfClass("Model")
+				local hum = model and model:FindFirstChildOfClass("Humanoid")
+				if hum and hum.Health > 0 then
+					local victim = Players:GetPlayerFromCharacter(model)
+					if victim and victim ~= player and Swords.canDamage(player, victim) then
+						if a then
+							if not a.hit[hum] then
 								a.hit[hum] = true
-								Swords.damage(player, hum, a.damage, a.tool:GetAttribute("SwordId"))
+								Swords.damage(player, hum, a.damage, tool:GetAttribute("SwordId"))
+							end
+						else
+							idleHits[player] = idleHits[player] or {}
+							local last = idleHits[player][hum] or 0
+							if now - last > 0.5 then
+								idleHits[player][hum] = now
+								Swords.damage(player, hum, Config.Combat.Idle, tool:GetAttribute("SwordId"))
 							end
 						end
 					end
@@ -224,6 +254,7 @@ end)
 
 Players.PlayerRemoving:Connect(function(p)
 	state[p] = nil
+	idleHits[p] = nil
 end)
 
 return Swords

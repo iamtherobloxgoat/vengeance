@@ -12,8 +12,9 @@ Config.RespawnTime = 3
 
 -- Classic sword combat (every sword fights the same, like a normal sword fight game) --
 Config.Combat = {
-	Slash = 10,
+	Slash = 10, -- classic LinkedSword numbers
 	Lunge = 30,
+	Idle = 5, -- touching someone with the blade while not swinging (classic)
 	SlashCooldown = 0.3,
 	LungeWindow = 0.25, -- click again within this time = lunge
 	LungeCooldown = 1.0,
@@ -48,7 +49,7 @@ Config.Storm = {
 	CloseTime = 100, -- seconds to shrink after the grace period
 }
 
-Config.Maps = { "Beach", "Castle", "Volcano", "Snowy Peaks", "Neon City", "Jungle Temple" }
+Config.Maps = { "Beach", "Castle", "Volcano", "Snowy Peaks", "Sky City", "Jungle Temple" }
 
 -- Coins ------------------------------------------------------------------------------
 Config.Coins = {

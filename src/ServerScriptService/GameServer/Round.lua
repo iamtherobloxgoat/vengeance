@@ -343,26 +343,61 @@ local function spawnCoin()
 	if not coinsFolder then
 		return
 	end
-	local pos = Maps.randomGround() + Vector3.new(0, 2.2, 0)
+	local pos = Maps.randomGround() + Vector3.new(0, 2, 0)
+	local gold = Color3.fromRGB(255, 195, 45)
+	local m = Instance.new("Model")
+	m.Name = "CoinModel"
+	m:SetAttribute("Spin", 2.2)
+	m:SetAttribute("Bob", true)
+	-- a real-looking gold coin: polished disc, raised rim and an inner face
 	local coin = Instance.new("Part")
 	coin.Name = "Coin"
 	coin.Shape = Enum.PartType.Cylinder
-	coin.Size = Vector3.new(0.4, 2.2, 2.2)
-	coin.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, 0)
-	coin.Color = Color3.fromRGB(255, 205, 50)
-	coin.Material = Enum.Material.Neon
+	coin.Size = Vector3.new(0.3, 2.2, 2.2)
+	coin.CFrame = CFrame.new(pos)
+	coin.Color = gold
+	coin.Material = Enum.Material.Metal
+	coin.Reflectance = 0.35
 	coin.Anchored = true
 	coin.CanCollide = false
-	coin:SetAttribute("Spin", 2.5)
-	local m = Instance.new("Model")
-	m.Name = "CoinModel"
-	m:SetAttribute("Spin", 2.5)
 	coin.Parent = m
+	local face = Instance.new("Part")
+	face.Shape = Enum.PartType.Cylinder
+	face.Size = Vector3.new(0.36, 1.6, 1.6)
+	face.CFrame = coin.CFrame
+	face.Color = Color3.fromRGB(235, 165, 30)
+	face.Material = Enum.Material.Metal
+	face.Reflectance = 0.25
+	face.Anchored = true
+	face.CanCollide = false
+	face.CanTouch = false
+	face.CanQuery = false
+	face.Parent = m
+	for _, side in ipairs({ Enum.NormalId.Right, Enum.NormalId.Left }) do
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = side
+		sg.CanvasSize = Vector2.new(100, 100)
+		sg.LightInfluence = 1
+		sg.Parent = face
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.fromScale(1, 1)
+		t.Text = "$"
+		t.Font = Enum.Font.GothamBlack
+		t.TextScaled = true
+		t.TextColor3 = Color3.fromRGB(255, 225, 120)
+		t.Parent = sg
+	end
 	m.PrimaryPart = coin
-	local light = Instance.new("PointLight")
-	light.Color = coin.Color
-	light.Range = 8
-	light.Parent = coin
+	local glint = Instance.new("ParticleEmitter")
+	glint.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	glint.Color = ColorSequence.new(Color3.fromRGB(255, 240, 180))
+	glint.LightEmission = 1
+	glint.Rate = 3
+	glint.Lifetime = NumberRange.new(0.4, 0.7)
+	glint.Speed = NumberRange.new(0, 0.5)
+	glint.Size = NumberSequence.new(0.4, 0)
+	glint.Parent = coin
 	local taken = false
 	coin.Touched:Connect(function(hit)
 		if taken then

@@ -3378,35 +3378,33 @@ end
 -- spawning ------------------------------------------------------------------------------------
 Round.looks = {} -- [Player] = HumanoidDescription (filled by GameServer when they join)
 
--- spawns the player as an R6 body built straight from their own avatar
+-- spawns the player with their own avatar (Roblox's built-in way, so the camera and controls follow)
 function Round.spawn(player)
 	if not player.Parent then
 		return
 	end
 	local desc = Round.looks[player]
 	if desc then
-		local ok, char = pcall(function()
-			return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R6)
+		local ok = pcall(function()
+			player:LoadCharacterWithHumanoidDescription(desc)
 		end)
-		if ok and char then
-			char.Name = player.Name
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if ok and hum and hum.RigType == Enum.HumanoidRigType.R6 then
 			char:SetAttribute("FromAvatar", true)
-			local old = player.Character
-			local lobbySpot = Lobby.Spawns[rng:NextInteger(1, math.max(1, #Lobby.Spawns))] or CFrame.new(0, 10, 40)
-			char:PivotTo(lobbySpot)
-			-- keep Roblox's default walk/idle animations and health regen from the old body
-			for _, name in ipairs({ "Animate", "Health" }) do
-				if not char:FindFirstChild(name) and old and old:FindFirstChild(name) then
-					old[name]:Clone().Parent = char
-				end
-			end
-			char.Parent = workspace
-			player.Character = char
-			if old and old ~= char then
-				old:Destroy()
-			end
 			return
 		end
+		-- the game is R6 only: if that gave an R15 body, spawn the R6 body and dress it instead
+		player:LoadCharacter()
+		local c2 = player.Character
+		local h2 = c2 and c2:FindFirstChildOfClass("Humanoid")
+		if h2 then
+			pcall(function()
+				h2:ApplyDescription(desc)
+			end)
+			c2:SetAttribute("FromAvatar", true)
+		end
+		return
 	end
 	player:LoadCharacter()
 end
@@ -4948,6 +4946,19 @@ if UserInputService.TouchEnabled then
 			end
 		end
 	end)
+end
+
+-- Camera safety: always follow your current body
+local function followCamera(char)
+	local hum = char:WaitForChild("Humanoid", 10)
+	if hum and not spectating then
+		workspace.CurrentCamera.CameraSubject = hum
+		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+	end
+end
+player.CharacterAdded:Connect(followCamera)
+if player.Character then
+	task.spawn(followCamera, player.Character)
 end
 
 -- Spinning crate swords and coins (done here so it's smooth) ---------------------------------------------------------

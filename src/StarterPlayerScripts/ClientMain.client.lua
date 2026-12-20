@@ -418,6 +418,19 @@ if UserInputService.TouchEnabled then
 	end)
 end
 
+-- Camera safety: always follow your current body
+local function followCamera(char)
+	local hum = char:WaitForChild("Humanoid", 10)
+	if hum and not spectating then
+		workspace.CurrentCamera.CameraSubject = hum
+		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+	end
+end
+player.CharacterAdded:Connect(followCamera)
+if player.Character then
+	task.spawn(followCamera, player.Character)
+end
+
 -- Spinning crate swords and coins (done here so it's smooth) ---------------------------------------------------------
 local spinners = {}
 local function track(m)

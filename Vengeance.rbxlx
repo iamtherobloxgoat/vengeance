@@ -1,4 +1,103 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX0000001C"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedStorage" referent="RBX0000001D"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[-- SwordConfig (ModuleScript in ReplicatedStorage)
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX0000001D"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX0000001E"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX0000001C"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
+-- Covers the screen while the game loads and until your own avatar has spawned,
+-- so you never see the default body or a half-built lobby.
+
+local Players = game:GetService("Players")
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+pcall(function()
+	ReplicatedFirst:RemoveDefaultLoadingScreen()
+end)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "LoadingScreen"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 100
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local bg = Instance.new("Frame")
+bg.Size = UDim2.fromScale(1, 1)
+bg.BackgroundColor3 = Color3.fromRGB(14, 17, 36)
+bg.BorderSizePixel = 0
+bg.Parent = gui
+local grad = Instance.new("UIGradient")
+grad.Color = ColorSequence.new(Color3.fromRGB(30, 36, 80), Color3.fromRGB(10, 12, 26))
+grad.Rotation = 90
+grad.Parent = bg
+
+local title = Instance.new("TextLabel")
+title.AnchorPoint = Vector2.new(0.5, 0.5)
+title.Position = UDim2.fromScale(0.5, 0.42)
+title.Size = UDim2.fromScale(0.6, 0.14)
+title.BackgroundTransparency = 1
+title.Text = "VENGEANCE"
+title.Font = Enum.Font.Montserrat
+title.TextScaled = true
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Parent = bg
+
+local sub = Instance.new("TextLabel")
+sub.AnchorPoint = Vector2.new(0.5, 0.5)
+sub.Position = UDim2.fromScale(0.5, 0.53)
+sub.Size = UDim2.fromScale(0.5, 0.04)
+sub.BackgroundTransparency = 1
+sub.Text = "Loading the game..."
+sub.Font = Enum.Font.GothamMedium
+sub.TextScaled = true
+sub.TextColor3 = Color3.fromRGB(150, 160, 205)
+sub.Parent = bg
+
+-- spinner: a ring with a gap that turns
+local spinner = Instance.new("Frame")
+spinner.AnchorPoint = Vector2.new(0.5, 0.5)
+spinner.Position = UDim2.fromScale(0.5, 0.66)
+spinner.Size = UDim2.fromOffset(44, 44)
+spinner.BackgroundTransparency = 1
+spinner.Parent = bg
+local ring = Instance.new("UIStroke")
+ring.Thickness = 4
+ring.Color = Color3.new(1, 1, 1)
+ring.Parent = spinner
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(1, 0)
+corner.Parent = spinner
+local ringGrad = Instance.new("UIGradient")
+ringGrad.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.7, 0.2), NumberSequenceKeypoint.new(1, 1) })
+ringGrad.Parent = ring
+
+local spin = RunService.RenderStepped:Connect(function(dt)
+	ringGrad.Rotation = (ringGrad.Rotation + dt * 360) % 360
+end)
+
+-- wait for the game, then for your own avatar
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+sub.Text = "Loading your avatar..."
+local t0 = os.clock()
+while os.clock() - t0 < 15 do
+	local char = player.Character
+	if char and char:GetAttribute("FromAvatar") and char:FindFirstChild("HumanoidRootPart") then
+		break
+	end
+	task.wait(0.1)
+end
+task.wait(0.4)
+
+-- fade out
+for _, inst in ipairs({ bg, title, sub }) do
+	local goal = if inst == bg then { BackgroundTransparency = 1 } else { TextTransparency = 1 }
+	TweenService:Create(inst, TweenInfo.new(0.5), goal):Play()
+end
+TweenService:Create(ring, TweenInfo.new(0.5), { Transparency = 1 }):Play()
+task.wait(0.55)
+spin:Disconnect()
+gui:Destroy()
+]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX0000001F"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[-- SwordConfig (ModuleScript in ReplicatedStorage)
 -- Every number and name that shapes the game lives here. Tweak freely.
 
 local Config = {}
@@ -431,7 +530,7 @@ function SwordModel.uprightCFrame(center, grip, tilt)
 end
 
 return SwordModel
-]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX0000001E"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000010"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
+]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000020"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000010"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
 -- Starts Vengeance: builds the lobby, makes the remotes, forces R6 and wires every module.
 
 local Players = game:GetService("Players")
@@ -637,23 +736,27 @@ local function onPlayerAdded(player)
 			Trading.cancelFor(player, "Trade cancelled (a round started)")
 		end
 	end)
-	-- fetch the avatar look once (asking Roblox on every respawn is slow and held up teleports)
+	-- fetch the avatar look first, then spawn (the loading screen covers the wait)
 	task.spawn(function()
-		if player.UserId > 0 then
-			local ok, desc = pcall(function()
-				return Players:GetHumanoidDescriptionFromUserId(player.UserId)
-			end)
-			if ok and desc then
-				looks[player] = desc
-				Round.looks[player] = desc
-				local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-				if hum and not player.Character:GetAttribute("LookApplied") then
-					player.Character:SetAttribute("LookApplied", true)
-					pcall(function()
-						hum:ApplyDescription(desc)
-					end)
+		local done = false
+		task.spawn(function()
+			if player.UserId > 0 then
+				local ok, desc = pcall(function()
+					return Players:GetHumanoidDescriptionFromUserId(player.UserId)
+				end)
+				if ok and desc then
+					looks[player] = desc
+					Round.looks[player] = desc
 				end
 			end
+			done = true
+		end)
+		local t = os.clock()
+		while not done and os.clock() - t < 8 do
+			task.wait(0.1)
+		end
+		if player.Parent and not player.Character then
+			Round.spawn(player)
 		end
 	end)
 	player.CharacterAdded:Connect(function(character)
@@ -671,7 +774,6 @@ local function onPlayerAdded(player)
 		task.spawn(Passes.applyCharacter, player, character)
 		Round.onCharacter(player, character)
 	end)
-	Round.spawn(player)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -4102,7 +4204,7 @@ function Trading.init(remotes)
 end
 
 return Trading
-]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000020"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX0000001F"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000001B"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000022"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000021"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000001B"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
 -- HUD: round status, INVENTORY / CRATES / SHOP buttons, money, player list, kill feed,
 -- voting, announcements, damage numbers, spectating, the mobile LUNGE button,
 -- spinning crate swords and coins, teammate outlines and VIP / ADMIN chat tags.

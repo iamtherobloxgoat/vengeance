@@ -59,8 +59,11 @@ def main():
     rs = modules_in(os.path.join(SRC, "ReplicatedStorage"))
     sss = scripts_in(os.path.join(SRC, "ServerScriptService"), ".server.lua", "Script")
     sps = scripts_in(os.path.join(SRC, "StarterPlayerScripts"), ".client.lua", "LocalScript")
+    rf_dir = os.path.join(SRC, "ReplicatedFirst")
+    rf = scripts_in(rf_dir, ".client.lua", "LocalScript") if os.path.isdir(rf_dir) else ""
     body = (
         item("Workspace", "Workspace", extra='<bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float>')
+        + item("ReplicatedFirst", "ReplicatedFirst", children=rf)
         + item("ReplicatedStorage", "ReplicatedStorage", children=rs)
         + item("ServerScriptService", "ServerScriptService", children=sss)
         + item("StarterPlayer", "StarterPlayer", children=item("StarterPlayerScripts", "StarterPlayerScripts", children=sps))

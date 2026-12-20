@@ -204,23 +204,27 @@ local function onPlayerAdded(player)
 			Trading.cancelFor(player, "Trade cancelled (a round started)")
 		end
 	end)
-	-- fetch the avatar look once (asking Roblox on every respawn is slow and held up teleports)
+	-- fetch the avatar look first, then spawn (the loading screen covers the wait)
 	task.spawn(function()
-		if player.UserId > 0 then
-			local ok, desc = pcall(function()
-				return Players:GetHumanoidDescriptionFromUserId(player.UserId)
-			end)
-			if ok and desc then
-				looks[player] = desc
-				Round.looks[player] = desc
-				local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-				if hum and not player.Character:GetAttribute("LookApplied") then
-					player.Character:SetAttribute("LookApplied", true)
-					pcall(function()
-						hum:ApplyDescription(desc)
-					end)
+		local done = false
+		task.spawn(function()
+			if player.UserId > 0 then
+				local ok, desc = pcall(function()
+					return Players:GetHumanoidDescriptionFromUserId(player.UserId)
+				end)
+				if ok and desc then
+					looks[player] = desc
+					Round.looks[player] = desc
 				end
 			end
+			done = true
+		end)
+		local t = os.clock()
+		while not done and os.clock() - t < 8 do
+			task.wait(0.1)
+		end
+		if player.Parent and not player.Character then
+			Round.spawn(player)
 		end
 	end)
 	player.CharacterAdded:Connect(function(character)
@@ -238,7 +242,6 @@ local function onPlayerAdded(player)
 		task.spawn(Passes.applyCharacter, player, character)
 		Round.onCharacter(player, character)
 	end)
-	Round.spawn(player)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)

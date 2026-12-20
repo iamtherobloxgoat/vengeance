@@ -645,6 +645,7 @@ local function onPlayerAdded(player)
 			end)
 			if ok and desc then
 				looks[player] = desc
+				Round.looks[player] = desc
 				local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 				if hum and not player.Character:GetAttribute("LookApplied") then
 					player.Character:SetAttribute("LookApplied", true)
@@ -660,7 +661,7 @@ local function onPlayerAdded(player)
 		task.spawn(function()
 			local hum = character:WaitForChild("Humanoid", 10)
 			local desc = looks[player]
-			if hum and desc and character.Parent then
+			if hum and desc and character.Parent and not character:GetAttribute("FromAvatar") then
 				character:SetAttribute("LookApplied", true)
 				pcall(function()
 					hum:ApplyDescription(desc)
@@ -683,6 +684,7 @@ Players.PlayerRemoving:Connect(function(player)
 	Data.release(player)
 	last[player] = nil
 	looks[player] = nil
+	Round.looks[player] = nil
 end)
 ]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">Admin</string><ProtectedString name="Source"><![CDATA[-- Admin (ModuleScript under GameServer)
 -- Who is an admin: the game's owner (or top group rank) plus Config.Admins.
@@ -2946,10 +2948,39 @@ local function readyPlayers()
 end
 
 -- spawning ------------------------------------------------------------------------------------
+Round.looks = {} -- [Player] = HumanoidDescription (filled by GameServer when they join)
+
+-- spawns the player as an R6 body built straight from their own avatar
 function Round.spawn(player)
-	if player.Parent then
-		player:LoadCharacter()
+	if not player.Parent then
+		return
 	end
+	local desc = Round.looks[player]
+	if desc then
+		local ok, char = pcall(function()
+			return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R6)
+		end)
+		if ok and char then
+			char.Name = player.Name
+			char:SetAttribute("FromAvatar", true)
+			local old = player.Character
+			local lobbySpot = Lobby.Spawns[rng:NextInteger(1, math.max(1, #Lobby.Spawns))] or CFrame.new(0, 10, 40)
+			char:PivotTo(lobbySpot)
+			-- keep Roblox's default walk/idle animations and health regen from the old body
+			for _, name in ipairs({ "Animate", "Health" }) do
+				if not char:FindFirstChild(name) and old and old:FindFirstChild(name) then
+					old[name]:Clone().Parent = char
+				end
+			end
+			char.Parent = workspace
+			player.Character = char
+			if old and old ~= char then
+				old:Destroy()
+			end
+			return
+		end
+	end
+	player:LoadCharacter()
 end
 
 local function giveSword(player, character)

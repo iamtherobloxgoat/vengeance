@@ -212,6 +212,7 @@ local function onPlayerAdded(player)
 			end)
 			if ok and desc then
 				looks[player] = desc
+				Round.looks[player] = desc
 				local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 				if hum and not player.Character:GetAttribute("LookApplied") then
 					player.Character:SetAttribute("LookApplied", true)
@@ -227,7 +228,7 @@ local function onPlayerAdded(player)
 		task.spawn(function()
 			local hum = character:WaitForChild("Humanoid", 10)
 			local desc = looks[player]
-			if hum and desc and character.Parent then
+			if hum and desc and character.Parent and not character:GetAttribute("FromAvatar") then
 				character:SetAttribute("LookApplied", true)
 				pcall(function()
 					hum:ApplyDescription(desc)
@@ -250,4 +251,5 @@ Players.PlayerRemoving:Connect(function(player)
 	Data.release(player)
 	last[player] = nil
 	looks[player] = nil
+	Round.looks[player] = nil
 end)

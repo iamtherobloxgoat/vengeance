@@ -88,10 +88,39 @@ local function readyPlayers()
 end
 
 -- spawning ------------------------------------------------------------------------------------
+Round.looks = {} -- [Player] = HumanoidDescription (filled by GameServer when they join)
+
+-- spawns the player as an R6 body built straight from their own avatar
 function Round.spawn(player)
-	if player.Parent then
-		player:LoadCharacter()
+	if not player.Parent then
+		return
 	end
+	local desc = Round.looks[player]
+	if desc then
+		local ok, char = pcall(function()
+			return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R6)
+		end)
+		if ok and char then
+			char.Name = player.Name
+			char:SetAttribute("FromAvatar", true)
+			local old = player.Character
+			local lobbySpot = Lobby.Spawns[rng:NextInteger(1, math.max(1, #Lobby.Spawns))] or CFrame.new(0, 10, 40)
+			char:PivotTo(lobbySpot)
+			-- keep Roblox's default walk/idle animations and health regen from the old body
+			for _, name in ipairs({ "Animate", "Health" }) do
+				if not char:FindFirstChild(name) and old and old:FindFirstChild(name) then
+					old[name]:Clone().Parent = char
+				end
+			end
+			char.Parent = workspace
+			player.Character = char
+			if old and old ~= char then
+				old:Destroy()
+			end
+			return
+		end
+	end
+	player:LoadCharacter()
 end
 
 local function giveSword(player, character)

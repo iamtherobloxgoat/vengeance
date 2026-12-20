@@ -83,7 +83,7 @@ function AdminCommands.run(admin, R, cmd, targetName, value)
 		reply("Gave " .. s.Name .. " (" .. s.Rarity .. ") to " .. target.Name)
 	elseif cmd == "ForceStart" then
 		Round.forceStart()
-		reply("Starting a round (works even if you're alone)")
+		reply(if Round.phase() == "Waiting" then "Starting a round: vote for a mode and map!" else "A round is already running")
 	elseif cmd == "EndRound" then
 		Round.endRound()
 		reply("Ending the round")

@@ -27,7 +27,7 @@ Config.Combat = {
 Config.Round = {
 	MinPlayers = 2,
 	Intermission = 8, -- after a round, before voting
-	VoteTime = 15,
+	VoteTime = 20,
 	Announce = 4, -- "Mode selected X on map Y"
 	Grace = 10, -- no damage for the first 10 seconds
 	RoundTime = 240,
@@ -651,7 +651,7 @@ function AdminCommands.run(admin, R, cmd, targetName, value)
 		reply("Gave " .. s.Name .. " (" .. s.Rarity .. ") to " .. target.Name)
 	elseif cmd == "ForceStart" then
 		Round.forceStart()
-		reply("Starting a round (works even if you're alone)")
+		reply(if Round.phase() == "Waiting" then "Starting a round: vote for a mode and map!" else "A round is already running")
 	elseif cmd == "EndRound" then
 		Round.endRound()
 		reply("Ending the round")
@@ -2577,9 +2577,6 @@ function Round.onCharacter(player, character)
 	end
 	local cf = alive[player] and spawnFor[player]
 	if cf then
-		pcall(function()
-			player:RequestStreamAroundAsync(cf.Position, 5)
-		end)
 		character:PivotTo(cf)
 		giveSword(player, character)
 	else
@@ -3102,9 +3099,9 @@ end
 
 -- admin hooks
 function Round.forceStart()
-	forceStart = true
-	if phase == "Voting" then
-		skipVote = true
+	-- only starts a round when none is running; never skips the vote
+	if phase == "Waiting" then
+		forceStart = true
 	end
 end
 

@@ -133,9 +133,6 @@ function Round.onCharacter(player, character)
 	end
 	local cf = alive[player] and spawnFor[player]
 	if cf then
-		pcall(function()
-			player:RequestStreamAroundAsync(cf.Position, 5)
-		end)
 		character:PivotTo(cf)
 		giveSword(player, character)
 	else
@@ -658,9 +655,9 @@ end
 
 -- admin hooks
 function Round.forceStart()
-	forceStart = true
-	if phase == "Voting" then
-		skipVote = true
+	-- only starts a round when none is running; never skips the vote
+	if phase == "Waiting" then
+		forceStart = true
 	end
 end
 

@@ -1,0 +1,22 @@
+{
+  "passes": [
+    {"key": "VIP", "name": "VIP", "price": 199, "description": "VIP tag above your head, gold name in chat and +25% coins."},
+    {"key": "DoubleCoins", "name": "2x Coins", "price": 149, "description": "Double coins from kills, wins and coins on the map."},
+    {"key": "Lucky", "name": "Lucky Crates", "price": 299, "description": "2x Godly and 1.5x Legendary chance in every crate."},
+    {"key": "DoubleXP", "name": "2x Sword XP", "price": 99, "description": "Your swords level up twice as fast."}
+  ],
+  "products": [
+    {"key": "Coins500", "name": "500 Coins", "price": 25, "description": "Adds 500 coins."},
+    {"key": "Coins1500", "name": "1,500 Coins", "price": 59, "description": "Adds 1,500 coins."},
+    {"key": "Coins5000", "name": "5,000 Coins", "price": 149, "description": "Adds 5,000 coins."},
+    {"key": "Coins15000", "name": "15,000 Coins", "price": 349, "description": "Adds 15,000 coins."},
+    {"key": "Crate3_Starter", "name": "3x Starter Crate", "price": 25, "description": "Opens 3 Starter Crates."},
+    {"key": "Crate3_Forest", "name": "3x Forest Crate", "price": 35, "description": "Opens 3 Forest Crates."},
+    {"key": "Crate3_Ocean", "name": "3x Ocean Crate", "price": 49, "description": "Opens 3 Ocean Crates."},
+    {"key": "Crate3_Inferno", "name": "3x Inferno Crate", "price": 69, "description": "Opens 3 Inferno Crates."},
+    {"key": "Crate3_Frost", "name": "3x Frost Crate", "price": 89, "description": "Opens 3 Frost Crates."},
+    {"key": "Crate3_Shadow", "name": "3x Shadow Crate", "price": 119, "description": "Opens 3 Shadow Crates."},
+    {"key": "Crate3_Celestial", "name": "3x Celestial Crate", "price": 149, "description": "Opens 3 Celestial Crates."},
+    {"key": "Crate3_Divine", "name": "3x Divine Crate", "price": 199, "description": "Opens 3 Divine Crates."}
+  ]
+}

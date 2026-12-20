@@ -21,11 +21,11 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local bg = Instance.new("Frame")
 bg.Size = UDim2.fromScale(1, 1)
-bg.BackgroundColor3 = Color3.fromRGB(14, 17, 36)
+bg.BackgroundColor3 = Color3.fromRGB(12, 13, 16)
 bg.BorderSizePixel = 0
 bg.Parent = gui
 local grad = Instance.new("UIGradient")
-grad.Color = ColorSequence.new(Color3.fromRGB(30, 36, 80), Color3.fromRGB(10, 12, 26))
+grad.Color = ColorSequence.new(Color3.fromRGB(26, 27, 33), Color3.fromRGB(10, 10, 13))
 grad.Rotation = 90
 grad.Parent = bg
 
@@ -35,7 +35,7 @@ title.Position = UDim2.fromScale(0.5, 0.42)
 title.Size = UDim2.fromScale(0.6, 0.14)
 title.BackgroundTransparency = 1
 title.Text = "VENGEANCE"
-title.Font = Enum.Font.Montserrat
+title.Font = Enum.Font.BuilderSansExtraBold
 title.TextScaled = true
 title.TextColor3 = Color3.new(1, 1, 1)
 title.Parent = bg
@@ -46,9 +46,9 @@ sub.Position = UDim2.fromScale(0.5, 0.53)
 sub.Size = UDim2.fromScale(0.5, 0.04)
 sub.BackgroundTransparency = 1
 sub.Text = "Loading the game..."
-sub.Font = Enum.Font.GothamMedium
+sub.Font = Enum.Font.BuilderSansMedium
 sub.TextScaled = true
-sub.TextColor3 = Color3.fromRGB(150, 160, 205)
+sub.TextColor3 = Color3.fromRGB(141, 146, 158)
 sub.Parent = bg
 
 -- spinner: a ring with a gap that turns

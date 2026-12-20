@@ -29,7 +29,8 @@ local function fmt(stat, v)
 		local m = (v % 3600) // 60
 		return if h > 0 then string.format("%dh %dm", h, m) else string.format("%dm", m)
 	end
-	return tostring(v)
+	local str = tostring(v)
+	return (str:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
 end
 
 local function refresh()
@@ -42,7 +43,7 @@ local function refresh()
 			for _, e in ipairs(pages:GetCurrentPage()) do
 				local id = tonumber(e.key)
 				if id then
-					table.insert(entries, { name = nameOf(id), value = fmt(stat, e.value) })
+					table.insert(entries, { id = id, name = nameOf(id), value = fmt(stat, e.value) })
 				end
 			end
 			Lobby.setBoard(stat, entries)

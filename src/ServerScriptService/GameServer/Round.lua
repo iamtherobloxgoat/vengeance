@@ -386,7 +386,7 @@ local function spawnCoin()
 		t.BackgroundTransparency = 1
 		t.Size = UDim2.fromScale(1, 1)
 		t.Text = "$"
-		t.Font = Enum.Font.GothamBlack
+		t.Font = Enum.Font.BuilderSansExtraBold
 		t.TextScaled = true
 		t.TextColor3 = Color3.fromRGB(255, 225, 120)
 		t.Parent = sg

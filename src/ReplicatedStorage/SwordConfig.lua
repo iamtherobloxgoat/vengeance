@@ -88,76 +88,74 @@ Config.Rarities = {
 Config.RarityOrder = { "Common", "Uncommon", "Rare", "Legendary", "Godly" }
 
 -- Crates: 4 on each side of the lobby. Each crate has one sword of every rarity. ------------------
--- BUY 1 costs coins (Price). BUY 3 costs Robux: make a Developer Product for each crate on the
--- Creator Hub (your game > Monetization > Developer Products) at the Robux price, and paste its ID
--- into ProductId. While ProductId is 0 the BUY 3 button says "coming soon".
+-- BUY 1 costs coins (Price). BUY 3 costs Robux; its product is created automatically (see below).
 -- Effect = the crate's kill effect theme. Commons get a small puff, uncommons sparks,
 -- rares shatter, legendaries the theme effect, godlies a huge version of it.
 local C = Color3.fromRGB
 Config.Crates = {
 	{ Id = "Starter", ProductId = 0, Robux = 25, Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210), Effect = "Lightning",
 		Swords = {
-			{ "Wooden Blade", C(150, 105, 60), C(90, 60, 30) },
-			{ "Stone Cutter", C(130, 130, 135), C(70, 70, 75) },
-			{ "Steel Saber", C(210, 215, 225), C(40, 40, 50) },
-			{ "Knight's Honor", C(235, 240, 255), C(200, 160, 50) },
-			{ "Excalibur", C(140, 220, 255), C(255, 210, 60) },
+			{ "Wooden Sword", C(150, 105, 60), C(90, 60, 30), "Wooden" },
+			{ "Paper Sword", C(130, 130, 135), C(70, 70, 75), "Paper" },
+			{ "Knight's Sword", C(210, 215, 225), C(40, 40, 50), "Knight" },
+			{ "Brigand's Sword", C(235, 240, 255), C(200, 160, 50), "Brigand" },
+			{ "Fencing Sword", C(140, 220, 255), C(255, 210, 60), "Fencing" },
 		} },
 	{ Id = "Forest", ProductId = 0, Robux = 35, Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90), Effect = "Leaves",
 		Swords = {
-			{ "Twig Sword", C(120, 85, 50), C(70, 110, 40) },
-			{ "Thorn Blade", C(70, 140, 50), C(60, 40, 25) },
-			{ "Emerald Edge", C(40, 220, 110), C(30, 70, 40) },
-			{ "Wildwood Fang", C(120, 255, 80), C(90, 55, 25) },
-			{ "Gaia's Wrath", C(60, 255, 140), C(255, 220, 90) },
+			{ "Spring Sword", C(120, 85, 50), C(70, 110, 40), "Spring" },
+			{ "Saw Sword", C(70, 140, 50), C(60, 40, 25), "Saw" },
+			{ "Riddling Skull", C(40, 220, 110), C(30, 70, 40), "Skull" },
+			{ "Unvanquished Snakes", C(120, 255, 80), C(90, 55, 25), "Snakes" },
+			{ "Venom's Bite", C(60, 255, 140), C(255, 220, 90), "VenomsBite" },
 		} },
 	{ Id = "Ocean", ProductId = 0, Robux = 49, Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255), Effect = "Splash",
 		Swords = {
-			{ "Driftwood Blade", C(170, 140, 100), C(90, 75, 55) },
-			{ "Coral Cutter", C(255, 120, 110), C(250, 220, 200) },
-			{ "Tidecaller", C(40, 160, 230), C(220, 240, 255) },
-			{ "Kraken's Bite", C(30, 90, 200), C(120, 40, 160) },
-			{ "Poseidon's Fury", C(60, 230, 255), C(255, 215, 70) },
+			{ "Sword Fish", C(170, 140, 100), C(90, 75, 55), "SwordFish" },
+			{ "Shark Sword", C(255, 120, 110), C(250, 220, 200), "Shark" },
+			{ "Swordfish Blade", C(40, 160, 230), C(220, 240, 255), "Swordfish2" },
+			{ "Sword of Seas", C(30, 90, 200), C(120, 40, 160), "Seas" },
+			{ "Mythic Tides", C(60, 230, 255), C(255, 215, 70), "Tides" },
 		} },
 	{ Id = "Inferno", ProductId = 0, Robux = 69, Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30), Effect = "Flame",
 		Swords = {
-			{ "Ember Blade", C(200, 90, 50), C(60, 30, 20) },
-			{ "Cinder Saber", C(90, 80, 80), C(255, 120, 40) },
-			{ "Magma Edge", C(255, 90, 20), C(40, 20, 15) },
-			{ "Phoenix Talon", C(255, 170, 40), C(220, 40, 30) },
-			{ "Hellfire Reaver", C(255, 60, 20), C(20, 10, 10) },
+			{ "Dragon's Flame", C(200, 90, 50), C(60, 30, 20), "DragonFlame" },
+			{ "Red Energy", C(90, 80, 80), C(255, 120, 40), "RedEnergy" },
+			{ "Towering Inferno", C(255, 90, 20), C(40, 20, 15), "Inferno" },
+			{ "Dragon's Blaze", C(255, 170, 40), C(220, 40, 30), "DragonBlaze" },
+			{ "Fiery Justice", C(255, 60, 20), C(20, 10, 10), "FieryJustice" },
 		} },
 	{ Id = "Frost", ProductId = 0, Robux = 89, Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255), Effect = "Freeze",
 		Swords = {
-			{ "Icicle", C(200, 235, 255), C(150, 180, 200) },
-			{ "Snowbite", C(240, 250, 255), C(80, 120, 170) },
-			{ "Glacier Edge", C(120, 210, 255), C(230, 245, 255) },
-			{ "Blizzard Fang", C(170, 240, 255), C(40, 80, 140) },
-			{ "Absolute Zero", C(110, 255, 255), C(255, 255, 255) },
+			{ "Seven Winters", C(200, 235, 255), C(150, 180, 200), "SevenWinters" },
+			{ "Winter Winds", C(240, 250, 255), C(80, 120, 170), "WinterWinds" },
+			{ "Ghostfire", C(120, 210, 255), C(230, 245, 255), "Ghostfire" },
+			{ "Winters Greatsword", C(170, 240, 255), C(40, 80, 140), "Greatsword" },
+			{ "Ice Slasher", C(110, 255, 255), C(255, 255, 255), "IceSlasher" },
 		} },
 	{ Id = "Shadow", ProductId = 0, Robux = 119, Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220), Effect = "BlackHole",
 		Swords = {
-			{ "Dusk Blade", C(90, 80, 110), C(40, 35, 50) },
-			{ "Nightshade", C(110, 50, 160), C(25, 20, 35) },
-			{ "Shadow Edge", C(60, 30, 90), C(170, 90, 255) },
-			{ "Void Reaper", C(150, 60, 255), C(10, 5, 20) },
-			{ "Eclipse", C(20, 10, 30), C(255, 80, 230) },
+			{ "Darkness", C(90, 80, 110), C(40, 35, 50), "Darkness" },
+			{ "Shadow Sword", C(110, 50, 160), C(25, 20, 35), "Shadow" },
+			{ "Darkest Arts", C(60, 30, 90), C(170, 90, 255), "DarkestArts" },
+			{ "Darkheart", C(150, 60, 255), C(10, 5, 20), "Darkheart" },
+			{ "Eternal Abyss", C(20, 10, 30), C(255, 80, 230), "Abyss" },
 		} },
 	{ Id = "Celestial", ProductId = 0, Robux = 149, Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255), Effect = "Stars",
 		Swords = {
-			{ "Starlight Blade", C(220, 220, 255), C(90, 90, 150) },
-			{ "Moonbeam", C(200, 210, 240), C(120, 130, 200) },
-			{ "Comet Edge", C(120, 180, 255), C(255, 255, 255) },
-			{ "Nebula Saber", C(200, 90, 255), C(70, 120, 255) },
-			{ "Supernova", C(255, 240, 120), C(90, 60, 255) },
+			{ "Sword of Light", C(220, 220, 255), C(90, 90, 150), "Light" },
+			{ "Intergalactic", C(200, 210, 240), C(120, 130, 200), "Intergalactic" },
+			{ "Interplanetary", C(120, 180, 255), C(255, 255, 255), "Interplanetary" },
+			{ "Starlight", C(200, 90, 255), C(70, 120, 255), "Starlight" },
+			{ "Black Hole", C(255, 240, 120), C(90, 60, 255), "BlackHole" },
 		} },
 	{ Id = "Divine", ProductId = 0, Robux = 199, Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110), Effect = "Ascend",
 		Swords = {
-			{ "Halo Blade", C(255, 250, 230), C(230, 200, 120) },
-			{ "Seraph Edge", C(255, 240, 200), C(255, 255, 255) },
-			{ "Radiant Saber", C(255, 225, 120), C(255, 250, 230) },
-			{ "Archangel", C(255, 255, 255), C(255, 200, 60) },
-			{ "Heaven's Judgment", C(255, 245, 160), C(120, 220, 255) },
+			{ "Glowing Hope", C(255, 250, 230), C(230, 200, 120), "GlowingHope" },
+			{ "Glorious Sword", C(255, 240, 200), C(255, 255, 255), "Glorious" },
+			{ "Sun Slayer", C(255, 225, 120), C(255, 250, 230), "SunSlayer" },
+			{ "Ghostwalker", C(255, 255, 255), C(255, 200, 60), "Ghostwalker" },
+			{ "Omega Rainbow", C(255, 245, 160), C(120, 220, 255), "OmegaRainbow" },
 		} },
 }
 
@@ -166,36 +164,46 @@ Config.Crates = {
 -- the 3D shape of our swords. "Name" must appear in the loaded tool's name, otherwise it's skipped.
 -- If one can't load, that sword falls back to the classic Roblox sword.
 Config.Gear = {
-	Darkheart = { Id = 16895215, Name = "darkheart" },
-	Firebrand = { Id = 81154592, Name = "firebrand" },
-	Ghostwalker = { Id = 37816777, Name = "ghostwalker" },
-	Windforce = { Id = 77443704, Name = "windforce" },
-	Ghostfire = { Id = 64220933, Name = "ghostfire" },
-	Shadow = { Id = 103359953, Name = "shadow" },
-	Military = { Id = 88885481, Name = "military" },
-	Midnight = { Id = 160198658, Name = "midnight" },
-	WinterWinds = { Id = 42847923, Name = "winter" },
-	Vilethorn = { Id = 54694334, Name = "vilethorn" },
-	Turkey = { Id = 65969704, Name = "turkey" },
-	Rainbowrath = { Id = 346686597, Name = "unicorn" }, -- Roblox stores it as "UnicornSword"
-	RedEnergy = { Id = 68233678, Name = "energy" },
-	Skull = { Id = 37821996, Name = "skull" },
-	Brigand = { Id = 10468915, Name = "knight" }, -- stored as "KnightsSword"
-	Greatsword = { Id = 261439002, Name = "greatsword" },
-}
-
--- Which model each crate's swords use, by rarity (Common = the classic Roblox sword, tinted).
--- Style: "Classic" tinted classic sword, "Plastic"/"Neon" = the model in the sword's colour,
--- "Real" = the model with its original textures.
-Config.CrateModels = {
-	Starter = { "Brigand", "Military", "Windforce" },
-	Forest = { "Skull", "Vilethorn", "Vilethorn" },
-	Ocean = { "Ghostfire", "WinterWinds", "WinterWinds" },
-	Inferno = { "RedEnergy", "Firebrand", "Firebrand" },
-	Frost = { "Midnight", "Greatsword", "Greatsword" },
-	Shadow = { "Shadow", "Darkheart", "Darkheart" },
-	Celestial = { "Turkey", "Rainbowrath", "Rainbowrath" },
-	Divine = { "Military", "Ghostwalker", "Ghostwalker" },
+	Wooden = 12145515,
+	Paper = 57229357,
+	Knight = 10831509,
+	Brigand = 10468915,
+	Fencing = 88146486,
+	Spring = 48159731,
+	Saw = 54694324,
+	Skull = 37821996,
+	Snakes = 149612243,
+	VenomsBite = 638089422,
+	SwordFish = 54130543,
+	Shark = 212500257,
+	Swordfish2 = 1241156683,
+	Seas = 155661985,
+	Tides = 241017568,
+	DragonFlame = 168140949,
+	RedEnergy = 68233678,
+	Inferno = 83704169,
+	DragonBlaze = 105351545,
+	FieryJustice = 99797381,
+	SevenWinters = 93136666,
+	WinterWinds = 42847923,
+	Ghostfire = 64220933,
+	Greatsword = 261439002,
+	IceSlasher = 568920951,
+	Darkness = 77443491,
+	Shadow = 103359953,
+	DarkestArts = 147143863,
+	Darkheart = 16895215,
+	Abyss = 532254782,
+	Light = 77443461,
+	Intergalactic = 170903610,
+	Interplanetary = 1033136271,
+	Starlight = 1981813154,
+	BlackHole = 1340206957,
+	GlowingHope = 431038614,
+	Glorious = 1760406591,
+	SunSlayer = 1829078563,
+	Ghostwalker = 37816777,
+	OmegaRainbow = 287426148,
 }
 
 -- Build the sword list from the crates -----------------------------------------------------------
@@ -208,22 +216,10 @@ end
 addSword({ Id = "Classic", Name = "Classic Sword", Rarity = "Common", Crate = nil, Blade = C(200, 205, 215), Guard = C(120, 85, 40), Effect = "Poof", Model = nil, Style = "Classic" })
 for _, crate in ipairs(Config.Crates) do
 	crate.Pool = {}
-	local models = Config.CrateModels[crate.Id] or {}
 	for i, s in ipairs(crate.Swords) do
 		local rarity = Config.RarityOrder[i]
 		local fx = if rarity == "Common" then "Poof" elseif rarity == "Uncommon" then "Sparks" elseif rarity == "Rare" then "Shatter" else crate.Effect
-		local model, style
-		if rarity == "Common" then
-			model, style = nil, "Classic"
-		elseif rarity == "Uncommon" then
-			model, style = models[1], "Plastic"
-		elseif rarity == "Rare" then
-			model, style = models[1], "Neon"
-		elseif rarity == "Legendary" then
-			model, style = models[2], "Neon"
-		else
-			model, style = models[3], "Real"
-		end
+		local model, style = s[4], "Real" -- every sword is its own real Roblox model
 		local def = {
 			Id = crate.Id .. "_" .. rarity,
 			Name = s[1],
@@ -254,15 +250,38 @@ function Config.getCrate(id)
 	return nil
 end
 
--- Game passes ---------------------------------------------------------------------------------
--- Make these on the Creator Hub (your game > Monetization > Passes), then paste each ID.
+-- Game passes and Robux products --------------------------------------------------------------
+-- These are created on Roblox automatically when the game publishes (store/sync.py) and their IDs
+-- land in StoreIds. An ID of 0 means "not set up yet" and the button says "coming soon".
+local okIds, StoreIds = pcall(function()
+	return require(script.Parent:WaitForChild("StoreIds", 5))
+end)
+if not okIds or type(StoreIds) ~= "table" then
+	StoreIds = {}
+end
+Config.StoreIds = StoreIds
+
 Config.Passes = {
-	VIP = { Id = 0, Name = "VIP", Desc = "VIP chat tag and +25% coins", Price = 199 },
-	DoubleCoins = { Id = 0, Name = "2x Coins", Desc = "Double coins from kills, wins and map coins", Price = 149 },
-	Lucky = { Id = 0, Name = "Lucky Crates", Desc = "2x Godly and 1.5x Legendary chance", Price = 299 },
+	VIP = { Id = StoreIds.VIP or 0, Name = "VIP", Desc = "VIP tag, gold chat name and +25% coins", Price = 199 },
+	DoubleCoins = { Id = StoreIds.DoubleCoins or 0, Name = "2x Coins", Desc = "Double coins from kills, wins and map coins", Price = 149 },
+	Lucky = { Id = StoreIds.Lucky or 0, Name = "Lucky Crates", Desc = "2x Godly and 1.5x Legendary chance", Price = 299 },
+	DoubleXP = { Id = StoreIds.DoubleXP or 0, Name = "2x Sword XP", Desc = "Your swords level up twice as fast", Price = 99 },
 }
-Config.PassOrder = { "VIP", "DoubleCoins", "Lucky" }
+Config.PassOrder = { "VIP", "DoubleCoins", "Lucky", "DoubleXP" }
 Config.TestPassesInStudio = false
+
+Config.CoinPacks = {
+	{ Key = "Coins500", Coins = 500, Robux = 25 },
+	{ Key = "Coins1500", Coins = 1500, Robux = 59 },
+	{ Key = "Coins5000", Coins = 5000, Robux = 149, Tag = "POPULAR" },
+	{ Key = "Coins15000", Coins = 15000, Robux = 349, Tag = "BEST VALUE" },
+}
+for _, pack in ipairs(Config.CoinPacks) do
+	pack.ProductId = StoreIds[pack.Key] or 0
+end
+for _, crate in ipairs(Config.Crates) do
+	crate.ProductId = StoreIds["Crate3_" .. crate.Id] or 0
+end
 
 -- Admins ----------------------------------------------------------------------------------------
 Config.Admins = { Usernames = { "abitenvy" }, UserIds = {}, GroupRank = 255 }

@@ -130,9 +130,6 @@ function SwordModel.build(def, scale)
 		light.Range = (if order == 5 then 10 else 6) * scale
 		light.Brightness = if order == 5 then 1.5 else 0.8
 		light.Parent = handle
-		local s = Instance.new("Sparkles")
-		s.SparkleColor = def.Blade
-		s.Parent = handle
 	end
 	if order == 5 then
 		local pe = Instance.new("ParticleEmitter")
@@ -142,7 +139,7 @@ function SwordModel.build(def, scale)
 		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3 * scale), NumberSequenceKeypoint.new(1, 0) })
 		pe.Transparency = NumberSequence.new(0.1, 1)
 		pe.Lifetime = NumberRange.new(0.4, 0.8)
-		pe.Rate = 25
+		pe.Rate = 10
 		pe.Speed = NumberRange.new(0.3, 1)
 		pe.SpreadAngle = Vector2.new(180, 180)
 		pe.Parent = handle

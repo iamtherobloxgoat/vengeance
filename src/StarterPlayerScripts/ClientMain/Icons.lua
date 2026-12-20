@@ -15,7 +15,7 @@ function Icons.sword(parent, def, size, pos)
 	local tile = Ui.make("Frame", {
 		Size = size or UDim2.new(0, 70, 0, 70),
 		Position = pos or UDim2.new(),
-		BackgroundColor3 = Color3.fromRGB(22, 27, 52),
+		BackgroundColor3 = Color3.fromRGB(24, 26, 31),
 		ClipsDescendants = true,
 		Parent = parent,
 	})
@@ -59,12 +59,12 @@ end
 -- full inventory-style card: icon + name + rarity + level. Returns card, button
 function Icons.card(parent, def, xp, order)
 	local rarity = Config.Rarities[def.Rarity]
-	local card = Ui.make("Frame", { BackgroundColor3 = Color3.fromRGB(32, 40, 84), LayoutOrder = order or 0, Parent = parent })
+	local card = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, LayoutOrder = order or 0, Parent = parent })
 	Ui.corner(card, 12)
 	Icons.sword(card, def, UDim2.new(1, -12, 0, 62), UDim2.new(0, 6, 0, 6))
-	Ui.text(card, def.Name, { Size = UDim2.new(1, -8, 0, 15), Position = UDim2.new(0, 4, 0, 71), Font = Enum.Font.GothamBold })
+	Ui.text(card, def.Name, { Size = UDim2.new(1, -8, 0, 15), Position = UDim2.new(0, 4, 0, 71), Font = Enum.Font.BuilderSansBold })
 	local lvl = if xp then Config.levelFromXp(xp) else nil
-	Ui.text(card, def.Rarity .. (if lvl then ("  ·  Lv " .. lvl) else ""), { Size = UDim2.new(1, -8, 0, 12), Position = UDim2.new(0, 4, 0, 87), TextColor3 = rarity.Color, Font = Enum.Font.GothamBold })
+	Ui.text(card, def.Rarity .. (if lvl then ("  ·  Lv " .. lvl) else ""), { Size = UDim2.new(1, -8, 0, 12), Position = UDim2.new(0, 4, 0, 87), TextColor3 = rarity.Color, Font = Enum.Font.BuilderSansBold })
 	local button = Ui.make("TextButton", { BackgroundTransparency = 1, Text = "", Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = card })
 	return card, button
 end

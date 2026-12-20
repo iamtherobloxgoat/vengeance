@@ -29,7 +29,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
@@ -51,7 +51,7 @@ if not lobbyOk then
 end
 -- load the real Roblox sword models, then swap them onto the crate displays
 task.spawn(function()
-	GearLoader.load(15)
+	GearLoader.load(25)
 	Lobby.refreshDisplays()
 end)
 Trading.init(R)

@@ -41,7 +41,7 @@ function Inventory.build(gui, remotes)
 
 	local detail = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Position = UDim2.new(1, -220, 0, 0), Size = UDim2.new(0, 220, 1, 0), Parent = body })
 	Ui.corner(detail, 12)
-	local count = Ui.text(body, "", { Size = UDim2.new(0, 200, 0, 18), Position = UDim2.new(0, 120, 0, -42), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+	local count = Ui.text(body, "", { Size = UDim2.new(0, 200, 0, 18), Position = UDim2.new(0, 120, 0, -42), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 
 	local selected = nil
 
@@ -59,7 +59,7 @@ function Inventory.build(gui, remotes)
 		local rarity = Config.Rarities[def.Rarity]
 		local lvl = Config.levelFromXp(item.x)
 		Icons.sword(detail, def, UDim2.new(0, 120, 0, 120), UDim2.new(0.5, -60, 0, 10))
-		Ui.text(detail, def.Name, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 136), Font = Enum.Font.GothamBlack })
+		Ui.text(detail, def.Name, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 136), Font = Enum.Font.BuilderSansExtraBold })
 		Ui.text(detail, def.Rarity, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 160), TextColor3 = rarity.Color })
 		Ui.text(detail, "Level " .. lvl .. (if lvl >= #Config.Levels then " (MAX)" else ""), { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 184) })
 		local bar = Ui.make("Frame", { Size = UDim2.new(1, -24, 0, 10), Position = UDim2.new(0, 12, 0, 206), BackgroundColor3 = Color3.fromRGB(15, 15, 20), Parent = detail })
@@ -68,17 +68,17 @@ function Inventory.build(gui, remotes)
 		local frac = if nxt then (item.x - cur) / (nxt - cur) else 1
 		local fill = Ui.make("Frame", { Size = UDim2.fromScale(math.clamp(frac, 0.03, 1), 1), BackgroundColor3 = rarity.Color, Parent = bar })
 		Ui.corner(fill, 5)
-		Ui.text(detail, if nxt then (item.x .. " / " .. nxt .. " kills") else (item.x .. " kills"), { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 220), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
-		Ui.text(detail, "$" .. Config.killCoins(lvl) .. " per kill", { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 242), TextColor3 = Color3.fromRGB(120, 255, 120) })
-		Ui.text(detail, "Kill effect: " .. (EFFECT_NAMES[def.Effect] or def.Effect) .. (if def.Big then " (HUGE)" else ""), { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 264), TextColor3 = Ui.Colors.Gold, Font = Enum.Font.Gotham })
+		Ui.text(detail, if nxt then (item.x .. " / " .. nxt .. " kills") else (item.x .. " kills"), { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 220), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
+		Ui.text(detail, Config.killCoins(lvl) .. " coins per kill", { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 242), TextColor3 = Ui.Colors.Gold })
+		Ui.text(detail, "Kill effect: " .. (EFFECT_NAMES[def.Effect] or def.Effect) .. (if def.Big then " (HUGE)" else ""), { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 264), TextColor3 = Ui.Colors.Gold, Font = Enum.Font.BuilderSansMedium })
 		if item.l then
-			Ui.text(detail, "Starter sword · can't be traded", { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 284), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+			Ui.text(detail, "Starter sword · can't be traded", { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 284), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 		end
 		local equipped = player:GetAttribute("Equipped") == item.u
 		Ui.button(detail, if equipped then "EQUIPPED" else "EQUIP", if equipped then Ui.Colors.Panel else Ui.Colors.Green, {
 			Size = UDim2.new(1, -20, 0, 40),
 			Position = UDim2.new(0, 10, 1, -50),
-			Font = Enum.Font.GothamBlack,
+			Font = Enum.Font.BuilderSansExtraBold,
 		}, function()
 			if not equipped then
 				remotes.Equip:FireServer(item.u)
@@ -100,7 +100,7 @@ function Inventory.build(gui, remotes)
 			local def = Config.getSword(item.s)
 			local card, button = Icons.card(grid, def, item.x, i)
 			if item.u == equippedId then
-				local badge = Ui.text(card, "EQUIPPED", { Size = UDim2.new(1, -12, 0, 14), Position = UDim2.new(0, 6, 0, 8), BackgroundTransparency = 0.2, BackgroundColor3 = Ui.Colors.Green, Font = Enum.Font.GothamBlack, ZIndex = 2 })
+				local badge = Ui.text(card, "EQUIPPED", { Size = UDim2.new(1, -12, 0, 14), Position = UDim2.new(0, 6, 0, 8), BackgroundTransparency = 0.2, BackgroundColor3 = Ui.Colors.Green, Font = Enum.Font.BuilderSansExtraBold, ZIndex = 2 })
 				Ui.corner(badge, 6)
 			end
 			if selected and item.u == selected then

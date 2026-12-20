@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX0000001D"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX0000001E"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX0000001C"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX0000001E"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX0000001F"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX0000001D"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
 -- Covers the screen while the game loads and until your own avatar has spawned,
 -- so you never see the default body or a half-built lobby.
 
@@ -21,11 +21,11 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local bg = Instance.new("Frame")
 bg.Size = UDim2.fromScale(1, 1)
-bg.BackgroundColor3 = Color3.fromRGB(14, 17, 36)
+bg.BackgroundColor3 = Color3.fromRGB(12, 13, 16)
 bg.BorderSizePixel = 0
 bg.Parent = gui
 local grad = Instance.new("UIGradient")
-grad.Color = ColorSequence.new(Color3.fromRGB(30, 36, 80), Color3.fromRGB(10, 12, 26))
+grad.Color = ColorSequence.new(Color3.fromRGB(26, 27, 33), Color3.fromRGB(10, 10, 13))
 grad.Rotation = 90
 grad.Parent = bg
 
@@ -35,7 +35,7 @@ title.Position = UDim2.fromScale(0.5, 0.42)
 title.Size = UDim2.fromScale(0.6, 0.14)
 title.BackgroundTransparency = 1
 title.Text = "VENGEANCE"
-title.Font = Enum.Font.Montserrat
+title.Font = Enum.Font.BuilderSansExtraBold
 title.TextScaled = true
 title.TextColor3 = Color3.new(1, 1, 1)
 title.Parent = bg
@@ -46,9 +46,9 @@ sub.Position = UDim2.fromScale(0.5, 0.53)
 sub.Size = UDim2.fromScale(0.5, 0.04)
 sub.BackgroundTransparency = 1
 sub.Text = "Loading the game..."
-sub.Font = Enum.Font.GothamMedium
+sub.Font = Enum.Font.BuilderSansMedium
 sub.TextScaled = true
-sub.TextColor3 = Color3.fromRGB(150, 160, 205)
+sub.TextColor3 = Color3.fromRGB(141, 146, 158)
 sub.Parent = bg
 
 -- spinner: a ring with a gap that turns
@@ -97,7 +97,10 @@ TweenService:Create(ring, TweenInfo.new(0.5), { Transparency = 1 }):Play()
 task.wait(0.55)
 spin:Disconnect()
 gui:Destroy()
-]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX0000001F"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[-- SwordConfig (ModuleScript in ReplicatedStorage)
+]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX00000020"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">StoreIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/sync.py during publishing. Don't edit by hand.
+return {
+}
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[-- SwordConfig (ModuleScript in ReplicatedStorage)
 -- Every number and name that shapes the game lives here. Tweak freely.
 
 local Config = {}
@@ -187,76 +190,74 @@ Config.Rarities = {
 Config.RarityOrder = { "Common", "Uncommon", "Rare", "Legendary", "Godly" }
 
 -- Crates: 4 on each side of the lobby. Each crate has one sword of every rarity. ------------------
--- BUY 1 costs coins (Price). BUY 3 costs Robux: make a Developer Product for each crate on the
--- Creator Hub (your game > Monetization > Developer Products) at the Robux price, and paste its ID
--- into ProductId. While ProductId is 0 the BUY 3 button says "coming soon".
+-- BUY 1 costs coins (Price). BUY 3 costs Robux; its product is created automatically (see below).
 -- Effect = the crate's kill effect theme. Commons get a small puff, uncommons sparks,
 -- rares shatter, legendaries the theme effect, godlies a huge version of it.
 local C = Color3.fromRGB
 Config.Crates = {
 	{ Id = "Starter", ProductId = 0, Robux = 25, Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210), Effect = "Lightning",
 		Swords = {
-			{ "Wooden Blade", C(150, 105, 60), C(90, 60, 30) },
-			{ "Stone Cutter", C(130, 130, 135), C(70, 70, 75) },
-			{ "Steel Saber", C(210, 215, 225), C(40, 40, 50) },
-			{ "Knight's Honor", C(235, 240, 255), C(200, 160, 50) },
-			{ "Excalibur", C(140, 220, 255), C(255, 210, 60) },
+			{ "Wooden Sword", C(150, 105, 60), C(90, 60, 30), "Wooden" },
+			{ "Paper Sword", C(130, 130, 135), C(70, 70, 75), "Paper" },
+			{ "Knight's Sword", C(210, 215, 225), C(40, 40, 50), "Knight" },
+			{ "Brigand's Sword", C(235, 240, 255), C(200, 160, 50), "Brigand" },
+			{ "Fencing Sword", C(140, 220, 255), C(255, 210, 60), "Fencing" },
 		} },
 	{ Id = "Forest", ProductId = 0, Robux = 35, Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90), Effect = "Leaves",
 		Swords = {
-			{ "Twig Sword", C(120, 85, 50), C(70, 110, 40) },
-			{ "Thorn Blade", C(70, 140, 50), C(60, 40, 25) },
-			{ "Emerald Edge", C(40, 220, 110), C(30, 70, 40) },
-			{ "Wildwood Fang", C(120, 255, 80), C(90, 55, 25) },
-			{ "Gaia's Wrath", C(60, 255, 140), C(255, 220, 90) },
+			{ "Spring Sword", C(120, 85, 50), C(70, 110, 40), "Spring" },
+			{ "Saw Sword", C(70, 140, 50), C(60, 40, 25), "Saw" },
+			{ "Riddling Skull", C(40, 220, 110), C(30, 70, 40), "Skull" },
+			{ "Unvanquished Snakes", C(120, 255, 80), C(90, 55, 25), "Snakes" },
+			{ "Venom's Bite", C(60, 255, 140), C(255, 220, 90), "VenomsBite" },
 		} },
 	{ Id = "Ocean", ProductId = 0, Robux = 49, Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255), Effect = "Splash",
 		Swords = {
-			{ "Driftwood Blade", C(170, 140, 100), C(90, 75, 55) },
-			{ "Coral Cutter", C(255, 120, 110), C(250, 220, 200) },
-			{ "Tidecaller", C(40, 160, 230), C(220, 240, 255) },
-			{ "Kraken's Bite", C(30, 90, 200), C(120, 40, 160) },
-			{ "Poseidon's Fury", C(60, 230, 255), C(255, 215, 70) },
+			{ "Sword Fish", C(170, 140, 100), C(90, 75, 55), "SwordFish" },
+			{ "Shark Sword", C(255, 120, 110), C(250, 220, 200), "Shark" },
+			{ "Swordfish Blade", C(40, 160, 230), C(220, 240, 255), "Swordfish2" },
+			{ "Sword of Seas", C(30, 90, 200), C(120, 40, 160), "Seas" },
+			{ "Mythic Tides", C(60, 230, 255), C(255, 215, 70), "Tides" },
 		} },
 	{ Id = "Inferno", ProductId = 0, Robux = 69, Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30), Effect = "Flame",
 		Swords = {
-			{ "Ember Blade", C(200, 90, 50), C(60, 30, 20) },
-			{ "Cinder Saber", C(90, 80, 80), C(255, 120, 40) },
-			{ "Magma Edge", C(255, 90, 20), C(40, 20, 15) },
-			{ "Phoenix Talon", C(255, 170, 40), C(220, 40, 30) },
-			{ "Hellfire Reaver", C(255, 60, 20), C(20, 10, 10) },
+			{ "Dragon's Flame", C(200, 90, 50), C(60, 30, 20), "DragonFlame" },
+			{ "Red Energy", C(90, 80, 80), C(255, 120, 40), "RedEnergy" },
+			{ "Towering Inferno", C(255, 90, 20), C(40, 20, 15), "Inferno" },
+			{ "Dragon's Blaze", C(255, 170, 40), C(220, 40, 30), "DragonBlaze" },
+			{ "Fiery Justice", C(255, 60, 20), C(20, 10, 10), "FieryJustice" },
 		} },
 	{ Id = "Frost", ProductId = 0, Robux = 89, Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255), Effect = "Freeze",
 		Swords = {
-			{ "Icicle", C(200, 235, 255), C(150, 180, 200) },
-			{ "Snowbite", C(240, 250, 255), C(80, 120, 170) },
-			{ "Glacier Edge", C(120, 210, 255), C(230, 245, 255) },
-			{ "Blizzard Fang", C(170, 240, 255), C(40, 80, 140) },
-			{ "Absolute Zero", C(110, 255, 255), C(255, 255, 255) },
+			{ "Seven Winters", C(200, 235, 255), C(150, 180, 200), "SevenWinters" },
+			{ "Winter Winds", C(240, 250, 255), C(80, 120, 170), "WinterWinds" },
+			{ "Ghostfire", C(120, 210, 255), C(230, 245, 255), "Ghostfire" },
+			{ "Winters Greatsword", C(170, 240, 255), C(40, 80, 140), "Greatsword" },
+			{ "Ice Slasher", C(110, 255, 255), C(255, 255, 255), "IceSlasher" },
 		} },
 	{ Id = "Shadow", ProductId = 0, Robux = 119, Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220), Effect = "BlackHole",
 		Swords = {
-			{ "Dusk Blade", C(90, 80, 110), C(40, 35, 50) },
-			{ "Nightshade", C(110, 50, 160), C(25, 20, 35) },
-			{ "Shadow Edge", C(60, 30, 90), C(170, 90, 255) },
-			{ "Void Reaper", C(150, 60, 255), C(10, 5, 20) },
-			{ "Eclipse", C(20, 10, 30), C(255, 80, 230) },
+			{ "Darkness", C(90, 80, 110), C(40, 35, 50), "Darkness" },
+			{ "Shadow Sword", C(110, 50, 160), C(25, 20, 35), "Shadow" },
+			{ "Darkest Arts", C(60, 30, 90), C(170, 90, 255), "DarkestArts" },
+			{ "Darkheart", C(150, 60, 255), C(10, 5, 20), "Darkheart" },
+			{ "Eternal Abyss", C(20, 10, 30), C(255, 80, 230), "Abyss" },
 		} },
 	{ Id = "Celestial", ProductId = 0, Robux = 149, Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255), Effect = "Stars",
 		Swords = {
-			{ "Starlight Blade", C(220, 220, 255), C(90, 90, 150) },
-			{ "Moonbeam", C(200, 210, 240), C(120, 130, 200) },
-			{ "Comet Edge", C(120, 180, 255), C(255, 255, 255) },
-			{ "Nebula Saber", C(200, 90, 255), C(70, 120, 255) },
-			{ "Supernova", C(255, 240, 120), C(90, 60, 255) },
+			{ "Sword of Light", C(220, 220, 255), C(90, 90, 150), "Light" },
+			{ "Intergalactic", C(200, 210, 240), C(120, 130, 200), "Intergalactic" },
+			{ "Interplanetary", C(120, 180, 255), C(255, 255, 255), "Interplanetary" },
+			{ "Starlight", C(200, 90, 255), C(70, 120, 255), "Starlight" },
+			{ "Black Hole", C(255, 240, 120), C(90, 60, 255), "BlackHole" },
 		} },
 	{ Id = "Divine", ProductId = 0, Robux = 199, Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110), Effect = "Ascend",
 		Swords = {
-			{ "Halo Blade", C(255, 250, 230), C(230, 200, 120) },
-			{ "Seraph Edge", C(255, 240, 200), C(255, 255, 255) },
-			{ "Radiant Saber", C(255, 225, 120), C(255, 250, 230) },
-			{ "Archangel", C(255, 255, 255), C(255, 200, 60) },
-			{ "Heaven's Judgment", C(255, 245, 160), C(120, 220, 255) },
+			{ "Glowing Hope", C(255, 250, 230), C(230, 200, 120), "GlowingHope" },
+			{ "Glorious Sword", C(255, 240, 200), C(255, 255, 255), "Glorious" },
+			{ "Sun Slayer", C(255, 225, 120), C(255, 250, 230), "SunSlayer" },
+			{ "Ghostwalker", C(255, 255, 255), C(255, 200, 60), "Ghostwalker" },
+			{ "Omega Rainbow", C(255, 245, 160), C(120, 220, 255), "OmegaRainbow" },
 		} },
 }
 
@@ -265,36 +266,46 @@ Config.Crates = {
 -- the 3D shape of our swords. "Name" must appear in the loaded tool's name, otherwise it's skipped.
 -- If one can't load, that sword falls back to the classic Roblox sword.
 Config.Gear = {
-	Darkheart = { Id = 16895215, Name = "darkheart" },
-	Firebrand = { Id = 81154592, Name = "firebrand" },
-	Ghostwalker = { Id = 37816777, Name = "ghostwalker" },
-	Windforce = { Id = 77443704, Name = "windforce" },
-	Ghostfire = { Id = 64220933, Name = "ghostfire" },
-	Shadow = { Id = 103359953, Name = "shadow" },
-	Military = { Id = 88885481, Name = "military" },
-	Midnight = { Id = 160198658, Name = "midnight" },
-	WinterWinds = { Id = 42847923, Name = "winter" },
-	Vilethorn = { Id = 54694334, Name = "vilethorn" },
-	Turkey = { Id = 65969704, Name = "turkey" },
-	Rainbowrath = { Id = 346686597, Name = "unicorn" }, -- Roblox stores it as "UnicornSword"
-	RedEnergy = { Id = 68233678, Name = "energy" },
-	Skull = { Id = 37821996, Name = "skull" },
-	Brigand = { Id = 10468915, Name = "knight" }, -- stored as "KnightsSword"
-	Greatsword = { Id = 261439002, Name = "greatsword" },
-}
-
--- Which model each crate's swords use, by rarity (Common = the classic Roblox sword, tinted).
--- Style: "Classic" tinted classic sword, "Plastic"/"Neon" = the model in the sword's colour,
--- "Real" = the model with its original textures.
-Config.CrateModels = {
-	Starter = { "Brigand", "Military", "Windforce" },
-	Forest = { "Skull", "Vilethorn", "Vilethorn" },
-	Ocean = { "Ghostfire", "WinterWinds", "WinterWinds" },
-	Inferno = { "RedEnergy", "Firebrand", "Firebrand" },
-	Frost = { "Midnight", "Greatsword", "Greatsword" },
-	Shadow = { "Shadow", "Darkheart", "Darkheart" },
-	Celestial = { "Turkey", "Rainbowrath", "Rainbowrath" },
-	Divine = { "Military", "Ghostwalker", "Ghostwalker" },
+	Wooden = 12145515,
+	Paper = 57229357,
+	Knight = 10831509,
+	Brigand = 10468915,
+	Fencing = 88146486,
+	Spring = 48159731,
+	Saw = 54694324,
+	Skull = 37821996,
+	Snakes = 149612243,
+	VenomsBite = 638089422,
+	SwordFish = 54130543,
+	Shark = 212500257,
+	Swordfish2 = 1241156683,
+	Seas = 155661985,
+	Tides = 241017568,
+	DragonFlame = 168140949,
+	RedEnergy = 68233678,
+	Inferno = 83704169,
+	DragonBlaze = 105351545,
+	FieryJustice = 99797381,
+	SevenWinters = 93136666,
+	WinterWinds = 42847923,
+	Ghostfire = 64220933,
+	Greatsword = 261439002,
+	IceSlasher = 568920951,
+	Darkness = 77443491,
+	Shadow = 103359953,
+	DarkestArts = 147143863,
+	Darkheart = 16895215,
+	Abyss = 532254782,
+	Light = 77443461,
+	Intergalactic = 170903610,
+	Interplanetary = 1033136271,
+	Starlight = 1981813154,
+	BlackHole = 1340206957,
+	GlowingHope = 431038614,
+	Glorious = 1760406591,
+	SunSlayer = 1829078563,
+	Ghostwalker = 37816777,
+	OmegaRainbow = 287426148,
 }
 
 -- Build the sword list from the crates -----------------------------------------------------------
@@ -307,22 +318,10 @@ end
 addSword({ Id = "Classic", Name = "Classic Sword", Rarity = "Common", Crate = nil, Blade = C(200, 205, 215), Guard = C(120, 85, 40), Effect = "Poof", Model = nil, Style = "Classic" })
 for _, crate in ipairs(Config.Crates) do
 	crate.Pool = {}
-	local models = Config.CrateModels[crate.Id] or {}
 	for i, s in ipairs(crate.Swords) do
 		local rarity = Config.RarityOrder[i]
 		local fx = if rarity == "Common" then "Poof" elseif rarity == "Uncommon" then "Sparks" elseif rarity == "Rare" then "Shatter" else crate.Effect
-		local model, style
-		if rarity == "Common" then
-			model, style = nil, "Classic"
-		elseif rarity == "Uncommon" then
-			model, style = models[1], "Plastic"
-		elseif rarity == "Rare" then
-			model, style = models[1], "Neon"
-		elseif rarity == "Legendary" then
-			model, style = models[2], "Neon"
-		else
-			model, style = models[3], "Real"
-		end
+		local model, style = s[4], "Real" -- every sword is its own real Roblox model
 		local def = {
 			Id = crate.Id .. "_" .. rarity,
 			Name = s[1],
@@ -353,15 +352,38 @@ function Config.getCrate(id)
 	return nil
 end
 
--- Game passes ---------------------------------------------------------------------------------
--- Make these on the Creator Hub (your game > Monetization > Passes), then paste each ID.
+-- Game passes and Robux products --------------------------------------------------------------
+-- These are created on Roblox automatically when the game publishes (store/sync.py) and their IDs
+-- land in StoreIds. An ID of 0 means "not set up yet" and the button says "coming soon".
+local okIds, StoreIds = pcall(function()
+	return require(script.Parent:WaitForChild("StoreIds", 5))
+end)
+if not okIds or type(StoreIds) ~= "table" then
+	StoreIds = {}
+end
+Config.StoreIds = StoreIds
+
 Config.Passes = {
-	VIP = { Id = 0, Name = "VIP", Desc = "VIP chat tag and +25% coins", Price = 199 },
-	DoubleCoins = { Id = 0, Name = "2x Coins", Desc = "Double coins from kills, wins and map coins", Price = 149 },
-	Lucky = { Id = 0, Name = "Lucky Crates", Desc = "2x Godly and 1.5x Legendary chance", Price = 299 },
+	VIP = { Id = StoreIds.VIP or 0, Name = "VIP", Desc = "VIP tag, gold chat name and +25% coins", Price = 199 },
+	DoubleCoins = { Id = StoreIds.DoubleCoins or 0, Name = "2x Coins", Desc = "Double coins from kills, wins and map coins", Price = 149 },
+	Lucky = { Id = StoreIds.Lucky or 0, Name = "Lucky Crates", Desc = "2x Godly and 1.5x Legendary chance", Price = 299 },
+	DoubleXP = { Id = StoreIds.DoubleXP or 0, Name = "2x Sword XP", Desc = "Your swords level up twice as fast", Price = 99 },
 }
-Config.PassOrder = { "VIP", "DoubleCoins", "Lucky" }
+Config.PassOrder = { "VIP", "DoubleCoins", "Lucky", "DoubleXP" }
 Config.TestPassesInStudio = false
+
+Config.CoinPacks = {
+	{ Key = "Coins500", Coins = 500, Robux = 25 },
+	{ Key = "Coins1500", Coins = 1500, Robux = 59 },
+	{ Key = "Coins5000", Coins = 5000, Robux = 149, Tag = "POPULAR" },
+	{ Key = "Coins15000", Coins = 15000, Robux = 349, Tag = "BEST VALUE" },
+}
+for _, pack in ipairs(Config.CoinPacks) do
+	pack.ProductId = StoreIds[pack.Key] or 0
+end
+for _, crate in ipairs(Config.Crates) do
+	crate.ProductId = StoreIds["Crate3_" .. crate.Id] or 0
+end
 
 -- Admins ----------------------------------------------------------------------------------------
 Config.Admins = { Usernames = { "abitenvy" }, UserIds = {}, GroupRank = 255 }
@@ -371,7 +393,7 @@ Config.DataStoreName = "Vengeance_v1"
 Config.LeaderboardRefresh = 60
 
 return Config
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">SwordModel</string><ProtectedString name="Source"><![CDATA[-- SwordModel (ModuleScript in ReplicatedStorage)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">SwordModel</string><ProtectedString name="Source"><![CDATA[-- SwordModel (ModuleScript in ReplicatedStorage)
 -- Builds the 3D look of any sword as a "Handle" part, used for the sword in your hand, the
 -- floating swords on the crates and the 3D pictures in the menus.
 --   * Swords with a Model use a real Roblox gear sword (templates in ReplicatedStorage.SwordModels,
@@ -503,9 +525,6 @@ function SwordModel.build(def, scale)
 		light.Range = (if order == 5 then 10 else 6) * scale
 		light.Brightness = if order == 5 then 1.5 else 0.8
 		light.Parent = handle
-		local s = Instance.new("Sparkles")
-		s.SparkleColor = def.Blade
-		s.Parent = handle
 	end
 	if order == 5 then
 		local pe = Instance.new("ParticleEmitter")
@@ -515,7 +534,7 @@ function SwordModel.build(def, scale)
 		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3 * scale), NumberSequenceKeypoint.new(1, 0) })
 		pe.Transparency = NumberSequence.new(0.1, 1)
 		pe.Lifetime = NumberRange.new(0.4, 0.8)
-		pe.Rate = 25
+		pe.Rate = 10
 		pe.Speed = NumberRange.new(0.3, 1)
 		pe.SpreadAngle = Vector2.new(180, 180)
 		pe.Parent = handle
@@ -530,7 +549,7 @@ function SwordModel.uprightCFrame(center, grip, tilt)
 end
 
 return SwordModel
-]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000020"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000010"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
+]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000021"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000011"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
 -- Starts Vengeance: builds the lobby, makes the remotes, forces R6 and wires every module.
 
 local Players = game:GetService("Players")
@@ -561,7 +580,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
@@ -583,7 +602,7 @@ if not lobbyOk then
 end
 -- load the real Roblox sword models, then swap them onto the crate displays
 task.spawn(function()
-	GearLoader.load(15)
+	GearLoader.load(25)
 	Lobby.refreshDisplays()
 end)
 Trading.init(R)
@@ -811,7 +830,7 @@ Players.PlayerRemoving:Connect(function(player)
 	looks[player] = nil
 	Round.looks[player] = nil
 end)
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">Admin</string><ProtectedString name="Source"><![CDATA[-- Admin (ModuleScript under GameServer)
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">Admin</string><ProtectedString name="Source"><![CDATA[-- Admin (ModuleScript under GameServer)
 -- Who is an admin: the game's owner (or top group rank) plus Config.Admins.
 -- Every admin command is checked again here on the server, so a hacked client can't use the panel.
 
@@ -866,7 +885,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Admin
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">AdminCommands</string><ProtectedString name="Source"><![CDATA[-- AdminCommands (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">AdminCommands</string><ProtectedString name="Source"><![CDATA[-- AdminCommands (ModuleScript under GameServer)
 -- Runs the ADMIN panel buttons. Every call checks Admin.isAdmin again.
 
 local Players = game:GetService("Players")
@@ -1002,7 +1021,7 @@ function AdminCommands.run(admin, R, cmd, targetName, value)
 end
 
 return AdminCommands
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">Crates</string><ProtectedString name="Source"><![CDATA[-- Crates (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Crates</string><ProtectedString name="Source"><![CDATA[-- Crates (ModuleScript under GameServer)
 -- Opening a crate: pay its price, roll a rarity (Lucky pass = 2x Godly, 1.5x Legendary), get that sword.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1093,6 +1112,18 @@ function Crates.init(R)
 		if table.find(d.Receipts, info.PurchaseId) then
 			return Enum.ProductPurchaseDecision.PurchaseGranted
 		end
+		for _, pack in ipairs(Config.CoinPacks) do
+			if pack.ProductId ~= 0 and pack.ProductId == info.ProductId then
+				Data.addCoins(player, pack.Coins)
+				table.insert(d.Receipts, info.PurchaseId)
+				while #d.Receipts > 50 do
+					table.remove(d.Receipts, 1)
+				end
+				Data.save(player)
+				R.CoinsBought:FireClient(player, pack.Coins)
+				return Enum.ProductPurchaseDecision.PurchaseGranted
+			end
+		end
 		local crate
 		for _, c in ipairs(Config.Crates) do
 			if c.ProductId ~= 0 and c.ProductId == info.ProductId then
@@ -1114,7 +1145,7 @@ function Crates.init(R)
 end
 
 return Crates
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data (ModuleScript under GameServer)
 -- Saves coins, the sword inventory (every sword has its own level), equipped sword,
 -- kills, wins and time played. Mirrors everything to player attributes for the UI:
 --   Coins, Kills, Wins, Time, Equipped (item id), Inventory (JSON list of {u, s, x, l})
@@ -1319,7 +1350,7 @@ function Data.addXp(player, uid)
 		return 1, false
 	end
 	local before = Config.levelFromXp(it.x)
-	it.x += 1
+	it.x += (player:GetAttribute("Pass_DoubleXP") and 2 or 1)
 	local after = Config.levelFromXp(it.x)
 	mirror(player)
 	return after, after > before
@@ -1445,11 +1476,11 @@ game:BindToClose(function()
 end)
 
 return Data
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">GearLoader</string><ProtectedString name="Source"><![CDATA[-- GearLoader (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">GearLoader</string><ProtectedString name="Source"><![CDATA[-- GearLoader (ModuleScript under GameServer)
 -- Loads the real Roblox gear swords listed in Config.Gear (they're made by Roblox, so any game can
 -- load them) and keeps just their 3D handle as a template in ReplicatedStorage.SwordModels,
 -- with the gear's own grip stored as a "Grip" CFrameValue. Scripts and sounds are thrown away.
--- A gear that fails to load, or loads as the wrong item, is skipped (the classic sword is used).
+-- A gear that fails to load is skipped (that sword falls back to the classic sword).
 
 local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1473,12 +1504,12 @@ local function clean(handle)
 	end
 end
 
-local function loadOne(folder, key, g)
+local function loadOne(folder, key, id)
 	local ok, model = pcall(function()
-		return InsertService:LoadAsset(g.Id)
+		return InsertService:LoadAsset(id)
 	end)
 	if not ok or not model then
-		warn("[GearLoader] couldn't load " .. key .. " (" .. tostring(g.Id) .. "): " .. tostring(model))
+		warn("[GearLoader] couldn't load " .. key .. " (" .. tostring(id) .. "): " .. tostring(model))
 		return
 	end
 	local tool = model:FindFirstChildWhichIsA("Tool", true)
@@ -1488,8 +1519,9 @@ local function loadOne(folder, key, g)
 		model:Destroy()
 		return
 	end
-	if not string.find(string.lower(tool.Name), g.Name, 1, true) then
-		warn("[GearLoader] " .. key .. " loaded as '" .. tool.Name .. "', not a match, skipping")
+	local size = handle.Size
+	if math.max(size.X, size.Y, size.Z) < 1.2 then
+		warn("[GearLoader] " .. key .. " (" .. tool.Name .. ") is too small to be a sword, skipping")
 		model:Destroy()
 		return
 	end
@@ -1529,7 +1561,7 @@ function GearLoader.load(timeout)
 		end)
 	end
 	local t = os.clock()
-	while pending > 0 and os.clock() - t < (timeout or 12) do
+	while pending > 0 and os.clock() - t < (timeout or 25) do
 		task.wait(0.1)
 	end
 	local loaded = #folder:GetChildren()
@@ -1538,7 +1570,7 @@ function GearLoader.load(timeout)
 end
 
 return GearLoader
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000009"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under GameServer)
 -- Every sword has a kill effect, coloured with the sword's colours:
 --   Common = Poof, Uncommon = Sparks, Rare = Shatter,
 --   Legendary = its crate's theme (Lightning, Leaves, Splash, Flame, Freeze, BlackHole, Stars, Ascend),
@@ -1810,7 +1842,7 @@ function KillFx.play(swordDef, character)
 end
 
 return KillFx
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000009"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Leaderboards (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Leaderboards (ModuleScript under GameServer)
 -- Fills the three lobby boards (top WINS, TIME, KILLS) from OrderedDataStores every minute.
 
 local Players = game:GetService("Players")
@@ -1841,7 +1873,8 @@ local function fmt(stat, v)
 		local m = (v % 3600) // 60
 		return if h > 0 then string.format("%dh %dm", h, m) else string.format("%dm", m)
 	end
-	return tostring(v)
+	local str = tostring(v)
+	return (str:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
 end
 
 local function refresh()
@@ -1854,7 +1887,7 @@ local function refresh()
 			for _, e in ipairs(pages:GetCurrentPage()) do
 				local id = tonumber(e.key)
 				if id then
-					table.insert(entries, { name = nameOf(id), value = fmt(stat, e.value) })
+					table.insert(entries, { id = id, name = nameOf(id), value = fmt(stat, e.value) })
 				end
 			end
 			Lobby.setBoard(stat, entries)
@@ -1873,10 +1906,9 @@ function Leaderboards.start()
 end
 
 return Leaderboards
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- Lobby (ModuleScript under GameServer)
--- A dark floating platform with a purple rim and a practice mat in the middle, 4 crate pedestals on each
--- side (a big floating sword with a swirling ring over a glowing pad), three leaderboards under
--- a glowing crown. An invisible wall keeps everyone inside.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- Lobby (ModuleScript under GameServer)
+-- A dark floating platform with a practice mat in the middle, 4 crate chests on each side (the
+-- crate's best sword turning above), and three leaderboards. An invisible wall keeps everyone inside.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1940,7 +1972,7 @@ local function floorText(pos, size, lines)
 		t.Size = UDim2.fromScale(1, l.h)
 		t.Position = UDim2.fromScale(0, y)
 		t.Text = l.text
-		t.Font = Enum.Font.Montserrat
+		t.Font = Enum.Font.BuilderSansExtraBold
 		t.TextScaled = true
 		t.TextColor3 = l.color
 		t.TextTransparency = 0.15
@@ -1950,40 +1982,10 @@ local function floorText(pos, size, lines)
 	return p
 end
 
--- Crown -------------------------------------------------------------------------------------
-local function crown(pos)
-	local m = Instance.new("Model")
-	m.Name = "Crown"
-	m:SetAttribute("Spin", 0.6)
-	m:SetAttribute("Bob", true)
-	m.Parent = folder
-	local gold = Color3.fromRGB(255, 205, 55)
-	local base = part({ Name = "Band", Shape = Enum.PartType.Cylinder, Size = Vector3.new(2.2, 8, 8), CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), Color = gold, Material = Enum.Material.Neon }, m)
-	m.PrimaryPart = base
-	for i = 0, 4 do
-		local a = i / 5 * math.pi * 2
-		local off = Vector3.new(math.cos(a) * 3.4, 2.4, math.sin(a) * 3.4)
-		part({ Name = "Point", Size = Vector3.new(1.6, 3, 1.6), CFrame = CFrame.new(pos + off) * CFrame.Angles(0, -a, math.rad(45)), Color = gold, Material = Enum.Material.Neon }, m)
-		part({ Name = "Gem", Shape = Enum.PartType.Ball, Size = Vector3.new(1.2, 1.2, 1.2), CFrame = CFrame.new(pos + off + Vector3.new(0, 1.9, 0)), Color = Color3.fromRGB(255, 240, 170), Material = Enum.Material.Neon }, m)
-	end
-	local l = Instance.new("PointLight")
-	l.Color = gold
-	l.Range = 30
-	l.Brightness = 2
-	l.Parent = base
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	pe.Color = ColorSequence.new(gold)
-	pe.LightEmission = 1
-	pe.Rate = 10
-	pe.Lifetime = NumberRange.new(1, 2)
-	pe.Speed = NumberRange.new(1, 2)
-	pe.SpreadAngle = Vector2.new(180, 180)
-	pe.Size = NumberSequence.new(0.5, 0)
-	pe.Parent = base
-end
-
 -- Leaderboards --------------------------------------------------------------------------------
+-- A dark board: title, then 10 rows (rank, headshot, name, value). Top 3 ranks are gold/silver/bronze.
+local RANK = { Color3.fromRGB(242, 192, 78), Color3.fromRGB(200, 205, 215), Color3.fromRGB(214, 140, 90) }
+
 function Lobby.setBoard(stat, entries)
 	local b = Lobby.Boards[stat]
 	if not b then
@@ -1991,39 +1993,65 @@ function Lobby.setBoard(stat, entries)
 	end
 	for i, row in ipairs(b.rows) do
 		local e = entries[i]
-		row.Text = if e then string.format('#%d  <font color="#ffffff">%s</font>  <font color="#8fb4ff">%s</font>', i, e.name, e.value) else string.format('#%d  <font color="#5a6290">---</font>', i)
+		row.name.Text = if e then e.name else "—"
+		row.name.TextTransparency = if e then 0 else 0.6
+		row.value.Text = if e then e.value else ""
+		row.face.Image = if e and e.id then ("rbxthumb://type=AvatarHeadShot&id=" .. e.id .. "&w=48&h=48") else ""
+		row.face.BackgroundTransparency = if e then 0 else 0.6
 	end
 end
 
 local function board(pos, stat, title, color)
-	local p = part({ Name = stat .. "Board", Size = Vector3.new(14, 20, 0.6), CFrame = CFrame.new(pos + Vector3.new(0, 12, 0)), Color = Color3.fromRGB(28, 36, 78) })
-	part({ Name = "Post", Size = Vector3.new(1, 2, 1), CFrame = CFrame.new(pos + Vector3.new(0, 1, 0)), Color = Color3.fromRGB(28, 36, 78) })
+	local slab = Color3.fromRGB(20, 21, 26)
+	local p = part({ Name = stat .. "Board", Size = Vector3.new(13, 18, 0.5), CFrame = CFrame.new(pos + Vector3.new(0, 11, 0)), Color = slab, Material = Enum.Material.SmoothPlastic })
+	part({ Name = "Accent", Size = Vector3.new(13, 0.25, 0.55), CFrame = CFrame.new(pos + Vector3.new(0, 20.1, 0)), Color = color, Material = Enum.Material.Neon })
+	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = CFrame.new(pos + Vector3.new(-4.5, 1, 0)), Color = slab })
+	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = CFrame.new(pos + Vector3.new(4.5, 1, 0)), Color = slab })
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Back
-	sg.CanvasSize = Vector2.new(350, 500)
+	sg.CanvasSize = Vector2.new(390, 540)
 	sg.LightInfluence = 0
 	sg.Parent = p
-	local function label(text, y, h, c, font, xa, stroke)
-		local t = Instance.new("TextLabel")
-		t.BackgroundTransparency = 1
-		t.Size = UDim2.new(1, -36, 0, h)
-		t.Position = UDim2.new(0, 18, 0, y)
-		t.Text = text
-		t.TextColor3 = c
-		t.Font = font
-		t.TextScaled = true
-		t.TextXAlignment = xa or Enum.TextXAlignment.Center
-		t.TextStrokeTransparency = stroke or 1
-		t.Parent = sg
-		return t
+	local function text(parent, t, props)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Text = t
+		l.TextScaled = true
+		l.Font = Enum.Font.BuilderSansBold
+		l.TextColor3 = Color3.fromRGB(238, 239, 242)
+		for k, v in pairs(props) do
+			(l :: any)[k] = v
+		end
+		l.Parent = parent
+		return l
 	end
-	label("top", 8, 36, Color3.new(1, 1, 1), Enum.Font.FredokaOne, nil, 0.4)
-	label(title, 40, 62, color, Enum.Font.FredokaOne, nil, 0)
+	text(sg, title, { Size = UDim2.new(1, -40, 0, 44), Position = UDim2.new(0, 20, 0, 18), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Left })
+	text(sg, "Top 10 · all time", { Size = UDim2.new(1, -40, 0, 20), Position = UDim2.new(0, 20, 0, 62), Font = Enum.Font.BuilderSansMedium, TextColor3 = Color3.fromRGB(141, 146, 158), TextXAlignment = Enum.TextXAlignment.Left })
 	local rows = {}
 	for i = 1, 10 do
-		local rankColor = if i == 1 then Color3.fromRGB(255, 205, 55) elseif i == 2 then Color3.fromRGB(210, 215, 230) elseif i == 3 then Color3.fromRGB(230, 140, 80) else Color3.fromRGB(150, 160, 200)
-		rows[i] = label("", 116 + (i - 1) * 37, 28, rankColor, Enum.Font.GothamBold, Enum.TextXAlignment.Left)
-		rows[i].RichText = true
+		local r = Instance.new("Frame")
+		r.BorderSizePixel = 0
+		r.BackgroundColor3 = Color3.new(1, 1, 1)
+		r.BackgroundTransparency = if i % 2 == 1 then 0.965 else 1
+		r.Size = UDim2.new(1, -24, 0, 42)
+		r.Position = UDim2.new(0, 12, 0, 96 + (i - 1) * 43)
+		r.Parent = sg
+		local rc = Instance.new("UICorner")
+		rc.CornerRadius = UDim.new(0, 8)
+		rc.Parent = r
+		text(r, tostring(i), { Size = UDim2.new(0, 30, 0, 22), Position = UDim2.new(0, 6, 0.5, -11), Font = Enum.Font.BuilderSansExtraBold, TextColor3 = RANK[i] or Color3.fromRGB(141, 146, 158) })
+		local face = Instance.new("ImageLabel")
+		face.BorderSizePixel = 0
+		face.BackgroundColor3 = Color3.fromRGB(40, 43, 51)
+		face.Size = UDim2.new(0, 30, 0, 30)
+		face.Position = UDim2.new(0, 42, 0.5, -15)
+		face.Parent = r
+		local fc = Instance.new("UICorner")
+		fc.CornerRadius = UDim.new(1, 0)
+		fc.Parent = face
+		local name = text(r, "", { Size = UDim2.new(1, -190, 0, 20), Position = UDim2.new(0, 82, 0.5, -10), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd })
+		local value = text(r, "", { Size = UDim2.new(0, 96, 0, 20), Position = UDim2.new(1, -106, 0.5, -10), TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.BuilderSansExtraBold, TextColor3 = color })
+		rows[i] = { name = name, value = value, face = face }
 	end
 	Lobby.Boards[stat] = { rows = rows }
 	Lobby.setBoard(stat, {})
@@ -2038,7 +2066,7 @@ local function makeDisplay(entry)
 	end
 	local holder = Instance.new("Model")
 	holder.Name = "Display"
-	holder:SetAttribute("Spin", 0.8)
+	holder:SetAttribute("Spin", 0.45)
 	holder:SetAttribute("Bob", true)
 	holder.Parent = folder
 	local handle, grip = SwordModel.build(entry.def, entry.scale)
@@ -2063,137 +2091,91 @@ function Lobby.refreshDisplays()
 	end
 end
 
-local function billboard(parent, lines, offset, size)
+-- a small floating card: crate name and price
+local function crateCard(parent, crate)
 	local bb = Instance.new("BillboardGui")
-	bb.Size = size
-	bb.StudsOffset = offset
-	bb.MaxDistance = 90
+	bb.Size = UDim2.new(7, 0, 1.9, 0)
+	bb.StudsOffset = Vector3.new(0, 4.2, 0)
+	bb.MaxDistance = 80
 	bb.LightInfluence = 0
 	bb.Parent = parent
-	local y = 0
-	for _, l in ipairs(lines) do
-		local t = Instance.new("TextLabel")
-		t.BackgroundTransparency = 1
-		t.Size = UDim2.fromScale(1, l.h)
-		t.Position = UDim2.fromScale(0, y)
-		t.Text = l.text
-		t.Font = l.font or Enum.Font.Montserrat
-		t.TextScaled = true
-		t.TextColor3 = l.color
-		t.TextStrokeTransparency = 0.5
-		t.Parent = bb
-		y += l.h
+	local card = Instance.new("Frame")
+	card.BorderSizePixel = 0
+	card.Size = UDim2.fromScale(1, 1)
+	card.BackgroundColor3 = Color3.fromRGB(17, 18, 22)
+	card.BackgroundTransparency = 0.15
+	card.Parent = bb
+	local cc = Instance.new("UICorner")
+	cc.CornerRadius = UDim.new(0.18, 0)
+	cc.Parent = card
+	local bar = Instance.new("Frame")
+	bar.BorderSizePixel = 0
+	bar.BackgroundColor3 = crate.Color
+	bar.Size = UDim2.new(0.035, 0, 0.6, 0)
+	bar.Position = UDim2.new(0.05, 0, 0.2, 0)
+	bar.Parent = card
+	local bc = Instance.new("UICorner")
+	bc.CornerRadius = UDim.new(1, 0)
+	bc.Parent = bar
+	local function line(t, y, h, color, font)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.new(0.8, 0, h, 0)
+		l.Position = UDim2.new(0.13, 0, y, 0)
+		l.Text = t
+		l.TextScaled = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.Font = font
+		l.TextColor3 = color
+		l.Parent = card
 	end
+	line(crate.Name, 0.14, 0.42, Color3.fromRGB(238, 239, 242), Enum.Font.BuilderSansExtraBold)
+	line(string.format("%d coins", crate.Price), 0.56, 0.3, Color3.fromRGB(242, 192, 78), Enum.Font.BuilderSansBold)
 	return bb
 end
 
--- a chest: dark body with glowing trim, a lid propped open and light pouring out
+-- a wooden chest with iron bands, a rounded lid and a gem lock in the crate's colour
 local function chest(pos, color)
-	local dark = Color3.fromRGB(30, 28, 44)
-	local body = part({ Name = "Chest", Size = Vector3.new(5, 3, 3.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.5, 0)), Color = dark, Material = Enum.Material.SmoothPlastic })
-	-- glowing trim on the edges
-	for _, e in ipairs({
-		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, 1.45, 1.8) },
-		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, 1.45, -1.8) },
-		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, -1.45, 1.8) },
-		{ Vector3.new(5.1, 0.25, 0.25), Vector3.new(0, -1.45, -1.8) },
-		{ Vector3.new(0.25, 3, 0.25), Vector3.new(2.5, 0, 1.8) },
-		{ Vector3.new(0.25, 3, 0.25), Vector3.new(-2.5, 0, 1.8) },
-		{ Vector3.new(0.25, 3, 0.25), Vector3.new(2.5, 0, -1.8) },
-		{ Vector3.new(0.25, 3, 0.25), Vector3.new(-2.5, 0, -1.8) },
-		{ Vector3.new(0.25, 0.25, 3.6), Vector3.new(2.5, 1.45, 0) },
-		{ Vector3.new(0.25, 0.25, 3.6), Vector3.new(-2.5, 1.45, 0) },
-	}) do
-		part({ Name = "Trim", Size = e[1], CFrame = body.CFrame * CFrame.new(e[2]), Color = color, Material = Enum.Material.Neon })
+	local wood = Color3.fromRGB(110, 72, 42)
+	local iron = Color3.fromRGB(58, 60, 66)
+	local body = part({ Name = "Chest", Size = Vector3.new(5, 2.8, 3.4), CFrame = CFrame.new(pos + Vector3.new(0, 1.4, 0)), Color = wood, Material = Enum.Material.WoodPlanks })
+	local lid = part({ Name = "Lid", Shape = Enum.PartType.Cylinder, Size = Vector3.new(5, 3.4, 3.4), CFrame = body.CFrame * CFrame.new(0, 1.4, 0), Color = wood, Material = Enum.Material.WoodPlanks })
+	local _ = lid
+	for _, x in ipairs({ -1.9, 1.9 }) do
+		part({ Name = "Band", Size = Vector3.new(0.4, 2.9, 3.5), CFrame = body.CFrame * CFrame.new(x, 0, 0), Color = iron, Material = Enum.Material.Metal })
+		part({ Name = "LidBand", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, 3.55, 3.55), CFrame = body.CFrame * CFrame.new(x, 1.4, 0), Color = iron, Material = Enum.Material.Metal })
 	end
-	-- lock plate on the front
-	part({ Name = "Lock", Size = Vector3.new(0.8, 1, 0.2), CFrame = body.CFrame * CFrame.new(0, 0.6, 1.85), Color = color, Material = Enum.Material.Neon })
-	-- lid hinged at the back, propped open
-	local hinge = body.CFrame * CFrame.new(0, 1.5, -1.8)
-	part({ Name = "Lid", Size = Vector3.new(5.2, 0.5, 3.8), CFrame = hinge * CFrame.Angles(math.rad(-55), 0, 0) * CFrame.new(0, 0.25, 1.9), Color = dark, Material = Enum.Material.SmoothPlastic })
-	part({ Name = "LidTrim", Size = Vector3.new(5.3, 0.2, 0.25), CFrame = hinge * CFrame.Angles(math.rad(-55), 0, 0) * CFrame.new(0, 0.25, 3.8), Color = color, Material = Enum.Material.Neon })
-	-- light pouring out
-	local glow = part({ Name = "Glow", Size = Vector3.new(4.4, 0.1, 3), CFrame = body.CFrame * CFrame.new(0, 1.46, 0), Color = color, Material = Enum.Material.Neon })
-	local beam = part({ Name = "LightBeam", Shape = Enum.PartType.Cylinder, Size = Vector3.new(9, 3.2, 3.2), CFrame = CFrame.new(pos + Vector3.new(0, 7.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = color, Material = Enum.Material.Neon, Transparency = 0.88, CanCollide = false })
-	beam.CanQuery = false
-	beam.CastShadow = false
+	part({ Name = "Rim", Size = Vector3.new(5.05, 0.3, 3.5), CFrame = body.CFrame * CFrame.new(0, 1.35, 0), Color = iron, Material = Enum.Material.Metal })
+	part({ Name = "LockPlate", Size = Vector3.new(1, 1.2, 0.2), CFrame = body.CFrame * CFrame.new(0, 0.9, 1.75), Color = iron, Material = Enum.Material.Metal })
+	local gem = part({ Name = "Gem", Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), CFrame = body.CFrame * CFrame.new(0, 0.95, 1.86), Color = color, Material = Enum.Material.Neon })
 	local l = Instance.new("PointLight")
 	l.Color = color
-	l.Range = 14
-	l.Brightness = 2
-	l.Parent = glow
+	l.Range = 8
+	l.Brightness = 1
+	l.Parent = gem
 	return body
-end
-
-local function orbit(center, color, radius, tilt, speed)
-	local m = Instance.new("Model")
-	m.Name = "Orbit"
-	m:SetAttribute("Spin", speed)
-	m.Parent = folder
-	local pivot = part({ Name = "Pivot", Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CanCollide = false, CFrame = CFrame.new(center) }, m)
-	pivot.CanQuery = false
-	m.PrimaryPart = pivot
-	local bit = part({ Name = "Bit", Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CanCollide = false, CFrame = CFrame.new(center) * CFrame.Angles(tilt, 0, 0) * CFrame.new(radius, 0, 0) }, m)
-	bit.CanQuery = false
-	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, 0.25, 0)
-	a0.Parent = bit
-	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -0.25, 0)
-	a1.Parent = bit
-	local trail = Instance.new("Trail")
-	trail.Attachment0 = a0
-	trail.Attachment1 = a1
-	trail.Lifetime = 0.9
-	trail.LightEmission = 1
-	trail.Color = ColorSequence.new(color)
-	trail.Transparency = NumberSequence.new(0, 1)
-	trail.WidthScale = NumberSequence.new(1, 0.2)
-	trail.Parent = bit
 end
 
 local function pedestal(pos, crate)
 	local godly = Config.getSword(crate.Id .. "_Godly")
-	-- round stone base with a glowing ring
-	local base = part({ Name = "Base", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, 9, 9), CFrame = CFrame.new(pos + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(34, 32, 50), Material = Enum.Material.SmoothPlastic })
-	part({ Name = "BaseRing", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 9.6, 9.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.1 })
-	local pad = part({ Name = crate.Id .. "Pad", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 13, 13), CFrame = CFrame.new(pos + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.65 })
-	local top = pos + Vector3.new(0, 1.2, 0)
+	local stone = Color3.fromRGB(46, 48, 56)
+	part({ Name = "Plinth", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, 8.5, 8.5), CFrame = CFrame.new(pos + Vector3.new(0, 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = stone, Material = Enum.Material.Slate })
+	part({ Name = "PlinthTop", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 7.6, 7.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.05, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(60, 63, 72), Material = Enum.Material.Slate })
+	part({ Name = "Inlay", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 8.6, 8.6), CFrame = CFrame.new(pos + Vector3.new(0, 0.85, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.2 })
+	local top = pos + Vector3.new(0, 1.15, 0)
 	local body = chest(top, crate.Color)
-	-- the crate's godly sword floating above, with swirling rings
-	local center = top + Vector3.new(0, 8.5, 0)
-	bigSword(godly, center, 1.6)
-	orbit(center + Vector3.new(0, -2.5, 0), godly.Blade, 2.6, 0, 4.5)
-	orbit(center + Vector3.new(0, -3, 0), godly.Guard, 3, 0, -3.5)
-	local sparkle = part({ Name = "Sparkle", Size = Vector3.new(4, 0.2, 3), CFrame = CFrame.new(top + Vector3.new(0, 3, 0)), Transparency = 1, CanCollide = false })
-	sparkle.CanQuery = false
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	pe.Color = ColorSequence.new(crate.Color, godly.Blade)
-	pe.LightEmission = 1
-	pe.Rate = 16
-	pe.Lifetime = NumberRange.new(1, 1.8)
-	pe.Speed = NumberRange.new(2, 4)
-	pe.EmissionDirection = Enum.NormalId.Top
-	pe.Size = NumberSequence.new(0.35, 0)
-	pe.Parent = sparkle
-	local _ = base
-
-	billboard(body, {
-		{ text = string.upper(crate.Name), h = 0.45, color = Color3.new(1, 1, 1) },
-		{ text = "$" .. crate.Price, h = 0.33, color = Color3.fromRGB(120, 255, 130) },
-		{ text = "GODLY 1.5%", h = 0.22, color = Config.Rarities.Godly.Color, font = Enum.Font.GothamBold },
-	}, Vector3.new(0, 15, 0), UDim2.new(9, 0, 3.4, 0))
+	-- the crate's best sword, slowly turning above the chest
+	bigSword(godly, top + Vector3.new(0, 9, 0), 1.4)
+	crateCard(body, crate)
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open"
-	prompt.ObjectText = crate.Name .. "  $" .. crate.Price
+	prompt.ObjectText = crate.Name
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt:SetAttribute("CrateId", crate.Id)
 	prompt.Parent = body
-	local _2 = pad
 end
 
 function Lobby.build()
@@ -2245,10 +2227,9 @@ function Lobby.build()
 	end)
 
 	guard("leaderboards", function()
-		board(Vector3.new(-15.5, 0.2, -46), "Wins", "WINS", Color3.fromRGB(255, 200, 40))
-		board(Vector3.new(0, 0.2, -46), "Time", "TIME", Color3.fromRGB(70, 130, 255))
-		board(Vector3.new(15.5, 0.2, -46), "Kills", "KILLS", Color3.fromRGB(255, 60, 60))
-		crown(Vector3.new(0, 29, -46))
+		board(Vector3.new(-15, 0.2, -46), "Wins", "Wins", Color3.fromRGB(242, 192, 78))
+		board(Vector3.new(0, 0.2, -46), "Time", "Time played", Color3.fromRGB(92, 140, 255))
+		board(Vector3.new(15, 0.2, -46), "Kills", "Kills", Color3.fromRGB(226, 52, 74))
 	end)
 
 	guard("crates", function()
@@ -2308,7 +2289,7 @@ function Lobby.build()
 end
 
 return Lobby
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Maps</string><ProtectedString name="Source"><![CDATA[-- Maps (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Maps</string><ProtectedString name="Source"><![CDATA[-- Maps (ModuleScript under GameServer)
 -- Six big maps built from real Roblox terrain (grass, sand, water, rock, snow, lava rock) plus
 -- detailed props, created when a round starts and wiped when it ends:
 -- Beach, Castle, Volcano, Snowy Peaks, Sky City, Jungle Temple. All are daytime and bright.
@@ -3201,7 +3182,7 @@ function Maps.resetLighting()
 end
 
 return Maps
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Passes</string><ProtectedString name="Source"><![CDATA[-- Passes (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Passes</string><ProtectedString name="Source"><![CDATA[-- Passes (ModuleScript under GameServer)
 -- Game pass ownership, mirrored to attributes ("Pass_VIP" = true) so the client can read it.
 -- Admins own every pass.
 
@@ -3284,7 +3265,7 @@ function Passes.applyCharacter(player, character)
 	t.Size = UDim2.fromScale(1, 1)
 	t.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
 	t.Text = "VIP"
-	t.Font = Enum.Font.GothamBlack
+	t.Font = Enum.Font.BuilderSansExtraBold
 	t.TextScaled = true
 	t.TextColor3 = Color3.fromRGB(40, 25, 0)
 	t.Parent = tag
@@ -3309,7 +3290,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Passes
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
 -- The game loop:  Waiting (not enough players) -> Voting (mode + map) -> "X Starting In"
 --   -> teleport to the map -> 10 s Grace Period (no damage, grab coins) -> Fighting -> winner -> back to lobby.
 -- Modes: Forced To Fight (FFA + a storm that 1-taps you), Teams (Red/Blue), FFA, Duos (teams of 2).
@@ -3697,7 +3678,7 @@ local function spawnCoin()
 		t.BackgroundTransparency = 1
 		t.Size = UDim2.fromScale(1, 1)
 		t.Text = "$"
-		t.Font = Enum.Font.GothamBlack
+		t.Font = Enum.Font.BuilderSansExtraBold
 		t.TextScaled = true
 		t.TextColor3 = Color3.fromRGB(255, 225, 120)
 		t.Parent = sg
@@ -4072,7 +4053,7 @@ end
 
 local _ = Debris
 return Round
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
 -- Builds the sword Tool and runs classic Roblox sword combat on the server:
 -- click = slash (10), click twice fast = lunge (30, small hop, blade points forward).
 -- Every sword fights the same; only the look and kill effect change.
@@ -4334,7 +4315,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Swords
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000010"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
 -- Send a trade request from a player's profile -> they accept -> both add swords ->
 -- both press READY -> 3 second countdown -> swords swap. Any change resets READY.
 -- Only works in the lobby. The Classic Sword can't be traded.
@@ -4527,7 +4508,7 @@ function Trading.init(remotes)
 end
 
 return Trading
-]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000022"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000021"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000001B"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000023"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000022"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000001C"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
 -- HUD: round status, INVENTORY / CRATES / SHOP buttons, money, player list, kill feed,
 -- voting, announcements, damage numbers, spectating, the mobile LUNGE button,
 -- spinning crate swords and coins, teammate outlines and VIP / ADMIN chat tags.
@@ -4555,7 +4536,7 @@ local AdminPanel = require(script:WaitForChild("AdminPanel"))
 local player = Players.LocalPlayer
 local folder = ReplicatedStorage:WaitForChild("Remotes")
 local remotes = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult", "CoinsBought" }) do
 	remotes[name] = folder:WaitForChild(name)
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")
@@ -4591,13 +4572,16 @@ local function toast(text, color)
 		TextColor3 = color or Ui.Colors.Text,
 		Parent = toasts,
 	})
-	Ui.corner(t, 10)
-	Ui.stroke(t, color or Ui.Colors.Stroke, 1.5)
+	Ui.corner(t, 8)
+	Ui.stroke(t)
 	task.delay(3, function()
 		t:Destroy()
 	end)
 end
 remotes.Notify.OnClientEvent:Connect(toast)
+remotes.CoinsBought.OnClientEvent:Connect(function(amount)
+	toast("+" .. tostring(amount) .. " coins. Thanks for the support!", Ui.Colors.Gold)
+end)
 remotes.Coins.OnClientEvent:Connect(function(amount, reason)
 	toast("+$" .. amount .. "  " .. (reason or ""), Color3.fromRGB(120, 255, 120))
 end)
@@ -4611,31 +4595,32 @@ PlayerList.build(root, remotes)
 TradeUi.build(root, remotes, toast)
 
 -- Top bar: square icon buttons ---------------------------------------------------------------------
-local NAVY = Color3.fromRGB(28, 36, 78)
+local NAVY = Ui.Colors.Panel
 local topBar = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.new(0, 400, 0, 50), Parent = root })
 Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = topBar })
 local function iconButton(parent, order, draw, onClick)
-	local b = Ui.button(parent, "", NAVY, { Size = UDim2.new(0, 50, 0, 50), LayoutOrder = order }, onClick)
-	b.BackgroundTransparency = 0.05
+	local b = Ui.button(parent, "", NAVY, { Size = UDim2.new(0, 46, 0, 46), LayoutOrder = order }, onClick)
+	b.BackgroundTransparency = 0.12
 	local c = b:FindFirstChildOfClass("UICorner")
 	if c then
-		c.CornerRadius = UDim.new(0, 12)
+		c.CornerRadius = UDim.new(0, 10)
 	end
+	Ui.stroke(b)
 	draw(b)
 	return b
 end
 iconButton(topBar, 1, function(b)
-	Glyphs.swords(b, 26, Color3.new(1, 1, 1))
+	Glyphs.swords(b, 22, Ui.Colors.Text)
 end, function()
 	Ui.toggle(inventory)
 end)
 iconButton(topBar, 2, function(b)
-	Glyphs.crate(b, 26, Color3.new(1, 1, 1))
+	Glyphs.crate(b, 22, Ui.Colors.Text)
 end, function()
 	Ui.toggle(crates)
 end)
 iconButton(topBar, 3, function(b)
-	Glyphs.bag(b, 26, Color3.new(1, 1, 1))
+	Glyphs.bag(b, 22, Ui.Colors.Text)
 end, function()
 	Ui.toggle(shop)
 end)
@@ -4643,15 +4628,19 @@ local admin
 local function setupAdmin()
 	if player:GetAttribute("IsAdmin") and not admin then
 		admin = AdminPanel.build(root, remotes)
-		local b = Ui.button(root, "ADMIN", Color3.fromRGB(150, 35, 45), {
+		local b = Ui.button(root, "Admin", Ui.Colors.Panel, {
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new(0, 12, 1, -290),
-			Size = UDim2.new(0, 80, 0, 38),
-			Font = Enum.Font.Montserrat,
+			Size = UDim2.new(0, 76, 0, 34),
+			BackgroundTransparency = 0.12,
+			TextScaled = false,
+			TextSize = 16,
+			Font = Enum.Font.BuilderSansBold,
+			TextColor3 = Ui.Colors.Accent,
 		}, function()
 			Ui.toggle(admin)
 		end)
-		Ui.stroke(b, Color3.fromRGB(255, 110, 120), 1.5)
+		Ui.stroke(b)
 	end
 end
 setupAdmin()
@@ -4660,16 +4649,16 @@ player:GetAttributeChangedSignal("IsAdmin"):Connect(setupAdmin)
 -- Autoclicker (top right, next to the money) --------------------------------------------------------
 local autoOn = false
 local autoButton = iconButton(root, 0, function(b)
-	Glyphs.cursor(b, 26, Color3.new(1, 1, 1))
+	Glyphs.cursor(b, 22, Ui.Colors.Text)
 end, nil)
 autoButton.AnchorPoint = Vector2.new(1, 0)
-autoButton.Position = UDim2.new(1, -152, 0, 10)
-local autoStroke = Ui.stroke(autoButton, Color3.fromRGB(70, 220, 120), 2)
+autoButton.Position = UDim2.new(1, -140, 0, 10)
+local autoStroke = Ui.stroke(autoButton, Ui.Colors.Green, 1.5)
 autoStroke.Enabled = false
 autoButton.Activated:Connect(function()
 	autoOn = not autoOn
 	autoStroke.Enabled = autoOn
-	autoButton.BackgroundColor3 = if autoOn then Color3.fromRGB(30, 90, 60) else NAVY
+	autoButton.BackgroundColor3 = if autoOn then Color3.fromRGB(22, 54, 38) else NAVY
 	toast(if autoOn then "Autoclicker ON" else "Autoclicker OFF", if autoOn then Ui.Colors.Green else Ui.Colors.Dim)
 end)
 task.spawn(function()
@@ -4686,18 +4675,23 @@ task.spawn(function()
 end)
 
 -- Money (top right) ---------------------------------------------------------------------------------
-local money = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.new(0, 130, 0, 50), BackgroundColor3 = NAVY, Parent = root })
-Ui.corner(money, 12)
-local moneyText = Ui.text(money, "$0", { Size = UDim2.new(1, -20, 1, -20), Position = UDim2.new(0, 10, 0, 10), Font = Enum.Font.Montserrat, TextColor3 = Color3.new(1, 1, 1) })
+local money = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.new(0, 118, 0, 46), BackgroundColor3 = NAVY, BackgroundTransparency = 0.12, Parent = root })
+Ui.corner(money, 10)
+Ui.stroke(money)
+local coinDot = Ui.make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.new(0, 16, 0, 16), BackgroundColor3 = Ui.Colors.Gold, Parent = money })
+Ui.corner(coinDot, 8)
+Ui.make("UIStroke", { Color = Color3.fromRGB(170, 120, 30), Thickness = 2, Parent = coinDot })
+local moneyText = Ui.text(money, "0", { Size = UDim2.new(1, -46, 0, 24), Position = UDim2.new(0, 36, 0.5, -12), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.BuilderSansExtraBold, TextColor3 = Ui.Colors.Text })
 local function updateMoney()
-	moneyText.Text = "$" .. tostring(player:GetAttribute("Coins") or 0)
+	local n = tostring(player:GetAttribute("Coins") or 0)
+	moneyText.Text = n:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
 end
 updateMoney()
 player:GetAttributeChangedSignal("Coins"):Connect(updateMoney)
 
 -- Round status (top centre, under the buttons) ----------------------------------------------------------
-local title = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 72), Size = UDim2.new(0, 600, 0, 42), Font = Enum.Font.Montserrat, TextStrokeTransparency = 0.7 })
-local sub = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 114), Size = UDim2.new(0, 400, 0, 20), Font = Enum.Font.Montserrat, TextColor3 = Color3.fromRGB(255, 150, 50) })
+local title = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 72), Size = UDim2.new(0, 600, 0, 42), Font = Enum.Font.BuilderSansExtraBold, TextStrokeTransparency = 0.7 })
+local sub = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 114), Size = UDim2.new(0, 400, 0, 20), Font = Enum.Font.BuilderSansExtraBold, TextColor3 = Color3.fromRGB(255, 150, 50) })
 local function updateStatus()
 	title.Text = GameState:GetAttribute("Title") or ""
 	local s = GameState:GetAttribute("Sub") or ""
@@ -4721,7 +4715,7 @@ task.spawn(function()
 end)
 
 -- Announcement (bottom) ------------------------------------------------------------------------------------
-local announce = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -170), Size = UDim2.new(0, 760, 0, 40), Font = Enum.Font.Montserrat, TextStrokeTransparency = 0.6, Visible = false })
+local announce = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -170), Size = UDim2.new(0, 760, 0, 40), Font = Enum.Font.BuilderSansExtraBold, TextStrokeTransparency = 0.6, Visible = false })
 local announceId = 0
 remotes.Announce.OnClientEvent:Connect(function(text)
 	announceId += 1
@@ -4736,8 +4730,8 @@ remotes.Announce.OnClientEvent:Connect(function(text)
 end)
 
 -- Big centre text ---------------------------------------------------------------------------------------------
-local bigText = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.new(0, 760, 0, 64), Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.3, Visible = false })
-local bigSub = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.4, 46), Size = UDim2.new(0, 600, 0, 24), Font = Enum.Font.GothamBold, TextStrokeTransparency = 0.4, Visible = false })
+local bigText = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.new(0, 760, 0, 64), Font = Enum.Font.BuilderSansExtraBold, TextStrokeTransparency = 0.3, Visible = false })
+local bigSub = Ui.text(root, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.4, 46), Size = UDim2.new(0, 600, 0, 24), Font = Enum.Font.BuilderSansBold, TextStrokeTransparency = 0.4, Visible = false })
 local bigScale = Ui.make("UIScale", { Parent = bigText })
 local bigId = 0
 remotes.Big.OnClientEvent:Connect(function(text, color, s)
@@ -4769,7 +4763,7 @@ remotes.Feed.OnClientEvent:Connect(function(killer, victim, sword, rarity)
 	local text = if killer == "" then string.format("<b>%s</b> %s", victim, sword) else string.format('<b>%s</b> <font color="%s">[%s]</font> <b>%s</b>', killer, hex, sword, victim)
 	local row = Ui.make("Frame", { Size = UDim2.new(1, 0, 0, 24), BackgroundColor3 = if killer == player.Name or victim == player.Name then Color3.fromRGB(70, 55, 15) else Ui.Colors.Panel, BackgroundTransparency = 0.3, LayoutOrder = feedN, Parent = feed })
 	Ui.corner(row, 8)
-	Ui.text(row, text, { RichText = true, Size = UDim2.new(1, -12, 1, -6), Position = UDim2.new(0, 6, 0, 3), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.Gotham })
+	Ui.text(row, text, { RichText = true, Size = UDim2.new(1, -12, 1, -6), Position = UDim2.new(0, 6, 0, 3), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.BuilderSansMedium })
 	local list = {}
 	for _, c in ipairs(feed:GetChildren()) do
 		if c:IsA("Frame") then
@@ -4805,7 +4799,7 @@ local function floatText(position, text, color)
 	bb.AlwaysOnTop = true
 	bb.Adornee = anchor
 	bb.Parent = anchor
-	local t = Ui.text(bb, text, { Size = UDim2.fromScale(1, 1), Font = Enum.Font.GothamBlack, TextColor3 = color, TextStrokeTransparency = 0.2 })
+	local t = Ui.text(bb, text, { Size = UDim2.fromScale(1, 1), Font = Enum.Font.BuilderSansExtraBold, TextColor3 = color, TextStrokeTransparency = 0.2 })
 	TweenService:Create(bb, TweenInfo.new(0.8), { StudsOffset = Vector3.new(0, 2.5, 0) }):Play()
 	TweenService:Create(t, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	Debris:AddItem(anchor, 0.9)
@@ -4828,7 +4822,7 @@ end)
 local spectating = nil
 local specBar = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -100), Size = UDim2.new(0, 360, 0, 50), BackgroundColor3 = Ui.Colors.Panel, BackgroundTransparency = 0.1, Visible = false, Parent = root })
 Ui.corner(specBar, 12)
-local specName = Ui.text(specBar, "", { Size = UDim2.new(1, -120, 1, -16), Position = UDim2.new(0, 60, 0, 8), Font = Enum.Font.GothamBlack })
+local specName = Ui.text(specBar, "", { Size = UDim2.new(1, -120, 1, -16), Position = UDim2.new(0, 60, 0, 8), Font = Enum.Font.BuilderSansExtraBold })
 local function aliveList()
 	local list = {}
 	for _, p in ipairs(Players:GetPlayers()) do
@@ -5035,7 +5029,7 @@ end
 task.delay(2, function()
 	toast("Welcome to " .. Config.GameName .. "! Open crates with coins and win rounds.", Ui.Colors.Gold)
 end)
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
 -- Only shown to admins. The server checks every command again.
 
 local Players = game:GetService("Players")
@@ -5129,7 +5123,7 @@ function AdminPanel.build(gui, remotes)
 end
 
 return AdminPanel
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
 -- The CRATES window (also opened from the chests in the lobby): the 5 swords inside with their
 -- real 3D pictures and chances, BUY 1 / BUY 3, a spinning reel for one and a reveal for three.
 
@@ -5146,8 +5140,8 @@ local Icons = require(script.Parent:WaitForChild("Icons"))
 local CrateUi = {}
 
 local player = Players.LocalPlayer
-local BLUE = Color3.fromRGB(55, 115, 255)
-local RED = Color3.fromRGB(235, 65, 75)
+local BLUE = Color3.fromRGB(58, 98, 210)
+local RED = Ui.Colors.Green -- Robux buttons are green
 
 local function chance(r)
 	local c = Config.Rarities[r].Chance
@@ -5179,7 +5173,7 @@ local function pill(parent, text, color, pos, size)
 		Size = size,
 		BackgroundColor3 = color,
 		Text = text,
-		Font = Enum.Font.GothamBold,
+		Font = Enum.Font.BuilderSansBold,
 		TextColor3 = Color3.new(1, 1, 1),
 		Parent = parent,
 	})
@@ -5190,9 +5184,9 @@ end
 
 local function bigButton(parent, label, price, color, pos, onClick)
 	local b = Ui.button(parent, "", color, { Size = UDim2.new(0, 170, 0, 54), Position = pos, AnchorPoint = Vector2.new(0.5, 0) }, onClick)
-	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 14)
-	Ui.text(b, label, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 5), Font = Enum.Font.GothamBlack })
-	Ui.text(b, price, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 30), Font = Enum.Font.GothamBold, TextColor3 = Color3.fromRGB(230, 235, 255) })
+	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 8)
+	Ui.text(b, label, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 5), Font = Enum.Font.BuilderSansExtraBold })
+	Ui.text(b, price, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 30), Font = Enum.Font.BuilderSansBold, TextColor3 = Color3.fromRGB(225, 228, 235) })
 	return b
 end
 
@@ -5200,8 +5194,8 @@ function CrateUi.build(gui, remotes, notify)
 	local frame, body = Ui.window(gui, "CRATES", UDim2.new(0, 740, 0, 430))
 	local list = Ui.make("ScrollingFrame", { BackgroundTransparency = 1, Size = UDim2.new(0, 190, 1, 0), ScrollBarThickness = 3, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body })
 	Ui.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
-	local right = Ui.make("Frame", { BackgroundColor3 = Color3.fromRGB(30, 37, 74), Position = UDim2.new(0, 200, 0, 0), Size = UDim2.new(1, -200, 1, 0), Parent = body })
-	Ui.corner(right, 14)
+	local right = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Position = UDim2.new(0, 200, 0, 0), Size = UDim2.new(1, -200, 1, 0), Parent = body })
+	Ui.corner(right, 10)
 	local content = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = right })
 
 	local current = Config.Crates[1]
@@ -5210,13 +5204,13 @@ function CrateUi.build(gui, remotes, notify)
 
 	-- result overlay
 	local overlay = Ui.make("Frame", { Visible = false, BackgroundColor3 = Color3.fromRGB(16, 20, 42), Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = right })
-	Ui.corner(overlay, 14)
+	Ui.corner(overlay, 10)
 	local stage = Ui.make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.new(1, -20, 0, 130), Position = UDim2.new(0, 10, 0, 50), ZIndex = 21, Parent = overlay })
-	local resultTitle = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 196), Font = Enum.Font.GothamBlack, ZIndex = 22 })
-	local resultSub = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 0, 230), Font = Enum.Font.GothamBold, ZIndex = 22 })
+	local resultTitle = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 196), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 22 })
+	local resultSub = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 0, 230), Font = Enum.Font.BuilderSansBold, ZIndex = 22 })
 	local marker = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), Size = UDim2.new(0, 3, 0, 142), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 25, Visible = false, Parent = overlay })
-	local againButton = Ui.button(overlay, "OPEN MORE", BLUE, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, -90, 1, -16), Font = Enum.Font.GothamBlack, ZIndex = 24, Visible = false })
-	local backButton = Ui.button(overlay, "DONE", Ui.Colors.Panel2, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, 90, 1, -16), Font = Enum.Font.GothamBlack, ZIndex = 24, Visible = false })
+	local againButton = Ui.button(overlay, "OPEN MORE", BLUE, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, -90, 1, -16), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 24, Visible = false })
+	local backButton = Ui.button(overlay, "DONE", Ui.Colors.Panel2, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, 90, 1, -16), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 24, Visible = false })
 	againButton.Activated:Connect(function()
 		overlay.Visible = false
 	end)
@@ -5238,19 +5232,19 @@ function CrateUi.build(gui, remotes, notify)
 			c:Destroy()
 		end
 		for id, b in pairs(crateButtons) do
-			b.BackgroundColor3 = if id == current.Id then Color3.fromRGB(52, 62, 120) else Color3.fromRGB(30, 37, 74)
+			b.BackgroundColor3 = if id == current.Id then Color3.fromRGB(52, 62, 120) else Ui.Colors.Panel2
 		end
-		Ui.text(content, string.upper(current.Name), { Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 12), Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left })
+		Ui.text(content, string.upper(current.Name), { Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 12), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Left })
 		local row = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 170), Position = UDim2.new(0, 10, 0, 50), Parent = content })
 		Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), Parent = row })
 		for i, id in ipairs(current.Pool) do
 			local def = Config.getSword(id)
 			local rc = Config.Rarities[def.Rarity].Color
 			local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 92, 1, 0), LayoutOrder = i, Parent = row })
-			Ui.text(cell, def.Name, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 0), Font = Enum.Font.GothamBold })
+			Ui.text(cell, def.Name, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 0), Font = Enum.Font.BuilderSansBold })
 			Icons.sword(cell, def, UDim2.new(0, 90, 0, 104), UDim2.new(0, 1, 0, 20))
 			pill(cell, chance(def.Rarity), rc:Lerp(Color3.new(0, 0, 0), 0.25), UDim2.new(0.5, 0, 0, 130), UDim2.new(0, 64, 0, 18))
-			Ui.text(cell, def.Rarity, { Size = UDim2.new(1, 0, 0, 13), Position = UDim2.new(0, 0, 0, 152), Font = Enum.Font.GothamBold, TextColor3 = rc })
+			Ui.text(cell, def.Rarity, { Size = UDim2.new(1, 0, 0, 13), Position = UDim2.new(0, 0, 0, 152), Font = Enum.Font.BuilderSansBold, TextColor3 = rc })
 		end
 		bigButton(content, "BUY 1", "$" .. current.Price, BLUE, UDim2.new(0.5, -95, 1, -76), function()
 			CrateUi.open(current)
@@ -5365,7 +5359,7 @@ function CrateUi.build(gui, remotes, notify)
 	end)
 
 	for i, crate in ipairs(Config.Crates) do
-		local b = Ui.button(list, "", Color3.fromRGB(30, 37, 74), { Size = UDim2.new(1, -4, 0, 46), LayoutOrder = i }, function()
+		local b = Ui.button(list, "", Ui.Colors.Panel2, { Size = UDim2.new(1, -4, 0, 46), LayoutOrder = i }, function()
 			if not busy then
 				current = crate
 				overlay.Visible = false
@@ -5374,8 +5368,8 @@ function CrateUi.build(gui, remotes, notify)
 		end)
 		local dot = Ui.make("Frame", { Size = UDim2.new(0, 8, 0, 8), Position = UDim2.new(0, 12, 0.5, -4), BackgroundColor3 = crate.Color, Parent = b })
 		Ui.corner(dot, 4)
-		Ui.text(b, crate.Name, { Size = UDim2.new(1, -36, 0, 18), Position = UDim2.new(0, 28, 0, 6), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold })
-		Ui.text(b, "$" .. crate.Price, { Size = UDim2.new(1, -36, 0, 14), Position = UDim2.new(0, 28, 0, 26), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 230, 140), Font = Enum.Font.Gotham })
+		Ui.text(b, crate.Name, { Size = UDim2.new(1, -36, 0, 18), Position = UDim2.new(0, 28, 0, 6), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.BuilderSansBold })
+		Ui.text(b, "$" .. crate.Price, { Size = UDim2.new(1, -36, 0, 14), Position = UDim2.new(0, 28, 0, 26), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 230, 140), Font = Enum.Font.BuilderSansMedium })
 		crateButtons[crate.Id] = b
 	end
 	render()
@@ -5390,7 +5384,7 @@ function CrateUi.build(gui, remotes, notify)
 end
 
 return CrateUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
 -- Simple white icons drawn with frames, so the buttons look clean on every device (no emojis).
 -- Each function draws into a square container and returns it.
 
@@ -5519,7 +5513,7 @@ function Glyphs.crown(parent, size, color)
 end
 
 return Glyphs
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
 -- Sword cards drawn with frames (cheap on phones): a tilted sword in its colours on a rarity tile.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -5536,7 +5530,7 @@ function Icons.sword(parent, def, size, pos)
 	local tile = Ui.make("Frame", {
 		Size = size or UDim2.new(0, 70, 0, 70),
 		Position = pos or UDim2.new(),
-		BackgroundColor3 = Color3.fromRGB(22, 27, 52),
+		BackgroundColor3 = Color3.fromRGB(24, 26, 31),
 		ClipsDescendants = true,
 		Parent = parent,
 	})
@@ -5580,12 +5574,12 @@ end
 -- full inventory-style card: icon + name + rarity + level. Returns card, button
 function Icons.card(parent, def, xp, order)
 	local rarity = Config.Rarities[def.Rarity]
-	local card = Ui.make("Frame", { BackgroundColor3 = Color3.fromRGB(32, 40, 84), LayoutOrder = order or 0, Parent = parent })
+	local card = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, LayoutOrder = order or 0, Parent = parent })
 	Ui.corner(card, 12)
 	Icons.sword(card, def, UDim2.new(1, -12, 0, 62), UDim2.new(0, 6, 0, 6))
-	Ui.text(card, def.Name, { Size = UDim2.new(1, -8, 0, 15), Position = UDim2.new(0, 4, 0, 71), Font = Enum.Font.GothamBold })
+	Ui.text(card, def.Name, { Size = UDim2.new(1, -8, 0, 15), Position = UDim2.new(0, 4, 0, 71), Font = Enum.Font.BuilderSansBold })
 	local lvl = if xp then Config.levelFromXp(xp) else nil
-	Ui.text(card, def.Rarity .. (if lvl then ("  ·  Lv " .. lvl) else ""), { Size = UDim2.new(1, -8, 0, 12), Position = UDim2.new(0, 4, 0, 87), TextColor3 = rarity.Color, Font = Enum.Font.GothamBold })
+	Ui.text(card, def.Rarity .. (if lvl then ("  ·  Lv " .. lvl) else ""), { Size = UDim2.new(1, -8, 0, 12), Position = UDim2.new(0, 4, 0, 87), TextColor3 = rarity.Color, Font = Enum.Font.BuilderSansBold })
 	local button = Ui.make("TextButton", { BackgroundTransparency = 1, Text = "", Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = card })
 	return card, button
 end
@@ -5606,7 +5600,7 @@ function Icons.sortItems(items)
 end
 
 return Icons
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
 -- Your swords: tap one to see its level, coins per kill and kill effect, then EQUIP it.
 
 local Players = game:GetService("Players")
@@ -5649,7 +5643,7 @@ function Inventory.build(gui, remotes)
 
 	local detail = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Position = UDim2.new(1, -220, 0, 0), Size = UDim2.new(0, 220, 1, 0), Parent = body })
 	Ui.corner(detail, 12)
-	local count = Ui.text(body, "", { Size = UDim2.new(0, 200, 0, 18), Position = UDim2.new(0, 120, 0, -42), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+	local count = Ui.text(body, "", { Size = UDim2.new(0, 200, 0, 18), Position = UDim2.new(0, 120, 0, -42), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 
 	local selected = nil
 
@@ -5667,7 +5661,7 @@ function Inventory.build(gui, remotes)
 		local rarity = Config.Rarities[def.Rarity]
 		local lvl = Config.levelFromXp(item.x)
 		Icons.sword(detail, def, UDim2.new(0, 120, 0, 120), UDim2.new(0.5, -60, 0, 10))
-		Ui.text(detail, def.Name, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 136), Font = Enum.Font.GothamBlack })
+		Ui.text(detail, def.Name, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 136), Font = Enum.Font.BuilderSansExtraBold })
 		Ui.text(detail, def.Rarity, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 160), TextColor3 = rarity.Color })
 		Ui.text(detail, "Level " .. lvl .. (if lvl >= #Config.Levels then " (MAX)" else ""), { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 184) })
 		local bar = Ui.make("Frame", { Size = UDim2.new(1, -24, 0, 10), Position = UDim2.new(0, 12, 0, 206), BackgroundColor3 = Color3.fromRGB(15, 15, 20), Parent = detail })
@@ -5676,17 +5670,17 @@ function Inventory.build(gui, remotes)
 		local frac = if nxt then (item.x - cur) / (nxt - cur) else 1
 		local fill = Ui.make("Frame", { Size = UDim2.fromScale(math.clamp(frac, 0.03, 1), 1), BackgroundColor3 = rarity.Color, Parent = bar })
 		Ui.corner(fill, 5)
-		Ui.text(detail, if nxt then (item.x .. " / " .. nxt .. " kills") else (item.x .. " kills"), { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 220), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
-		Ui.text(detail, "$" .. Config.killCoins(lvl) .. " per kill", { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 242), TextColor3 = Color3.fromRGB(120, 255, 120) })
-		Ui.text(detail, "Kill effect: " .. (EFFECT_NAMES[def.Effect] or def.Effect) .. (if def.Big then " (HUGE)" else ""), { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 264), TextColor3 = Ui.Colors.Gold, Font = Enum.Font.Gotham })
+		Ui.text(detail, if nxt then (item.x .. " / " .. nxt .. " kills") else (item.x .. " kills"), { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 220), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
+		Ui.text(detail, Config.killCoins(lvl) .. " coins per kill", { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 242), TextColor3 = Ui.Colors.Gold })
+		Ui.text(detail, "Kill effect: " .. (EFFECT_NAMES[def.Effect] or def.Effect) .. (if def.Big then " (HUGE)" else ""), { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 264), TextColor3 = Ui.Colors.Gold, Font = Enum.Font.BuilderSansMedium })
 		if item.l then
-			Ui.text(detail, "Starter sword · can't be traded", { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 284), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+			Ui.text(detail, "Starter sword · can't be traded", { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 284), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 		end
 		local equipped = player:GetAttribute("Equipped") == item.u
 		Ui.button(detail, if equipped then "EQUIPPED" else "EQUIP", if equipped then Ui.Colors.Panel else Ui.Colors.Green, {
 			Size = UDim2.new(1, -20, 0, 40),
 			Position = UDim2.new(0, 10, 1, -50),
-			Font = Enum.Font.GothamBlack,
+			Font = Enum.Font.BuilderSansExtraBold,
 		}, function()
 			if not equipped then
 				remotes.Equip:FireServer(item.u)
@@ -5708,7 +5702,7 @@ function Inventory.build(gui, remotes)
 			local def = Config.getSword(item.s)
 			local card, button = Icons.card(grid, def, item.x, i)
 			if item.u == equippedId then
-				local badge = Ui.text(card, "EQUIPPED", { Size = UDim2.new(1, -12, 0, 14), Position = UDim2.new(0, 6, 0, 8), BackgroundTransparency = 0.2, BackgroundColor3 = Ui.Colors.Green, Font = Enum.Font.GothamBlack, ZIndex = 2 })
+				local badge = Ui.text(card, "EQUIPPED", { Size = UDim2.new(1, -12, 0, 14), Position = UDim2.new(0, 6, 0, 8), BackgroundTransparency = 0.2, BackgroundColor3 = Ui.Colors.Green, Font = Enum.Font.BuilderSansExtraBold, ZIndex = 2 })
 				Ui.corner(badge, 6)
 			end
 			if selected and item.u == selected then
@@ -5737,7 +5731,7 @@ function Inventory.build(gui, remotes)
 end
 
 return Inventory
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
 -- Top-right list of everyone in the server with kills and wins.
 -- Tap a name to see their stats and inventory, and to send them a trade.
 
@@ -5767,14 +5761,15 @@ function PlayerList.build(gui, remotes)
 		Size = UDim2.new(0, 230, 0, 30),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Ui.Colors.Panel,
-		BackgroundTransparency = 0.2,
+		BackgroundTransparency = 0.12,
 		Parent = gui,
 	})
-	Ui.corner(box, 12)
+	Ui.corner(box, 10)
+	Ui.stroke(box)
 	Ui.make("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder, Parent = box })
 	Ui.pad(box, 6)
 	local header = Ui.button(box, "", Ui.Colors.Panel2, { Size = UDim2.new(1, 0, 0, 22), LayoutOrder = 0 })
-	local headerText = Ui.text(header, "", { Size = UDim2.new(1, -10, 1, -4), Position = UDim2.new(0, 5, 0, 2), Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, RichText = true })
+	local headerText = Ui.text(header, "", { Size = UDim2.new(1, -10, 1, -4), Position = UDim2.new(0, 5, 0, 2), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Left, RichText = true })
 	local open = true
 	local rows = {}
 
@@ -5803,19 +5798,19 @@ function PlayerList.build(gui, remotes)
 		end)
 		local img = Ui.make("ImageLabel", { Size = UDim2.new(0, 90, 0, 90), Position = UDim2.new(0.5, -45, 0, 10), BackgroundColor3 = Ui.Colors.Panel, Image = if ok2 then thumb else "", Parent = left })
 		Ui.corner(img, 45)
-		Ui.text(left, prof.Name, { Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 0, 106), Font = Enum.Font.GothamBlack })
-		local stats = { { "Kills", prof.Kills, Color3.fromRGB(255, 90, 90) }, { "Wins", prof.Wins, Color3.fromRGB(255, 210, 60) }, { "Time", fmtTime(prof.Time), Color3.fromRGB(90, 150, 255) }, { "Swords", #prof.Items, Ui.Colors.Text } }
+		Ui.text(left, prof.Name, { Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 0, 106), Font = Enum.Font.BuilderSansExtraBold })
+		local stats = { { "Kills", prof.Kills, Ui.Colors.Accent }, { "Wins", prof.Wins, Ui.Colors.Gold }, { "Time", fmtTime(prof.Time), Ui.Colors.Blue }, { "Swords", #prof.Items, Ui.Colors.Text } }
 		for i, s in ipairs(stats) do
-			Ui.text(left, s[1], { Size = UDim2.new(0.5, -10, 0, 18), Position = UDim2.new(0, 10, 0, 134 + i * 24), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+			Ui.text(left, s[1], { Size = UDim2.new(0.5, -10, 0, 18), Position = UDim2.new(0, 10, 0, 134 + i * 24), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 			Ui.text(left, tostring(s[2]), { Size = UDim2.new(0.5, -10, 0, 18), Position = UDim2.new(0.5, 0, 0, 134 + i * 24), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = s[3] })
 		end
 		if target ~= me then
-			Ui.button(left, "TRADE", Ui.Colors.Green, { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 1, -50), Font = Enum.Font.GothamBlack }, function()
+			Ui.button(left, "TRADE", Ui.Colors.Green, { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 1, -50), Font = Enum.Font.BuilderSansExtraBold }, function()
 				remotes.TradeRequest:FireServer(target)
 				Ui.close(frame)
 			end)
 		end
-		Ui.text(body, "INVENTORY", { Size = UDim2.new(0, 200, 0, 18), Position = UDim2.new(0, 200, 0, 0), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextColor3 = Ui.Colors.Gold })
+		Ui.text(body, "INVENTORY", { Size = UDim2.new(0, 200, 0, 18), Position = UDim2.new(0, 200, 0, 0), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.BuilderSansExtraBold, TextColor3 = Ui.Colors.Gold })
 		local grid = Ui.make("ScrollingFrame", { BackgroundTransparency = 1, Position = UDim2.new(0, 200, 0, 24), Size = UDim2.new(1, -200, 1, -24), ScrollBarThickness = 5, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body })
 		Ui.make("UIGridLayout", { CellSize = UDim2.new(0, 92, 0, 104), CellPadding = UDim2.new(0, 8, 0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
 		for i, item in ipairs(Icons.sortItems(prof.Items)) do
@@ -5832,8 +5827,8 @@ function PlayerList.build(gui, remotes)
 		local row = Ui.button(box, "", Ui.Colors.Panel2, { Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 0.4 }, function()
 			showProfile(p)
 		end)
-		local name = Ui.text(row, p.Name, { Size = UDim2.new(1, -90, 1, -6), Position = UDim2.new(0, 6, 0, 3), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold })
-		local stat = Ui.text(row, "", { Size = UDim2.new(0, 84, 1, -6), Position = UDim2.new(1, -88, 0, 3), TextXAlignment = Enum.TextXAlignment.Right, RichText = true, Font = Enum.Font.GothamBold })
+		local name = Ui.text(row, p.Name, { Size = UDim2.new(1, -90, 1, -6), Position = UDim2.new(0, 6, 0, 3), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.BuilderSansBold })
+		local stat = Ui.text(row, "", { Size = UDim2.new(0, 84, 1, -6), Position = UDim2.new(1, -88, 0, 3), TextXAlignment = Enum.TextXAlignment.Right, RichText = true, Font = Enum.Font.BuilderSansBold })
 		rows[p] = { row = row, name = name, stat = stat }
 	end
 
@@ -5842,7 +5837,7 @@ function PlayerList.build(gui, remotes)
 		table.sort(list, function(a, b)
 			return (a:GetAttribute("Wins") or 0) > (b:GetAttribute("Wins") or 0)
 		end)
-		headerText.Text = "PLAYERS <font color=\"#9999bb\">(" .. #list .. ")</font>   <font color=\"#ff6666\">K</font>  <font color=\"#ffd23c\">W</font>"
+		headerText.Text = "Players <font color=\"#8d929e\">" .. #list .. "</font>"
 		for i, p in ipairs(list) do
 			if not rows[p] then
 				makeRow(p)
@@ -5850,9 +5845,9 @@ function PlayerList.build(gui, remotes)
 			local r = rows[p]
 			r.row.LayoutOrder = i
 			r.row.Visible = open
-			r.stat.Text = string.format('<font color="#ff6666">%d</font>   <font color="#ffd23c">%d</font>', p:GetAttribute("Kills") or 0, p:GetAttribute("Wins") or 0)
+			r.stat.Text = string.format('<font color="#8d929e">K</font> %d   <font color="#8d929e">W</font> %d', p:GetAttribute("Kills") or 0, p:GetAttribute("Wins") or 0)
 			local alive = p:GetAttribute("Alive")
-			r.name.TextColor3 = if p == me then Ui.Colors.Gold elseif alive then Color3.fromRGB(140, 255, 140) else Ui.Colors.Text
+			r.name.TextColor3 = if p == me then Ui.Colors.Gold elseif alive then Ui.Colors.Text else Ui.Colors.Dim
 			r.name.Text = p.Name
 		end
 	end
@@ -5878,8 +5873,8 @@ function PlayerList.build(gui, remotes)
 end
 
 return PlayerList
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
--- Robux game passes.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
+-- Two tabs: game passes and coin packs (Robux). Icons come from the products themselves.
 
 local Players = game:GetService("Players")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -5887,57 +5882,142 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
-local Glyphs = require(script.Parent:WaitForChild("Glyphs"))
 
 local Shop = {}
 
 local player = Players.LocalPlayer
 
+local function commas(n)
+	local s = tostring(n)
+	return (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
+
+-- loads the product's icon into `img` in the background
+local function loadIcon(img, id, infoType)
+	if id == 0 then
+		return
+	end
+	task.spawn(function()
+		local ok, info = pcall(function()
+			return MarketplaceService:GetProductInfo(id, infoType)
+		end)
+		if ok and info then
+			local icon = info.IconImageAssetId
+			if icon and icon ~= 0 then
+				img.Image = "rbxassetid://" .. icon
+			end
+		end
+	end)
+end
+
+local function card(parent, order)
+	local c = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, LayoutOrder = order, Parent = parent })
+	Ui.corner(c, 10)
+	Ui.stroke(c)
+	return c
+end
+
+local function priceButton(parent, onClick)
+	local b = Ui.button(parent, "", Ui.Colors.Green, {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -10),
+		Size = UDim2.new(1, -20, 0, 34),
+		TextScaled = false,
+		TextSize = 17,
+		Font = Ui.Fonts.Heavy,
+	}, onClick)
+	return b
+end
+
 function Shop.build(gui)
-	local frame, body = Ui.window(gui, "SHOP", UDim2.new(0, 600, 0, 300))
-	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = body })
-	local buttons = {}
+	local frame, body = Ui.window(gui, "SHOP", UDim2.new(0, 640, 0, 340))
+
+	-- tabs
+	local tabs = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 32), Parent = body })
+	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = tabs })
+	local pages = {}
+	local tabButtons = {}
+	local function show(name)
+		for n, pg in pairs(pages) do
+			pg.Visible = n == name
+		end
+		for n, b in pairs(tabButtons) do
+			b.BackgroundColor3 = if n == name then Ui.Colors.Panel3 else Ui.Colors.Panel
+			b.TextColor3 = if n == name then Ui.Colors.Text else Ui.Colors.Dim
+		end
+	end
+	for i, name in ipairs({ "Passes", "Coins" }) do
+		tabButtons[name] = Ui.button(tabs, name, Ui.Colors.Panel, { Size = UDim2.new(0, 92, 1, 0), LayoutOrder = i, TextScaled = false, TextSize = 16 }, function()
+			show(name)
+		end)
+		local pg = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, 42), Size = UDim2.new(1, 0, 1, -42), Visible = false, Parent = body })
+		Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), Parent = pg })
+		pages[name] = pg
+	end
+
+	-- passes
+	local passButtons = {}
 	for i, key in ipairs(Config.PassOrder) do
 		local pass = Config.Passes[key]
-		local card = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Size = UDim2.new(1 / 3, -7, 1, 0), LayoutOrder = i, Parent = body })
-		Ui.corner(card, 12)
-		Ui.stroke(card, Ui.Colors.Stroke, 1.5)
-		local iconBox = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 52), Position = UDim2.new(0, 0, 0, 8), Parent = card })
-		if key == "VIP" then
-			Glyphs.crown(iconBox, 40, Ui.Colors.Gold)
-		elseif key == "Lucky" then
-			Glyphs.crate(iconBox, 40, Ui.Colors.Green)
-		else
-			Ui.text(iconBox, "2X", { Size = UDim2.new(1, 0, 1, 0), Font = Enum.Font.Montserrat, TextColor3 = Color3.fromRGB(130, 255, 140) })
-		end
-		Ui.text(card, pass.Name, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 64), Font = Enum.Font.Montserrat, TextColor3 = Ui.Colors.Text })
-		Ui.text(card, pass.Desc, { Size = UDim2.new(1, -20, 0, 60), Position = UDim2.new(0, 10, 0, 94), TextScaled = false, TextSize = 14, TextWrapped = true, Font = Enum.Font.Gotham, TextColor3 = Ui.Colors.Dim, TextYAlignment = Enum.TextYAlignment.Top })
-		buttons[key] = Ui.button(card, "", Ui.Colors.Gold, { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 1, -50), Font = Enum.Font.GothamBlack }, function()
+		local c = card(pages.Passes, i)
+		c.Size = UDim2.new(0.25, -8, 1, 0)
+		local img = Ui.make("ImageLabel", { BackgroundColor3 = Ui.Colors.Panel3, Size = UDim2.new(0, 64, 0, 64), Position = UDim2.new(0.5, -32, 0, 12), Parent = c })
+		Ui.corner(img, 10)
+		loadIcon(img, pass.Id, Enum.InfoType.GamePass)
+		Ui.text(c, pass.Name, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.new(0, 8, 0, 84), Font = Ui.Fonts.Heavy })
+		Ui.text(c, pass.Desc, { Size = UDim2.new(1, -16, 0, 54), Position = UDim2.new(0, 8, 0, 108), TextScaled = false, TextSize = 13, TextWrapped = true, Font = Ui.Fonts.Medium, TextColor3 = Ui.Colors.Dim, TextYAlignment = Enum.TextYAlignment.Top })
+		passButtons[key] = priceButton(c, function()
 			if pass.Id ~= 0 and not player:GetAttribute("Pass_" .. key) then
 				MarketplaceService:PromptGamePassPurchase(player, pass.Id)
 			end
 		end)
 	end
+
+	-- coin packs
+	for i, pack in ipairs(Config.CoinPacks) do
+		local c = card(pages.Coins, i)
+		c.Size = UDim2.new(0.25, -8, 1, 0)
+		if pack.Tag then
+			local tag = Ui.make("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.new(0, 86, 0, 18), BackgroundColor3 = Ui.Colors.Accent, Text = pack.Tag, TextScaled = false, TextSize = 11, Font = Ui.Fonts.Heavy, Parent = c })
+			Ui.corner(tag, 9)
+		end
+		local img = Ui.make("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(0, 72, 0, 72), Position = UDim2.new(0.5, -36, 0, 32), Parent = c })
+		loadIcon(img, pack.ProductId, Enum.InfoType.Product)
+		Ui.text(c, commas(pack.Coins), { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.new(0, 8, 0, 112), Font = Ui.Fonts.Heavy, TextColor3 = Ui.Colors.Gold })
+		Ui.text(c, "coins", { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 138), Font = Ui.Fonts.Medium, TextColor3 = Ui.Colors.Dim })
+		local b = priceButton(c, function()
+			if pack.ProductId ~= 0 then
+				MarketplaceService:PromptProductPurchase(player, pack.ProductId)
+			end
+		end)
+		if pack.ProductId == 0 then
+			b.Text, b.BackgroundColor3, b.TextColor3 = "Coming soon", Ui.Colors.Panel3, Ui.Colors.Dim
+		else
+			b.Text = "R$ " .. pack.Robux
+		end
+	end
+
 	local function refresh()
-		for key, b in pairs(buttons) do
+		for key, b in pairs(passButtons) do
 			local pass = Config.Passes[key]
 			if player:GetAttribute("Pass_" .. key) then
-				b.Text, b.BackgroundColor3, b.TextColor3 = "OWNED", Ui.Colors.Green, Ui.Colors.Text
+				b.Text, b.BackgroundColor3, b.TextColor3 = "Owned", Ui.Colors.Panel3, Ui.Colors.Green
 			elseif pass.Id == 0 then
-				b.Text, b.BackgroundColor3, b.TextColor3 = "COMING SOON", Ui.Colors.Panel, Ui.Colors.Dim
+				b.Text, b.BackgroundColor3, b.TextColor3 = "Coming soon", Ui.Colors.Panel3, Ui.Colors.Dim
 			else
-				b.Text, b.BackgroundColor3, b.TextColor3 = "R$ " .. pass.Price, Ui.Colors.Gold, Color3.fromRGB(30, 20, 0)
+				b.Text, b.BackgroundColor3, b.TextColor3 = "R$ " .. pass.Price, Ui.Colors.Green, Ui.Colors.Text
 			end
 		end
 	end
 	frame:GetPropertyChangedSignal("Visible"):Connect(refresh)
 	player.AttributeChanged:Connect(refresh)
 	refresh()
+	show("Passes")
 	return frame
 end
 
 return Shop
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
 -- Incoming trade requests and the trade window: tap your swords to offer them,
 -- tap an offered sword to take it back, both press READY, and after 3 seconds they swap.
 
@@ -5964,12 +6044,12 @@ function TradeUi.build(gui, remotes, notify)
 		ZIndex = 30,
 		Parent = gui,
 	})
-	Ui.corner(popup, 14)
-	Ui.stroke(popup, Ui.Colors.Green, 2)
-	local popupText = Ui.text(popup, "", { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.GothamBold, TextWrapped = true, ZIndex = 31 })
+	Ui.corner(popup, 10)
+	Ui.stroke(popup)
+	local popupText = Ui.text(popup, "", { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.BuilderSansBold, TextWrapped = true, ZIndex = 31 })
 	local pending = nil
-	local accept = Ui.button(popup, "ACCEPT", Ui.Colors.Green, { Size = UDim2.new(0.5, -15, 0, 40), Position = UDim2.new(0, 10, 1, -50), Font = Enum.Font.GothamBlack, ZIndex = 31 })
-	local decline = Ui.button(popup, "DECLINE", Ui.Colors.Red, { Size = UDim2.new(0.5, -15, 0, 40), Position = UDim2.new(0.5, 5, 1, -50), Font = Enum.Font.GothamBlack, ZIndex = 31 })
+	local accept = Ui.button(popup, "ACCEPT", Ui.Colors.Green, { Size = UDim2.new(0.5, -15, 0, 40), Position = UDim2.new(0, 10, 1, -50), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 31 })
+	local decline = Ui.button(popup, "DECLINE", Ui.Colors.Red, { Size = UDim2.new(0.5, -15, 0, 40), Position = UDim2.new(0.5, 5, 1, -50), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 31 })
 	accept.Activated:Connect(function()
 		if pending then
 			remotes.TradeRespond:FireServer(pending, true)
@@ -6007,22 +6087,22 @@ function TradeUi.build(gui, remotes, notify)
 	local function side(x, title)
 		local f = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Position = UDim2.new(x, if x == 0 then 0 else 5, 0, 0), Size = UDim2.new(0.5, -5, 0, 190), Parent = body })
 		Ui.corner(f, 12)
-		local t = Ui.text(f, title, { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.new(0, 10, 0, 6), Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left })
+		local t = Ui.text(f, title, { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.new(0, 10, 0, 6), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Left })
 		local grid = Ui.make("ScrollingFrame", { BackgroundTransparency = 1, Position = UDim2.new(0, 8, 0, 30), Size = UDim2.new(1, -16, 1, -38), ScrollBarThickness = 4, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = f })
 		Ui.make("UIGridLayout", { CellSize = UDim2.new(0, 70, 0, 70), CellPadding = UDim2.new(0, 6, 0, 6), Parent = grid })
-		local ready = Ui.text(f, "", { Size = UDim2.new(0, 120, 0, 18), Position = UDim2.new(1, -128, 0, 7), Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Right })
+		local ready = Ui.text(f, "", { Size = UDim2.new(0, 120, 0, 18), Position = UDim2.new(1, -128, 0, 7), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Right })
 		return grid, t, ready, f
 	end
 	local myGrid, _myTitle, myReadyText, myBox = side(0, "YOUR OFFER")
 	local theirGrid, theirTitle, theirReadyText, theirBox = side(0.5, "THEIR OFFER")
 
-	Ui.text(body, "YOUR SWORDS (tap to offer)", { Size = UDim2.new(0, 300, 0, 16), Position = UDim2.new(0, 0, 0, 198), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim, Font = Enum.Font.GothamBold })
+	Ui.text(body, "YOUR SWORDS (tap to offer)", { Size = UDim2.new(0, 300, 0, 16), Position = UDim2.new(0, 0, 0, 198), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansBold })
 	local strip = Ui.make("ScrollingFrame", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, 218), Size = UDim2.new(1, -170, 0, 92), ScrollBarThickness = 4, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(), Parent = body })
 	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = strip })
-	local readyButton = Ui.button(body, "READY", Ui.Colors.Green, { Size = UDim2.new(0, 160, 0, 50), Position = UDim2.new(1, -160, 0, 222), Font = Enum.Font.GothamBlack }, function()
+	local readyButton = Ui.button(body, "READY", Ui.Colors.Green, { Size = UDim2.new(0, 160, 0, 50), Position = UDim2.new(1, -160, 0, 222), Font = Enum.Font.BuilderSansExtraBold }, function()
 		remotes.TradeAction:FireServer("ready")
 	end)
-	local statusText = Ui.text(body, "", { Size = UDim2.new(0, 160, 0, 30), Position = UDim2.new(1, -160, 0, 278), Font = Enum.Font.GothamBold, TextColor3 = Ui.Colors.Gold })
+	local statusText = Ui.text(body, "", { Size = UDim2.new(0, 160, 0, 30), Position = UDim2.new(1, -160, 0, 278), Font = Enum.Font.BuilderSansBold, TextColor3 = Ui.Colors.Gold })
 
 	local state = nil
 
@@ -6030,7 +6110,7 @@ function TradeUi.build(gui, remotes, notify)
 		local def = Config.getSword(item.s)
 		local t = Icons.sword(parent, def, UDim2.new(0, 70, 0, 70))
 		t.LayoutOrder = order or 0
-		Ui.text(t, "Lv " .. Config.levelFromXp(item.x), { Size = UDim2.new(1, -6, 0, 12), Position = UDim2.new(0, 3, 1, -14), TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.GothamBlack })
+		Ui.text(t, "Lv " .. Config.levelFromXp(item.x), { Size = UDim2.new(1, -6, 0, 12), Position = UDim2.new(0, 3, 1, -14), TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.BuilderSansExtraBold })
 		if onTap then
 			local b = Ui.make("TextButton", { BackgroundTransparency = 1, Text = "", Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = t })
 			b.Activated:Connect(onTap)
@@ -6101,25 +6181,33 @@ function TradeUi.build(gui, remotes, notify)
 end
 
 return TradeUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
--- Small helpers so every screen looks the same: dark glass panels, rounded corners, gold accent.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
+-- Small helpers so every screen looks the same: graphite panels, thin borders, one accent colour.
 
 local TweenService = game:GetService("TweenService")
 
 local Ui = {}
 
+-- Graphite theme with one accent (crimson). Keep colours few and quiet.
 Ui.Colors = {
-	Panel = Color3.fromRGB(24, 30, 64),
-	Panel2 = Color3.fromRGB(36, 44, 92),
-	Stroke = Color3.fromRGB(58, 70, 130),
-	Gold = Color3.fromRGB(255, 200, 60),
-	Text = Color3.fromRGB(240, 242, 255),
-	Dim = Color3.fromRGB(150, 160, 205),
-	Green = Color3.fromRGB(60, 200, 110),
-	Red = Color3.fromRGB(235, 70, 80),
-	Purple = Color3.fromRGB(150, 90, 255),
-	Orange = Color3.fromRGB(255, 150, 40),
-	Blue = Color3.fromRGB(70, 130, 255),
+	Panel = Color3.fromRGB(17, 18, 22),
+	Panel2 = Color3.fromRGB(29, 31, 37),
+	Panel3 = Color3.fromRGB(40, 43, 51),
+	Stroke = Color3.fromRGB(255, 255, 255), -- always drawn at high transparency
+	Gold = Color3.fromRGB(242, 192, 78),
+	Text = Color3.fromRGB(238, 239, 242),
+	Dim = Color3.fromRGB(141, 146, 158),
+	Green = Color3.fromRGB(56, 196, 122),
+	Red = Color3.fromRGB(226, 52, 74),
+	Accent = Color3.fromRGB(226, 52, 74),
+	Purple = Color3.fromRGB(150, 110, 245),
+	Orange = Color3.fromRGB(240, 146, 60),
+	Blue = Color3.fromRGB(92, 140, 255),
+}
+Ui.Fonts = {
+	Heavy = Enum.Font.BuilderSansExtraBold,
+	Bold = Enum.Font.BuilderSansBold,
+	Medium = Enum.Font.BuilderSansMedium,
 }
 
 function Ui.make(class, props, children)
@@ -6128,7 +6216,7 @@ function Ui.make(class, props, children)
 		inst.BorderSizePixel = 0
 	end
 	if inst:IsA("TextLabel") or inst:IsA("TextButton") or inst:IsA("TextBox") then
-		inst.Font = Enum.Font.GothamBold
+		inst.Font = Enum.Font.BuilderSansBold
 		inst.TextColor3 = Ui.Colors.Text
 		inst.TextScaled = true
 	end
@@ -6151,7 +6239,13 @@ function Ui.corner(parent, r)
 end
 
 function Ui.stroke(parent, color, thickness)
-	return Ui.make("UIStroke", { Color = color or Ui.Colors.Stroke, Thickness = thickness or 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = parent })
+	return Ui.make("UIStroke", {
+		Color = color or Ui.Colors.Stroke,
+		Transparency = if color == nil or color == Ui.Colors.Stroke then 0.9 else 0,
+		Thickness = math.min(thickness or 1, 1.5),
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Parent = parent,
+	})
 end
 
 function Ui.pad(parent, px)
@@ -6188,13 +6282,13 @@ function Ui.button(parent, text, color, props, onClick)
 		p[k] = v
 	end
 	local b = Ui.make("TextButton", p)
-	Ui.corner(b, 10)
+	Ui.corner(b, 8)
 	local scale = Ui.make("UIScale", { Parent = b })
 	b.MouseButton1Down:Connect(function()
-		TweenService:Create(scale, TweenInfo.new(0.06), { Scale = 0.94 }):Play()
+		TweenService:Create(scale, TweenInfo.new(0.05), { Scale = 0.97 }):Play()
 	end)
 	local function up()
-		TweenService:Create(scale, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		TweenService:Create(scale, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { Scale = 1 }):Play()
 	end
 	b.MouseButton1Up:Connect(up)
 	b.MouseLeave:Connect(up)
@@ -6202,6 +6296,21 @@ function Ui.button(parent, text, color, props, onClick)
 		b.Activated:Connect(onClick)
 	end
 	return b
+end
+
+-- draws a thin X (used for close buttons)
+function Ui.cross(parent, size, color)
+	for _, rot in ipairs({ 45, -45 }) do
+		Ui.make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.new(0, size, 0, 2),
+			Rotation = rot,
+			BackgroundColor3 = color or Ui.Colors.Dim,
+			ZIndex = parent.ZIndex + 1,
+			Parent = parent,
+		})
+	end
 end
 
 -- a centred window with a title and a close button. Returns frame, body.
@@ -6212,37 +6321,44 @@ function Ui.window(gui, title, size)
 		Position = UDim2.fromScale(0.5, 0.52),
 		Size = size,
 		BackgroundColor3 = Ui.Colors.Panel,
-		BackgroundTransparency = 0.05,
 		Visible = false,
 		ZIndex = 10,
 		Parent = gui,
 	})
-	Ui.corner(frame, 18)
-	Ui.stroke(frame, Ui.Colors.Stroke, 1.5)
+	Ui.corner(frame, 12)
+	Ui.stroke(frame)
 	Ui.make("UIScale", { Name = "PopScale", Parent = frame })
-	Ui.text(frame, title, {
-		Size = UDim2.new(1, -80, 0, 34),
-		Position = UDim2.new(0, 18, 0, 10),
+	local name = string.upper(string.sub(title, 1, 1)) .. string.lower(string.sub(title, 2))
+	Ui.text(frame, name, {
+		Size = UDim2.new(1, -80, 0, 26),
+		Position = UDim2.new(0, 18, 0, 14),
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Font = Enum.Font.Montserrat,
+		Font = Ui.Fonts.Heavy,
 		TextColor3 = Ui.Colors.Text,
 		ZIndex = 11,
 	})
-	local close = Ui.button(frame, "X", Ui.Colors.Panel2, {
-		Size = UDim2.new(0, 36, 0, 36),
-		Position = UDim2.new(1, -46, 0, 9),
-		Font = Enum.Font.GothamBold,
-		TextColor3 = Ui.Colors.Dim,
+	Ui.make("Frame", { -- divider under the header
+		BackgroundColor3 = Ui.Colors.Stroke,
+		BackgroundTransparency = 0.93,
+		Position = UDim2.new(0, 0, 0, 52),
+		Size = UDim2.new(1, 0, 0, 1),
+		ZIndex = 11,
+		Parent = frame,
+	})
+	local close = Ui.button(frame, "", Ui.Colors.Panel2, {
+		Size = UDim2.new(0, 32, 0, 32),
+		Position = UDim2.new(1, -44, 0, 10),
 		ZIndex = 12,
 	})
+	Ui.cross(close, 14, Ui.Colors.Dim)
 	close.Activated:Connect(function()
 		Ui.close(frame)
 	end)
 	local body = Ui.make("Frame", {
 		Name = "Body",
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 14, 0, 54),
-		Size = UDim2.new(1, -28, 1, -66),
+		Position = UDim2.new(0, 14, 0, 64),
+		Size = UDim2.new(1, -28, 1, -76),
 		ZIndex = 11,
 		Parent = frame,
 	})
@@ -6259,8 +6375,8 @@ function Ui.open(frame)
 	frame.Visible = true
 	local s = frame:FindFirstChild("PopScale")
 	if s then
-		s.Scale = 0.85
-		TweenService:Create(s, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		s.Scale = 0.96
+		TweenService:Create(s, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { Scale = 1 }):Play()
 	end
 end
 
@@ -6280,7 +6396,7 @@ function Ui.toggle(frame)
 end
 
 return Ui
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
 -- Pops up while the server is voting: pick a game mode and one of three maps.
 
 local Players = game:GetService("Players")
@@ -6303,12 +6419,12 @@ function VotePanel.build(gui, remotes, GameState)
 		Visible = false,
 		Parent = gui,
 	})
-	Ui.corner(panel, 16)
+	Ui.corner(panel, 12)
 	Ui.stroke(panel, Ui.Colors.Stroke, 1.5)
-	Ui.text(panel, "VOTE MODE", { Size = UDim2.new(1, -20, 0, 16), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.Montserrat, TextColor3 = Ui.Colors.Dim })
+	Ui.text(panel, "VOTE MODE", { Size = UDim2.new(1, -20, 0, 16), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.BuilderSansExtraBold, TextColor3 = Ui.Colors.Dim })
 	local modeRow = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 88), Position = UDim2.new(0, 10, 0, 28), Parent = panel })
 	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = modeRow })
-	Ui.text(panel, "VOTE MAP", { Size = UDim2.new(1, -20, 0, 14), Position = UDim2.new(0, 10, 0, 123), Font = Enum.Font.Montserrat, TextColor3 = Ui.Colors.Dim })
+	Ui.text(panel, "VOTE MAP", { Size = UDim2.new(1, -20, 0, 14), Position = UDim2.new(0, 10, 0, 123), Font = Enum.Font.BuilderSansExtraBold, TextColor3 = Ui.Colors.Dim })
 	local mapRow = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 56), Position = UDim2.new(0, 10, 0, 144), Parent = panel })
 	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = mapRow })
 
@@ -6352,8 +6468,8 @@ function VotePanel.build(gui, remotes, GameState)
 			end)
 			local accent = Ui.make("Frame", { Size = UDim2.new(1, -24, 0, 4), Position = UDim2.new(0, 12, 0, 12), BackgroundColor3 = def.Color, Parent = b })
 			Ui.corner(accent, 2)
-			Ui.text(b, string.upper(def.Name), { Size = UDim2.new(1, -12, 0, 18), Position = UDim2.new(0, 6, 0, 28), Font = Enum.Font.Montserrat, TextColor3 = Ui.Colors.Text })
-			local sub = Ui.text(b, if o.Enabled then "0 votes" else ("Needs " .. def.MinPlayers .. " players"), { Size = UDim2.new(1, -8, 0, 13), Position = UDim2.new(0, 4, 0, 56), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+			Ui.text(b, string.upper(def.Name), { Size = UDim2.new(1, -12, 0, 18), Position = UDim2.new(0, 6, 0, 28), Font = Enum.Font.BuilderSansExtraBold, TextColor3 = Ui.Colors.Text })
+			local sub = Ui.text(b, if o.Enabled then "0 votes" else ("Needs " .. def.MinPlayers .. " players"), { Size = UDim2.new(1, -8, 0, 13), Position = UDim2.new(0, 4, 0, 56), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 			local stroke = Ui.stroke(b, def.Color, 1.5)
 			if not o.Enabled then
 				b.BackgroundTransparency = 0.6
@@ -6365,8 +6481,8 @@ function VotePanel.build(gui, remotes, GameState)
 				myVote.Map = name
 				remotes.Vote:FireServer("Map", name)
 			end)
-			Ui.text(b, string.upper(name), { Size = UDim2.new(1, -10, 0, 22), Position = UDim2.new(0, 5, 0, 6), Font = Enum.Font.GothamBlack })
-			local sub = Ui.text(b, "0 votes", { Size = UDim2.new(1, -10, 0, 13), Position = UDim2.new(0, 5, 0, 32), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+			Ui.text(b, string.upper(name), { Size = UDim2.new(1, -10, 0, 22), Position = UDim2.new(0, 5, 0, 6), Font = Enum.Font.BuilderSansExtraBold })
+			local sub = Ui.text(b, "0 votes", { Size = UDim2.new(1, -10, 0, 13), Position = UDim2.new(0, 5, 0, 32), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 			local stroke = Ui.stroke(b, Ui.Colors.Stroke, 1.5)
 			cards.Map[name] = { button = b, sub = sub, stroke = stroke, enabled = true }
 		end
@@ -6388,7 +6504,7 @@ function VotePanel.build(gui, remotes, GameState)
 				end
 				local mine = myVote[kind] == id
 				card.stroke.Thickness = if mine then 3 else 1.5
-				card.button.BackgroundColor3 = if mine then Color3.fromRGB(52, 64, 130) else Ui.Colors.Panel2
+				card.button.BackgroundColor3 = if mine then Ui.Colors.Panel3 else Ui.Colors.Panel2
 				if kind == "Map" then
 					card.stroke.Color = if mine then Ui.Colors.Text else Ui.Colors.Stroke
 				end

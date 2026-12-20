@@ -203,7 +203,7 @@ function Data.addXp(player, uid)
 		return 1, false
 	end
 	local before = Config.levelFromXp(it.x)
-	it.x += 1
+	it.x += (player:GetAttribute("Pass_DoubleXP") and 2 or 1)
 	local after = Config.levelFromXp(it.x)
 	mirror(player)
 	return after, after > before

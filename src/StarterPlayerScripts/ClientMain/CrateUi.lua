@@ -15,8 +15,8 @@ local Icons = require(script.Parent:WaitForChild("Icons"))
 local CrateUi = {}
 
 local player = Players.LocalPlayer
-local BLUE = Color3.fromRGB(55, 115, 255)
-local RED = Color3.fromRGB(235, 65, 75)
+local BLUE = Color3.fromRGB(58, 98, 210)
+local RED = Ui.Colors.Green -- Robux buttons are green
 
 local function chance(r)
 	local c = Config.Rarities[r].Chance
@@ -48,7 +48,7 @@ local function pill(parent, text, color, pos, size)
 		Size = size,
 		BackgroundColor3 = color,
 		Text = text,
-		Font = Enum.Font.GothamBold,
+		Font = Enum.Font.BuilderSansBold,
 		TextColor3 = Color3.new(1, 1, 1),
 		Parent = parent,
 	})
@@ -59,9 +59,9 @@ end
 
 local function bigButton(parent, label, price, color, pos, onClick)
 	local b = Ui.button(parent, "", color, { Size = UDim2.new(0, 170, 0, 54), Position = pos, AnchorPoint = Vector2.new(0.5, 0) }, onClick)
-	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 14)
-	Ui.text(b, label, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 5), Font = Enum.Font.GothamBlack })
-	Ui.text(b, price, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 30), Font = Enum.Font.GothamBold, TextColor3 = Color3.fromRGB(230, 235, 255) })
+	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 8)
+	Ui.text(b, label, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 5), Font = Enum.Font.BuilderSansExtraBold })
+	Ui.text(b, price, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 30), Font = Enum.Font.BuilderSansBold, TextColor3 = Color3.fromRGB(225, 228, 235) })
 	return b
 end
 
@@ -69,8 +69,8 @@ function CrateUi.build(gui, remotes, notify)
 	local frame, body = Ui.window(gui, "CRATES", UDim2.new(0, 740, 0, 430))
 	local list = Ui.make("ScrollingFrame", { BackgroundTransparency = 1, Size = UDim2.new(0, 190, 1, 0), ScrollBarThickness = 3, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body })
 	Ui.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
-	local right = Ui.make("Frame", { BackgroundColor3 = Color3.fromRGB(30, 37, 74), Position = UDim2.new(0, 200, 0, 0), Size = UDim2.new(1, -200, 1, 0), Parent = body })
-	Ui.corner(right, 14)
+	local right = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Position = UDim2.new(0, 200, 0, 0), Size = UDim2.new(1, -200, 1, 0), Parent = body })
+	Ui.corner(right, 10)
 	local content = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = right })
 
 	local current = Config.Crates[1]
@@ -79,13 +79,13 @@ function CrateUi.build(gui, remotes, notify)
 
 	-- result overlay
 	local overlay = Ui.make("Frame", { Visible = false, BackgroundColor3 = Color3.fromRGB(16, 20, 42), Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = right })
-	Ui.corner(overlay, 14)
+	Ui.corner(overlay, 10)
 	local stage = Ui.make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.new(1, -20, 0, 130), Position = UDim2.new(0, 10, 0, 50), ZIndex = 21, Parent = overlay })
-	local resultTitle = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 196), Font = Enum.Font.GothamBlack, ZIndex = 22 })
-	local resultSub = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 0, 230), Font = Enum.Font.GothamBold, ZIndex = 22 })
+	local resultTitle = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 196), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 22 })
+	local resultSub = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 0, 230), Font = Enum.Font.BuilderSansBold, ZIndex = 22 })
 	local marker = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), Size = UDim2.new(0, 3, 0, 142), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 25, Visible = false, Parent = overlay })
-	local againButton = Ui.button(overlay, "OPEN MORE", BLUE, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, -90, 1, -16), Font = Enum.Font.GothamBlack, ZIndex = 24, Visible = false })
-	local backButton = Ui.button(overlay, "DONE", Ui.Colors.Panel2, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, 90, 1, -16), Font = Enum.Font.GothamBlack, ZIndex = 24, Visible = false })
+	local againButton = Ui.button(overlay, "OPEN MORE", BLUE, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, -90, 1, -16), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 24, Visible = false })
+	local backButton = Ui.button(overlay, "DONE", Ui.Colors.Panel2, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, 90, 1, -16), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 24, Visible = false })
 	againButton.Activated:Connect(function()
 		overlay.Visible = false
 	end)
@@ -107,19 +107,19 @@ function CrateUi.build(gui, remotes, notify)
 			c:Destroy()
 		end
 		for id, b in pairs(crateButtons) do
-			b.BackgroundColor3 = if id == current.Id then Color3.fromRGB(52, 62, 120) else Color3.fromRGB(30, 37, 74)
+			b.BackgroundColor3 = if id == current.Id then Color3.fromRGB(52, 62, 120) else Ui.Colors.Panel2
 		end
-		Ui.text(content, string.upper(current.Name), { Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 12), Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left })
+		Ui.text(content, string.upper(current.Name), { Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 12), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Left })
 		local row = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 170), Position = UDim2.new(0, 10, 0, 50), Parent = content })
 		Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), Parent = row })
 		for i, id in ipairs(current.Pool) do
 			local def = Config.getSword(id)
 			local rc = Config.Rarities[def.Rarity].Color
 			local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 92, 1, 0), LayoutOrder = i, Parent = row })
-			Ui.text(cell, def.Name, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 0), Font = Enum.Font.GothamBold })
+			Ui.text(cell, def.Name, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 0), Font = Enum.Font.BuilderSansBold })
 			Icons.sword(cell, def, UDim2.new(0, 90, 0, 104), UDim2.new(0, 1, 0, 20))
 			pill(cell, chance(def.Rarity), rc:Lerp(Color3.new(0, 0, 0), 0.25), UDim2.new(0.5, 0, 0, 130), UDim2.new(0, 64, 0, 18))
-			Ui.text(cell, def.Rarity, { Size = UDim2.new(1, 0, 0, 13), Position = UDim2.new(0, 0, 0, 152), Font = Enum.Font.GothamBold, TextColor3 = rc })
+			Ui.text(cell, def.Rarity, { Size = UDim2.new(1, 0, 0, 13), Position = UDim2.new(0, 0, 0, 152), Font = Enum.Font.BuilderSansBold, TextColor3 = rc })
 		end
 		bigButton(content, "BUY 1", "$" .. current.Price, BLUE, UDim2.new(0.5, -95, 1, -76), function()
 			CrateUi.open(current)
@@ -234,7 +234,7 @@ function CrateUi.build(gui, remotes, notify)
 	end)
 
 	for i, crate in ipairs(Config.Crates) do
-		local b = Ui.button(list, "", Color3.fromRGB(30, 37, 74), { Size = UDim2.new(1, -4, 0, 46), LayoutOrder = i }, function()
+		local b = Ui.button(list, "", Ui.Colors.Panel2, { Size = UDim2.new(1, -4, 0, 46), LayoutOrder = i }, function()
 			if not busy then
 				current = crate
 				overlay.Visible = false
@@ -243,8 +243,8 @@ function CrateUi.build(gui, remotes, notify)
 		end)
 		local dot = Ui.make("Frame", { Size = UDim2.new(0, 8, 0, 8), Position = UDim2.new(0, 12, 0.5, -4), BackgroundColor3 = crate.Color, Parent = b })
 		Ui.corner(dot, 4)
-		Ui.text(b, crate.Name, { Size = UDim2.new(1, -36, 0, 18), Position = UDim2.new(0, 28, 0, 6), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold })
-		Ui.text(b, "$" .. crate.Price, { Size = UDim2.new(1, -36, 0, 14), Position = UDim2.new(0, 28, 0, 26), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 230, 140), Font = Enum.Font.Gotham })
+		Ui.text(b, crate.Name, { Size = UDim2.new(1, -36, 0, 18), Position = UDim2.new(0, 28, 0, 6), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.BuilderSansBold })
+		Ui.text(b, "$" .. crate.Price, { Size = UDim2.new(1, -36, 0, 14), Position = UDim2.new(0, 28, 0, 26), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 230, 140), Font = Enum.Font.BuilderSansMedium })
 		crateButtons[crate.Id] = b
 	end
 	render()

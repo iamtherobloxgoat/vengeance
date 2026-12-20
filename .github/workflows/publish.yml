@@ -12,6 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up game passes and Robux products
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python3 store/sync.py
       - name: Build the place file
         run: python3 build.py
       - name: Upload the game to Roblox

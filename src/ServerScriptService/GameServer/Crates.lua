@@ -89,6 +89,18 @@ function Crates.init(R)
 		if table.find(d.Receipts, info.PurchaseId) then
 			return Enum.ProductPurchaseDecision.PurchaseGranted
 		end
+		for _, pack in ipairs(Config.CoinPacks) do
+			if pack.ProductId ~= 0 and pack.ProductId == info.ProductId then
+				Data.addCoins(player, pack.Coins)
+				table.insert(d.Receipts, info.PurchaseId)
+				while #d.Receipts > 50 do
+					table.remove(d.Receipts, 1)
+				end
+				Data.save(player)
+				R.CoinsBought:FireClient(player, pack.Coins)
+				return Enum.ProductPurchaseDecision.PurchaseGranted
+			end
+		end
 		local crate
 		for _, c in ipairs(Config.Crates) do
 			if c.ProductId ~= 0 and c.ProductId == info.ProductId then

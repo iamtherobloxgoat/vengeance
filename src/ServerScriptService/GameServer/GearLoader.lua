@@ -2,7 +2,7 @@
 -- Loads the real Roblox gear swords listed in Config.Gear (they're made by Roblox, so any game can
 -- load them) and keeps just their 3D handle as a template in ReplicatedStorage.SwordModels,
 -- with the gear's own grip stored as a "Grip" CFrameValue. Scripts and sounds are thrown away.
--- A gear that fails to load, or loads as the wrong item, is skipped (the classic sword is used).
+-- A gear that fails to load is skipped (that sword falls back to the classic sword).
 
 local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,12 +26,12 @@ local function clean(handle)
 	end
 end
 
-local function loadOne(folder, key, g)
+local function loadOne(folder, key, id)
 	local ok, model = pcall(function()
-		return InsertService:LoadAsset(g.Id)
+		return InsertService:LoadAsset(id)
 	end)
 	if not ok or not model then
-		warn("[GearLoader] couldn't load " .. key .. " (" .. tostring(g.Id) .. "): " .. tostring(model))
+		warn("[GearLoader] couldn't load " .. key .. " (" .. tostring(id) .. "): " .. tostring(model))
 		return
 	end
 	local tool = model:FindFirstChildWhichIsA("Tool", true)
@@ -41,8 +41,9 @@ local function loadOne(folder, key, g)
 		model:Destroy()
 		return
 	end
-	if not string.find(string.lower(tool.Name), g.Name, 1, true) then
-		warn("[GearLoader] " .. key .. " loaded as '" .. tool.Name .. "', not a match, skipping")
+	local size = handle.Size
+	if math.max(size.X, size.Y, size.Z) < 1.2 then
+		warn("[GearLoader] " .. key .. " (" .. tool.Name .. ") is too small to be a sword, skipping")
 		model:Destroy()
 		return
 	end
@@ -82,7 +83,7 @@ function GearLoader.load(timeout)
 		end)
 	end
 	local t = os.clock()
-	while pending > 0 and os.clock() - t < (timeout or 12) do
+	while pending > 0 and os.clock() - t < (timeout or 25) do
 		task.wait(0.1)
 	end
 	local loaded = #folder:GetChildren()

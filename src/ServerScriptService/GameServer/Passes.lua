@@ -81,7 +81,7 @@ function Passes.applyCharacter(player, character)
 	t.Size = UDim2.fromScale(1, 1)
 	t.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
 	t.Text = "VIP"
-	t.Font = Enum.Font.GothamBlack
+	t.Font = Enum.Font.BuilderSansExtraBold
 	t.TextScaled = true
 	t.TextColor3 = Color3.fromRGB(40, 25, 0)
 	t.Parent = tag

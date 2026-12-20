@@ -1,5 +1,6 @@
 -- CrateUi (ModuleScript under ClientMain)
--- The CRATES window (also opened from the pedestals in the lobby) and the spinning reel when you open one.
+-- The CRATES window (also opened from the chests in the lobby): the 5 swords inside with their
+-- real 3D pictures and chances, BUY 1 / BUY 3, a spinning reel for one and a reveal for three.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,8 +14,10 @@ local Icons = require(script.Parent:WaitForChild("Icons"))
 local CrateUi = {}
 
 local player = Players.LocalPlayer
+local BLUE = Color3.fromRGB(55, 115, 255)
+local RED = Color3.fromRGB(235, 65, 75)
 
-local function chanceText(r)
+local function chance(r)
 	local c = Config.Rarities[r].Chance
 	if player:GetAttribute("Pass_Lucky") then
 		c = if r == "Godly" then c * 2 elseif r == "Legendary" then c * 1.5 else c
@@ -37,157 +40,193 @@ local function randomRarity()
 	return "Common"
 end
 
+local function pill(parent, text, color, pos, size)
+	local p = Ui.make("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = pos,
+		Size = size,
+		BackgroundColor3 = color,
+		Text = text,
+		Font = Enum.Font.GothamBold,
+		TextColor3 = Color3.new(1, 1, 1),
+		Parent = parent,
+	})
+	Ui.corner(p, 20)
+	Ui.pad(p, 2)
+	return p
+end
+
+local function bigButton(parent, label, price, color, pos, onClick)
+	local b = Ui.button(parent, "", color, { Size = UDim2.new(0, 170, 0, 54), Position = pos, AnchorPoint = Vector2.new(0.5, 0) }, onClick)
+	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 14)
+	Ui.text(b, label, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 5), Font = Enum.Font.GothamBlack })
+	Ui.text(b, price, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 30), Font = Enum.Font.GothamBold, TextColor3 = Color3.fromRGB(230, 235, 255) })
+	return b
+end
+
 function CrateUi.build(gui, remotes, notify)
-	local frame, body = Ui.window(gui, "CRATES", UDim2.new(0, 720, 0, 420))
-	local list = Ui.make("ScrollingFrame", { BackgroundTransparency = 1, Size = UDim2.new(0, 200, 1, 0), ScrollBarThickness = 4, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body })
+	local frame, body = Ui.window(gui, "CRATES", UDim2.new(0, 740, 0, 430))
+	local list = Ui.make("ScrollingFrame", { BackgroundTransparency = 1, Size = UDim2.new(0, 190, 1, 0), ScrollBarThickness = 3, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body })
 	Ui.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
-	local right = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Position = UDim2.new(0, 210, 0, 0), Size = UDim2.new(1, -210, 1, 0), Parent = body })
-	Ui.corner(right, 12)
+	local right = Ui.make("Frame", { BackgroundColor3 = Color3.fromRGB(30, 37, 74), Position = UDim2.new(0, 200, 0, 0), Size = UDim2.new(1, -200, 1, 0), Parent = body })
+	Ui.corner(right, 14)
+	local content = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = right })
 
 	local current = Config.Crates[1]
 	local crateButtons = {}
-	local spinning = false
+	local busy = false
 
-	-- reel overlay
-	local reelBox = Ui.make("Frame", { Visible = false, BackgroundColor3 = Color3.fromRGB(10, 10, 16), Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = right })
-	Ui.corner(reelBox, 12)
-	local reelClip = Ui.make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.new(1, -20, 0, 110), Position = UDim2.new(0, 10, 0, 60), ZIndex = 21, Parent = reelBox })
-	local reel = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 0, 1, 0), ZIndex = 21, Parent = reelClip })
-	Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.new(0, 4, 0, 126), BackgroundColor3 = Ui.Colors.Gold, ZIndex = 25, Parent = reelBox })
-	local resultTitle = Ui.text(reelBox, "", { Size = UDim2.new(1, -20, 0, 36), Position = UDim2.new(0, 10, 0, 190), Font = Enum.Font.GothamBlack, ZIndex = 22 })
-	local resultSub = Ui.text(reelBox, "", { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.new(0, 10, 0, 228), ZIndex = 22 })
-	local again, equip, back
-	local lastUid
+	-- result overlay
+	local overlay = Ui.make("Frame", { Visible = false, BackgroundColor3 = Color3.fromRGB(16, 20, 42), Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = right })
+	Ui.corner(overlay, 14)
+	local stage = Ui.make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.new(1, -20, 0, 130), Position = UDim2.new(0, 10, 0, 50), ZIndex = 21, Parent = overlay })
+	local resultTitle = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 196), Font = Enum.Font.GothamBlack, ZIndex = 22 })
+	local resultSub = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 0, 230), Font = Enum.Font.GothamBold, ZIndex = 22 })
+	local marker = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), Size = UDim2.new(0, 3, 0, 142), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 25, Visible = false, Parent = overlay })
+	local againButton = Ui.button(overlay, "OPEN MORE", BLUE, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, -90, 1, -16), Font = Enum.Font.GothamBlack, ZIndex = 24, Visible = false })
+	local backButton = Ui.button(overlay, "DONE", Ui.Colors.Panel2, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, 90, 1, -16), Font = Enum.Font.GothamBlack, ZIndex = 24, Visible = false })
+	againButton.Activated:Connect(function()
+		overlay.Visible = false
+	end)
+	backButton.Activated:Connect(function()
+		overlay.Visible = false
+	end)
 
-	local function render()
-		for _, c in ipairs(right:GetChildren()) do
-			if c ~= reelBox and not c:IsA("UICorner") then
-				c:Destroy()
+	local function lift(t)
+		t.ZIndex = 22
+		for _, d in ipairs(t:GetDescendants()) do
+			if d:IsA("GuiObject") then
+				d.ZIndex = 23
 			end
 		end
-		for id, b in pairs(crateButtons) do
-			b.BackgroundColor3 = if id == current.Id then current.Color:Lerp(Color3.new(0, 0, 0), 0.4) else Ui.Colors.Panel2
+	end
+
+	local function render()
+		for _, c in ipairs(content:GetChildren()) do
+			c:Destroy()
 		end
-		Ui.text(right, current.Name, { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.GothamBlack, TextColor3 = current.Color })
-		local row = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 150), Position = UDim2.new(0, 10, 0, 50), Parent = right })
+		for id, b in pairs(crateButtons) do
+			b.BackgroundColor3 = if id == current.Id then Color3.fromRGB(52, 62, 120) else Color3.fromRGB(30, 37, 74)
+		end
+		Ui.text(content, string.upper(current.Name), { Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 12), Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left })
+		local row = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 170), Position = UDim2.new(0, 10, 0, 50), Parent = content })
 		Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), Parent = row })
 		for i, id in ipairs(current.Pool) do
 			local def = Config.getSword(id)
-			local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 86, 1, 0), LayoutOrder = i, Parent = row })
-			Icons.sword(cell, def, UDim2.new(0, 80, 0, 80), UDim2.new(0, 3, 0, 0))
-			Ui.text(cell, def.Name, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 84), TextScaled = true, TextWrapped = true, Font = Enum.Font.GothamBold })
-			Ui.text(cell, def.Rarity, { Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, 114), TextColor3 = Config.Rarities[def.Rarity].Color })
-			Ui.text(cell, chanceText(def.Rarity), { Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, 130), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.Gotham })
+			local rc = Config.Rarities[def.Rarity].Color
+			local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 92, 1, 0), LayoutOrder = i, Parent = row })
+			Ui.text(cell, def.Name, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 0), Font = Enum.Font.GothamBold })
+			Icons.sword(cell, def, UDim2.new(0, 90, 0, 104), UDim2.new(0, 1, 0, 20))
+			pill(cell, chance(def.Rarity), rc:Lerp(Color3.new(0, 0, 0), 0.25), UDim2.new(0.5, 0, 0, 130), UDim2.new(0, 64, 0, 18))
+			Ui.text(cell, def.Rarity, { Size = UDim2.new(1, 0, 0, 13), Position = UDim2.new(0, 0, 0, 152), Font = Enum.Font.GothamBold, TextColor3 = rc })
 		end
-		Ui.text(right, "Every sword levels up as you get kills with it: higher level = more coins per kill.", {
-			Size = UDim2.new(1, -30, 0, 30),
-			Position = UDim2.new(0, 15, 0, 210),
-			TextScaled = false,
-			TextSize = 13,
-			TextWrapped = true,
-			Font = Enum.Font.Gotham,
-			TextColor3 = Ui.Colors.Dim,
-		})
-		Ui.button(right, "OPEN  $" .. current.Price, Ui.Colors.Green, {
-			Size = UDim2.new(0, 240, 0, 50),
-			Position = UDim2.new(0.5, -120, 1, -66),
-			Font = Enum.Font.GothamBlack,
-		}, function()
-			CrateUi.open(current)
+		bigButton(content, "BUY 1", "$" .. current.Price, BLUE, UDim2.new(0.5, -95, 1, -76), function()
+			CrateUi.open(current, 1)
+		end)
+		bigButton(content, "BUY 3", "$" .. current.Price * 3, RED, UDim2.new(0.5, 95, 1, -76), function()
+			CrateUi.open(current, 3)
 		end)
 	end
 
 	function CrateUi.show(crateId)
 		current = Config.getCrate(crateId) or current
-		reelBox.Visible = false
+		overlay.Visible = false
 		render()
 		Ui.open(frame)
 	end
 
-	function CrateUi.open(crate)
-		if spinning then
+	local function showResult(results)
+		local names = {}
+		local best = results[1]
+		for _, r in ipairs(results) do
+			local d = Config.getSword(r.sword)
+			table.insert(names, d.Name)
+			if Config.Rarities[d.Rarity].Order > Config.Rarities[Config.getSword(best.sword).Rarity].Order then
+				best = r
+			end
+		end
+		local bd = Config.getSword(best.sword)
+		local rc = Config.Rarities[bd.Rarity].Color
+		resultTitle.Text = if #results == 1 then ("You got " .. bd.Name .. "!") else ("You got " .. table.concat(names, ", "))
+		resultTitle.TextColor3 = if #results == 1 then rc else Color3.new(1, 1, 1)
+		resultSub.Text = if #results == 1 then string.upper(bd.Rarity) else ("Best: " .. bd.Name .. " (" .. bd.Rarity .. ")")
+		resultSub.TextColor3 = rc
+		againButton.Visible = true
+		backButton.Visible = true
+	end
+
+	function CrateUi.open(crate, count)
+		if busy then
 			return
 		end
-		local res = remotes.OpenCrate:InvokeServer(crate.Id)
-		if not res or not res.ok then
+		busy = true
+		local ok, res = pcall(function()
+			return remotes.OpenCrate:InvokeServer(crate.Id, count)
+		end)
+		if not ok or not res or not res.ok then
 			notify(res and res.msg or "Couldn't open the crate", Ui.Colors.Red)
+			busy = false
 			return
 		end
-		spinning = true
-		lastUid = res.uid
-		local result = Config.getSword(res.sword)
-		for _, c in ipairs(reel:GetChildren()) do
+		for _, c in ipairs(stage:GetChildren()) do
 			c:Destroy()
 		end
 		resultTitle.Text = ""
 		resultSub.Text = ""
-		for _, b in ipairs({ again, equip, back }) do
-			if b then
-				b.Visible = false
+		againButton.Visible = false
+		backButton.Visible = false
+		overlay.Visible = true
+
+		if #res.results == 1 then
+			-- spinning reel
+			marker.Visible = true
+			local result = Config.getSword(res.results[1].sword)
+			local CELL, COUNT, WIN = 104, 30, 25
+			local reel = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, COUNT * CELL, 1, 0), ZIndex = 21, Parent = stage })
+			for i = 1, COUNT do
+				local def = if i == WIN then result else Config.getSword(crate.Id .. "_" .. randomRarity())
+				local t = Icons.sword(reel, def, UDim2.new(0, CELL - 10, 0, 120), UDim2.new(0, (i - 1) * CELL + 5, 0, 5))
+				lift(t)
+			end
+			local stageWidth = 740 - 28 - 200 - 20
+			local target = -((WIN - 1) * CELL + CELL / 2 - stageWidth / 2) + math.random(-30, 30)
+			local tw = TweenService:Create(reel, TweenInfo.new(4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = UDim2.new(0, target, 0, 0) })
+			tw:Play()
+			tw.Completed:Wait()
+		else
+			-- reveal three
+			marker.Visible = false
+			local holder = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 21, Parent = stage })
+			Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 16), Parent = holder })
+			for _, r in ipairs(res.results) do
+				local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 110, 1, 0), ZIndex = 21, Parent = holder })
+				local t = Icons.sword(cell, Config.getSword(r.sword), UDim2.new(0, 110, 0, 126), UDim2.new(0, 0, 0, 2))
+				lift(t)
+				local sc = Ui.make("UIScale", { Scale = 0.2, Parent = t })
+				TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+				task.wait(0.45)
 			end
 		end
-		reelBox.Visible = true
-		local CELL = 96
-		local COUNT = 40
-		local WIN = 34
-		for i = 1, COUNT do
-			local def = if i == WIN then result else Config.getSword(crate.Id .. "_" .. randomRarity())
-			local t = Icons.sword(reel, def, UDim2.new(0, CELL - 8, 0, CELL - 8), UDim2.new(0, (i - 1) * CELL + 4, 0, 10))
-			t.ZIndex = 22
-			for _, d in ipairs(t:GetDescendants()) do
-				if d:IsA("GuiObject") then
-					d.ZIndex = 23
-				end
-			end
-		end
-		reel.Size = UDim2.new(0, COUNT * CELL, 1, 0)
-		reel.Position = UDim2.new(0, 0, 0, 0)
-		local clipDesign = 720 - 28 - 210 - 20 -- clip width in design pixels
-		local target = -((WIN - 1) * CELL + CELL / 2 - clipDesign / 2) + math.random(-30, 30)
-		local tw = TweenService:Create(reel, TweenInfo.new(4.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = UDim2.new(0, target, 0, 0) })
-		tw:Play()
-		tw.Completed:Wait()
-		local rc = Config.Rarities[result.Rarity].Color
-		resultTitle.Text = "You got " .. result.Name .. "!"
-		resultTitle.TextColor3 = rc
-		resultSub.Text = result.Rarity
-		resultSub.TextColor3 = rc
-		spinning = false
-		if not again then
-			again = Ui.button(reelBox, "OPEN AGAIN", Ui.Colors.Green, { Size = UDim2.new(0, 150, 0, 42), Position = UDim2.new(0.5, -235, 1, -60), Font = Enum.Font.GothamBlack, ZIndex = 24 }, function()
-				CrateUi.open(current)
-			end)
-			equip = Ui.button(reelBox, "EQUIP", Ui.Colors.Blue, { Size = UDim2.new(0, 150, 0, 42), Position = UDim2.new(0.5, -75, 1, -60), Font = Enum.Font.GothamBlack, ZIndex = 24 }, function()
-				if lastUid then
-					remotes.Equip:FireServer(lastUid)
-				end
-			end)
-			back = Ui.button(reelBox, "BACK", Ui.Colors.Panel2, { Size = UDim2.new(0, 150, 0, 42), Position = UDim2.new(0.5, 85, 1, -60), Font = Enum.Font.GothamBlack, ZIndex = 24 }, function()
-				reelBox.Visible = false
-			end)
-		end
-		again.Text = "AGAIN  $" .. current.Price
-		for _, b in ipairs({ again, equip, back }) do
-			b.Visible = true
-		end
+		showResult(res.results)
+		busy = false
 	end
 
 	for i, crate in ipairs(Config.Crates) do
-		local b = Ui.button(list, "", Ui.Colors.Panel2, { Size = UDim2.new(1, -6, 0, 44), LayoutOrder = i }, function()
-			if not spinning then
+		local b = Ui.button(list, "", Color3.fromRGB(30, 37, 74), { Size = UDim2.new(1, -4, 0, 46), LayoutOrder = i }, function()
+			if not busy then
 				current = crate
-				reelBox.Visible = false
+				overlay.Visible = false
 				render()
 			end
 		end)
-		Ui.stroke(b, crate.Color, 1.5)
-		Ui.text(b, crate.Name, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.new(0, 8, 0, 4), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextColor3 = crate.Color })
-		Ui.text(b, "$" .. crate.Price, { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 25), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 255, 120), Font = Enum.Font.Gotham })
+		local dot = Ui.make("Frame", { Size = UDim2.new(0, 8, 0, 8), Position = UDim2.new(0, 12, 0.5, -4), BackgroundColor3 = crate.Color, Parent = b })
+		Ui.corner(dot, 4)
+		Ui.text(b, crate.Name, { Size = UDim2.new(1, -36, 0, 18), Position = UDim2.new(0, 28, 0, 6), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold })
+		Ui.text(b, "$" .. crate.Price, { Size = UDim2.new(1, -36, 0, 14), Position = UDim2.new(0, 28, 0, 26), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 230, 140), Font = Enum.Font.Gotham })
 		crateButtons[crate.Id] = b
 	end
 	render()
 
-	-- pedestals in the lobby
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		local id = prompt:GetAttribute("CrateId")
 		if id then

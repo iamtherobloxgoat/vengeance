@@ -16,6 +16,7 @@ local Crates = require(script:WaitForChild("Crates"))
 local Trading = require(script:WaitForChild("Trading"))
 local Leaderboards = require(script:WaitForChild("Leaderboards"))
 local AdminCommands = require(script:WaitForChild("AdminCommands"))
+local GearLoader = require(script:WaitForChild("GearLoader"))
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
@@ -48,6 +49,11 @@ local lobbyOk, lobbyErr = pcall(Lobby.build)
 if not lobbyOk then
 	warn("[GameServer] Lobby.build failed: " .. tostring(lobbyErr))
 end
+-- load the real Roblox sword models, then swap them onto the crate displays
+task.spawn(function()
+	GearLoader.load(15)
+	Lobby.refreshDisplays()
+end)
 Trading.init(R)
 Leaderboards.start()
 Swords.onHit = function(attacker, _victim, damage, position)
@@ -106,7 +112,15 @@ R.Equip.OnServerEvent:Connect(function(player, uid)
 		-- swap the sword in your hand right away if you're in a round
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		if hum and hum.Health > 0 and Round.isAlive(player) then
+		local holding = false
+		for _, container in ipairs({ char, player:FindFirstChildOfClass("Backpack") }) do
+			for _, t in ipairs(container and container:GetChildren() or {}) do
+				if t:IsA("Tool") and t:GetAttribute("SwordId") then
+					holding = true
+				end
+			end
+		end
+		if hum and hum.Health > 0 and holding then
 			for _, container in ipairs({ char, player:FindFirstChildOfClass("Backpack") }) do
 				for _, t in ipairs(container and container:GetChildren() or {}) do
 					if t:IsA("Tool") and t:GetAttribute("SwordId") then
@@ -124,8 +138,8 @@ R.Equip.OnServerEvent:Connect(function(player, uid)
 	end
 end)
 
-R.OpenCrate.OnServerInvoke = function(player, crateId)
-	return Crates.open(player, crateId)
+R.OpenCrate.OnServerInvoke = function(player, crateId, count)
+	return Crates.open(player, crateId, count)
 end
 
 R.GetProfile.OnServerInvoke = function(_player, target)

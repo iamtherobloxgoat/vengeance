@@ -5,39 +5,54 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
+local SwordModel = require(ReplicatedStorage:WaitForChild("SwordModel"))
 
 local Icons = {}
 
+-- a real 3D picture of the sword (a ViewportFrame showing the actual model), on a clean tile
 function Icons.sword(parent, def, size, pos)
 	local rarity = Config.Rarities[def.Rarity]
 	local tile = Ui.make("Frame", {
 		Size = size or UDim2.new(0, 70, 0, 70),
 		Position = pos or UDim2.new(),
-		BackgroundColor3 = Color3.fromRGB(30, 37, 78),
+		BackgroundColor3 = Color3.fromRGB(22, 27, 52),
 		ClipsDescendants = true,
 		Parent = parent,
 	})
 	Ui.corner(tile, 10)
-	-- rarity glow rising from the bottom
-	local glow = Ui.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rarity.Color, Parent = tile })
-	Ui.make("UIGradient", {
-		Rotation = -90,
-		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.6, 0.95), NumberSequenceKeypoint.new(1, 1) }),
-		Parent = glow,
+	-- soft rarity glow behind the sword
+	local glow = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromScale(0.9, 0.9), BackgroundColor3 = rarity.Color, BackgroundTransparency = 0.82, Parent = tile })
+	Ui.corner(glow, 200)
+	local vp = Ui.make("ViewportFrame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Ambient = Color3.fromRGB(170, 170, 185),
+		LightColor = Color3.new(1, 1, 1),
+		LightDirection = Vector3.new(-1, -1, -1),
+		Parent = tile,
 	})
-	local rot = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.95, 0.95), Rotation = 45, Parent = tile })
-	-- classic Roblox sword look, tinted in the sword's colour (like the 3D swords)
-	local steel = if def.Id == "Classic" then Color3.fromRGB(200, 205, 215) else def.Blade:Lerp(Color3.new(1, 1, 1), 0.2)
-	local accent = if def.Id == "Classic" then Color3.fromRGB(150, 115, 60) else def.Blade:Lerp(Color3.new(0, 0, 0), 0.35)
-	Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.66), Size = UDim2.new(0.09, 0, 0.5, 0), BackgroundColor3 = steel, Parent = rot })
-	local tip = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.16), Size = UDim2.new(0.064, 0, 0.064, 0), SizeConstraint = Enum.SizeConstraint.RelativeXX, Rotation = 45, BackgroundColor3 = steel, Parent = rot })
-	local _ = tip
-	local guard = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.675), Size = UDim2.new(0.34, 0, 0.045, 0), BackgroundColor3 = accent, Parent = rot })
-	Ui.corner(guard, 3)
-	Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.7), Size = UDim2.new(0.06, 0, 0.15, 0), BackgroundColor3 = Color3.fromRGB(20, 20, 26), Parent = rot })
-	local pommel = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.87), Size = UDim2.new(0.08, 0, 0.08, 0), SizeConstraint = Enum.SizeConstraint.RelativeXX, BackgroundColor3 = accent, Parent = rot })
-	Ui.corner(pommel, 20)
-	Ui.make("UIStroke", { Color = rarity.Color, Thickness = if rarity.Order >= 4 then 2 else 1.2, Transparency = 0.2, Parent = tile })
+	local ok = pcall(function()
+		local handle, grip = SwordModel.build(def, 1)
+		for _, d in ipairs(handle:GetDescendants()) do
+			if d:IsA("ParticleEmitter") or d:IsA("Sparkles") or d:IsA("Trail") or d:IsA("PointLight") then
+				d:Destroy()
+			end
+		end
+		handle.Anchored = true
+		handle.CFrame = SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45))
+		handle.Parent = vp
+		local extent = handle.Size.Magnitude
+		local cam = Instance.new("Camera")
+		cam.FieldOfView = 30
+		local dist = (extent / 2) / math.tan(math.rad(15)) * 1.05
+		cam.CFrame = CFrame.lookAt(handle.Position + Vector3.new(0, 0, dist), handle.Position)
+		cam.Parent = vp
+		vp.CurrentCamera = cam
+	end)
+	if not ok then
+		vp:Destroy()
+	end
+	Ui.make("UIStroke", { Color = rarity.Color, Thickness = 1, Transparency = 0.45, Parent = tile })
 	return tile
 end
 

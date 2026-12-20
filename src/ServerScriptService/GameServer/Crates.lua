@@ -35,8 +35,9 @@ local function rollRarity(lucky)
 	return "Common"
 end
 
--- returns { ok = true, sword = id, uid = id } or { ok = false, msg = "..." }
-function Crates.open(player, crateId)
+-- count = 1 or 3. Returns { ok = true, results = { {sword=id, uid=id}, ... } } or { ok = false, msg = "..." }
+function Crates.open(player, crateId, count)
+	count = if count == 3 then 3 else 1
 	if busy[player] then
 		return { ok = false, msg = "Slow down!" }
 	end
@@ -45,21 +46,28 @@ function Crates.open(player, crateId)
 	if not crate or not d then
 		return { ok = false, msg = "That crate doesn't exist" }
 	end
-	if d.Coins < crate.Price then
-		return { ok = false, msg = "You need $" .. crate.Price .. " (you have $" .. d.Coins .. ")" }
+	local cost = crate.Price * count
+	if d.Coins < cost then
+		return { ok = false, msg = "You need $" .. cost .. " (you have $" .. d.Coins .. ")" }
 	end
 	busy[player] = true
-	Data.addCoins(player, -crate.Price)
-	local rarity = rollRarity(Passes.has(player, "Lucky"))
-	local swordId = crate.Id .. "_" .. rarity
-	local uid = Data.addItem(player, swordId)
+	Data.addCoins(player, -cost)
+	local lucky = Passes.has(player, "Lucky")
+	local results = {}
+	local good = false
+	for _ = 1, count do
+		local rarity = rollRarity(lucky)
+		local swordId = crate.Id .. "_" .. rarity
+		table.insert(results, { sword = swordId, uid = Data.addItem(player, swordId) })
+		good = good or rarity == "Godly" or rarity == "Legendary"
+	end
 	task.delay(0.5, function()
 		busy[player] = nil
 	end)
-	if rarity == "Godly" or rarity == "Legendary" then
+	if good then
 		task.spawn(Data.save, player)
 	end
-	return { ok = true, sword = swordId, uid = uid }
+	return { ok = true, results = results }
 end
 
 return Crates

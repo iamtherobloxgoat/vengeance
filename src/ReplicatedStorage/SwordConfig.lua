@@ -156,6 +156,43 @@ Config.Crates = {
 		} },
 }
 
+-- Real Roblox sword models -------------------------------------------------------------------
+-- These classic Roblox gear swords are loaded when the server starts (InsertService) and used as
+-- the 3D shape of our swords. "Name" must appear in the loaded tool's name, otherwise it's skipped.
+-- If one can't load, that sword falls back to the classic Roblox sword.
+Config.Gear = {
+	Darkheart = { Id = 16895215, Name = "darkheart" },
+	Firebrand = { Id = 81154592, Name = "firebrand" },
+	Ghostwalker = { Id = 37816777, Name = "ghostwalker" },
+	Windforce = { Id = 77443704, Name = "windforce" },
+	Ghostfire = { Id = 64220933, Name = "ghostfire" },
+	Shadow = { Id = 103359953, Name = "shadow" },
+	Military = { Id = 88885481, Name = "military" },
+	Midnight = { Id = 160198658, Name = "midnight" },
+	WinterWinds = { Id = 42847923, Name = "winter" },
+	Vilethorn = { Id = 54694334, Name = "vilethorn" },
+	Turkey = { Id = 65969704, Name = "turkey" },
+	Rainbowrath = { Id = 346686597, Name = "rainbowrath" },
+	RedEnergy = { Id = 68233678, Name = "energy" },
+	Skull = { Id = 37821996, Name = "skull" },
+	Brigand = { Id = 10468915, Name = "brigand" },
+	Greatsword = { Id = 261439002, Name = "greatsword" },
+}
+
+-- Which model each crate's swords use, by rarity (Common = the classic Roblox sword, tinted).
+-- Style: "Classic" tinted classic sword, "Plastic"/"Neon" = the model in the sword's colour,
+-- "Real" = the model with its original textures.
+Config.CrateModels = {
+	Starter = { "Brigand", "Military", "Windforce" },
+	Forest = { "Skull", "Vilethorn", "Vilethorn" },
+	Ocean = { "Ghostfire", "WinterWinds", "WinterWinds" },
+	Inferno = { "RedEnergy", "Firebrand", "Firebrand" },
+	Frost = { "Midnight", "Greatsword", "Greatsword" },
+	Shadow = { "Shadow", "Darkheart", "Darkheart" },
+	Celestial = { "Turkey", "Rainbowrath", "Rainbowrath" },
+	Divine = { "Military", "Ghostwalker", "Ghostwalker" },
+}
+
 -- Build the sword list from the crates -----------------------------------------------------------
 Config.Swords = {}
 Config.SwordList = {}
@@ -163,12 +200,25 @@ local function addSword(def)
 	Config.Swords[def.Id] = def
 	table.insert(Config.SwordList, def)
 end
-addSword({ Id = "Classic", Name = "Classic Sword", Rarity = "Common", Crate = nil, Blade = C(200, 205, 215), Guard = C(120, 85, 40), Effect = "Poof" })
+addSword({ Id = "Classic", Name = "Classic Sword", Rarity = "Common", Crate = nil, Blade = C(200, 205, 215), Guard = C(120, 85, 40), Effect = "Poof", Model = nil, Style = "Classic" })
 for _, crate in ipairs(Config.Crates) do
 	crate.Pool = {}
+	local models = Config.CrateModels[crate.Id] or {}
 	for i, s in ipairs(crate.Swords) do
 		local rarity = Config.RarityOrder[i]
 		local fx = if rarity == "Common" then "Poof" elseif rarity == "Uncommon" then "Sparks" elseif rarity == "Rare" then "Shatter" else crate.Effect
+		local model, style
+		if rarity == "Common" then
+			model, style = nil, "Classic"
+		elseif rarity == "Uncommon" then
+			model, style = models[1], "Plastic"
+		elseif rarity == "Rare" then
+			model, style = models[1], "Neon"
+		elseif rarity == "Legendary" then
+			model, style = models[2], "Neon"
+		else
+			model, style = models[3], "Real"
+		end
 		local def = {
 			Id = crate.Id .. "_" .. rarity,
 			Name = s[1],
@@ -178,6 +228,8 @@ for _, crate in ipairs(Config.Crates) do
 			Guard = s[3],
 			Effect = fx,
 			Big = rarity == "Godly", -- godly = the huge version of the effect
+			Model = model,
+			Style = style,
 		}
 		addSword(def)
 		table.insert(crate.Pool, def.Id)

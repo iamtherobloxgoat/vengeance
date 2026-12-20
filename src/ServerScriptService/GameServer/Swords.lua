@@ -29,14 +29,9 @@ local SOUNDS = {
 local state = {}
 local tracks = {}
 
-local function gripCFrames(h)
-	local gz = -h / 2 + 0.5
-	return CFrame.new(0, 0, gz, 0, 0, 1, 1, 0, 0, 0, 1, 0), CFrame.new(0, 0, gz, 0, -1, 0, -1, 0, 0, 0, 0, -1)
-end
-
 function Swords.makeTool(def, level, uid)
 	local tool = Instance.new("Tool")
-	tool.TextureId = "rbxasset://Textures/Sword128.png" -- the classic sword icon in the hotbar
+	tool.TextureId = "rbxasset://Textures/Sword128.png"
 	tool.Name = def.Name .. " (Lv " .. level .. ")"
 	tool.CanBeDropped = false
 	tool.RequiresHandle = true
@@ -44,14 +39,10 @@ function Swords.makeTool(def, level, uid)
 	tool:SetAttribute("SwordId", def.Id)
 	tool:SetAttribute("ItemId", uid)
 
-	local handle = Instance.new("Part")
-	handle.Name = "Handle"
-	handle.CanCollide = false
-	handle.Massless = true
-	handle.CFrame = CFrame.new()
+	local handle, grip = SwordModel.build(def, 1)
 	handle.Parent = tool
-	SwordModel.decorate(handle, def)
-	tool.Grip = gripCFrames(handle.Size.Z) -- same grip as the classic LinkedSword
+	tool.Grip = grip
+	tool:SetAttribute("IdleGrip", grip)
 
 	for name, id in pairs(SOUNDS) do
 		local snd = Instance.new("Sound")
@@ -61,7 +52,10 @@ function Swords.makeTool(def, level, uid)
 		snd.Parent = handle
 	end
 	tool.Equipped:Connect(function()
-		handle.Unsheath:Play()
+		local s = handle:FindFirstChild("Unsheath")
+		if s then
+			s:Play()
+		end
 	end)
 	return tool
 end
@@ -137,8 +131,8 @@ local function startAttack(player, tool, kind)
 	end
 	if kind == "Lunge" then
 		s.lastLunge = now
-		local idle, out = gripCFrames(handle.Size.Z)
-		tool.Grip = out
+		local idle = tool:GetAttribute("IdleGrip") or tool.Grip
+		tool.Grip = idle * SwordModel.LUNGE_TURN
 		task.delay(Config.Combat.LungeTime, function()
 			if tool.Parent then
 				tool.Grip = idle

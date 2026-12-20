@@ -155,18 +155,37 @@ local function board(pos, stat, title, color)
 end
 
 -- Crate pedestals ---------------------------------------------------------------------------------
-local function bigSword(def, center, scale)
+local displays = {} -- { def, center, scale, model } so they can be rebuilt once the real models load
+
+local function makeDisplay(entry)
+	if entry.model then
+		entry.model:Destroy()
+	end
 	local holder = Instance.new("Model")
 	holder.Name = "Display"
 	holder:SetAttribute("Spin", 0.8)
 	holder:SetAttribute("Bob", true)
 	holder.Parent = folder
-	-- blade pointing up, slightly tilted
-	local handle = part({ Name = "Handle", CanCollide = false, CFrame = CFrame.new(center) * CFrame.Angles(math.rad(-90), 0, math.rad(15)) }, holder)
+	local handle, grip = SwordModel.build(entry.def, entry.scale)
+	handle.Anchored = true
 	handle.CanQuery = false
-	SwordModel.decorate(handle, def, scale)
+	handle.CFrame = SwordModel.uprightCFrame(entry.center, grip, math.rad(15))
+	handle.Parent = holder
 	holder.PrimaryPart = handle
-	return holder
+	entry.model = holder
+end
+
+local function bigSword(def, center, scale)
+	local entry = { def = def, center = center, scale = scale }
+	table.insert(displays, entry)
+	makeDisplay(entry)
+end
+
+-- call after GearLoader has loaded the real sword models
+function Lobby.refreshDisplays()
+	for _, entry in ipairs(displays) do
+		pcall(makeDisplay, entry)
+	end
 end
 
 local function billboard(parent, lines, offset, size)

@@ -260,6 +260,25 @@ function Data.swap(a, aItems, b, bItems)
 	return true
 end
 
+-- gives one of every sword the player doesn't have yet (used for admins).
+-- These copies are locked so they can't be traded away.
+function Data.grantAll(player)
+	local d = profiles[player]
+	if not d then
+		return
+	end
+	local have = {}
+	for _, it in pairs(d.Items) do
+		have[it.s] = true
+	end
+	for _, def in ipairs(Config.SwordList) do
+		if not have[def.Id] then
+			newItem(d, def.Id, true)
+		end
+	end
+	mirror(player)
+end
+
 function Data.release(player)
 	Data.save(player)
 	profiles[player] = nil

@@ -169,7 +169,12 @@ local function onPlayerAdded(player)
 	player:SetAttribute("InRound", false)
 	player:SetAttribute("Alive", false)
 	task.spawn(Passes.load, player)
-	task.spawn(Data.load, player)
+	task.spawn(function()
+		Data.load(player)
+		if player.Parent and Admin.isAdmin(player) then
+			Data.grantAll(player) -- admins (abitenvy and the owner) get every sword
+		end
+	end)
 	player:GetAttributeChangedSignal("InRound"):Connect(function()
 		if player:GetAttribute("InRound") then
 			Trading.cancelFor(player, "Trade cancelled (a round started)")

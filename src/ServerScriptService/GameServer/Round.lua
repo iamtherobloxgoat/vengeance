@@ -583,7 +583,25 @@ local function runRound()
 	-- Grace period
 	setPhase("Grace")
 	status("Grace Period", nil, Config.Round.Grace)
-	R.Big:FireAllClients("GRACE PERIOD", Color3.fromRGB(120, 255, 140), "Fighting starts in " .. Config.Round.Grace .. " seconds")
+	-- speed boost for everyone during the grace period
+	task.spawn(function()
+		while phase == "Grace" do
+			for p in pairs(alive) do
+				local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+				if hum and hum.Health > 0 then
+					hum.WalkSpeed = Config.Round.GraceSpeed
+				end
+			end
+			task.wait(0.3)
+		end
+		for p in pairs(alive) do
+			local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum.WalkSpeed = Config.WalkSpeed
+			end
+		end
+	end)
+	R.Big:FireAllClients("GRACE PERIOD", Color3.fromRGB(120, 255, 140), "Speed boost! Fighting starts in " .. Config.Round.Grace .. " seconds")
 	waitUntil(Config.Round.Grace)
 
 	-- Fight

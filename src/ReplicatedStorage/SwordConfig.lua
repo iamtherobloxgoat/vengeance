@@ -31,6 +31,7 @@ Config.Round = {
 	VoteTime = 20,
 	Announce = 4, -- "Mode selected X on map Y"
 	Grace = 10, -- no damage for the first 10 seconds
+	GraceSpeed = 30, -- everyone runs fast during the grace period
 	RoundTime = 240,
 	MapCoins = 45, -- coins scattered on the map each round
 	MapCoinValue = 5,

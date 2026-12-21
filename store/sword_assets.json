@@ -1,1 +1,158 @@
-{}
+{
+ "Celestial_Common": {
+  "assetId": "85803431609038",
+  "hash": "50a5aa55bb91b150119d29e3fe8e9d48df00f586fc24cdc6fb1cbd6a120968b6"
+ },
+ "Celestial_Godly": {
+  "assetId": "107778931219361",
+  "hash": "426db94da431dbe0ea104b922aa1897da0d1e19edf0fd8d64f338f2bb68621d3"
+ },
+ "Celestial_Legendary": {
+  "assetId": "78999375892623",
+  "hash": "61df885ffde950c6d96c3a0092691a336d0743a6a3c63248c32dbdd80c7a2f53"
+ },
+ "Celestial_Rare": {
+  "assetId": "72260951320701",
+  "hash": "deee23cfeb798d35ebf86a4c44ce22312bf53fe1d4ae1a6411e05ba974136b02"
+ },
+ "Celestial_Uncommon": {
+  "assetId": "138767540634727",
+  "hash": "cdfd635a981dd51659abf2c1a3467d9a7c1c7d54cce33cdb15db36e969c18505"
+ },
+ "Divine_Godly": {
+  "assetId": "88442122782203",
+  "hash": "10d360427d65b32236e9a264cf3bcd14c3b3134289a03eecac9abf24ec7bbd01"
+ },
+ "Divine_Legendary": {
+  "assetId": "102143487629288",
+  "hash": "3d08326adb5bdee5a509230a253e34fed3d0126ed99f242aec77e84e4af05900"
+ },
+ "Divine_Rare": {
+  "assetId": "81894277138500",
+  "hash": "f047f56018602c6d0077b5e364dc7ee8baeb10b48e6f9f120a46de8e1e926d19"
+ },
+ "Divine_Uncommon": {
+  "assetId": "96210076650117",
+  "hash": "26b4019a47c02c63d06604d84bf3b736dfff79f84e0ec78a028dbadc2a827d6f"
+ },
+ "Forest_Common": {
+  "assetId": "109093564854683",
+  "hash": "d746bc3d2aab24dcb73fea009bc99a7829ae514b141eebdc8a4fff00a8b6252c"
+ },
+ "Forest_Godly": {
+  "assetId": "76667622156700",
+  "hash": "63ad5b58ba4ebcb2b3e814c6982bf306146b6957186106256766709276a35da8"
+ },
+ "Forest_Legendary": {
+  "assetId": "93728541885238",
+  "hash": "61ff8e25ef549e215e844299facd586e5266b8ecd05cc7b787b095362631e165"
+ },
+ "Forest_Rare": {
+  "assetId": "77656694908018",
+  "hash": "68111147fead0d5dd49f32e2d4b8ce92619edb1233218575e6b1e28780cae86f"
+ },
+ "Forest_Uncommon": {
+  "assetId": "138338836107625",
+  "hash": "4f8514d167bc173e4aea3fbfd047d5cb8e31259d3b5f42d0e4d2a2a922391d9c"
+ },
+ "Frost_Common": {
+  "assetId": "121437491208514",
+  "hash": "6627e0fd80e91c2c5fcdee6261084186ee3ef3912be20eed92ed079ce1d8b449"
+ },
+ "Frost_Godly": {
+  "assetId": "109888732476849",
+  "hash": "a75de9194d28bd29c35a547ec0d9000bf21468a10480b24a2355a0f31d39a41d"
+ },
+ "Frost_Legendary": {
+  "assetId": "110794591339709",
+  "hash": "3bc5f519e9a89149deabdbfee67e29323a41652e82d87a7bcd968747c8349a43"
+ },
+ "Frost_Rare": {
+  "assetId": "87252989948832",
+  "hash": "8dd3070d7e3e9a9065a32ccd305c977904cd3a75709b0b90e7634521279b6c53"
+ },
+ "Frost_Uncommon": {
+  "assetId": "94581901639019",
+  "hash": "631d83aa7c01cd0b266caa4647a28dfd3f7ae5d766860a3529d4a997e89b7b9e"
+ },
+ "Inferno_Common": {
+  "assetId": "126349140493020",
+  "hash": "0b438b9a56957895cd2de533480ebffb3f7801da3f06b72b47d27d197b635c94"
+ },
+ "Inferno_Godly": {
+  "assetId": "99420350226568",
+  "hash": "560cf83e0c84962bdb7013597b89de273c4bc82ee1071b24243a1a0e04966c09"
+ },
+ "Inferno_Legendary": {
+  "assetId": "137165832189069",
+  "hash": "315ea9270fcf70f5fafc9b9b7f49e50cea79efbd4615ecf940bbfa67367a6054"
+ },
+ "Inferno_Rare": {
+  "assetId": "96899715237561",
+  "hash": "079378745bc70339d5c65bc89fbd11d73ed022b762e16d81e8abc6771e170e72"
+ },
+ "Inferno_Uncommon": {
+  "assetId": "99360065499384",
+  "hash": "48a5a1d351e5d8a9a88c2f1559620f31b280267a984f1b927e07601c2b0ec6f7"
+ },
+ "Ocean_Common": {
+  "assetId": "104172002385013",
+  "hash": "6b8e943ef7ca97d60cac20d2e96628ea25eeb5a2064bef11ccedb517cedfdf87"
+ },
+ "Ocean_Godly": {
+  "assetId": "76425629989454",
+  "hash": "8a096107cba0300c1cdc6b8cf4b44730682de21add5412b29491e3ac2e4d06a9"
+ },
+ "Ocean_Legendary": {
+  "assetId": "111295860417150",
+  "hash": "05ee4d904a128aebf1b9ab6e2efd24d0a2a3b4b8aa248ae27dec1a980b488b26"
+ },
+ "Ocean_Rare": {
+  "assetId": "116997558757038",
+  "hash": "ed8eb7a01916e98e4a737dfc995d51418a2c4c9af44f73697ee859cf782d923f"
+ },
+ "Ocean_Uncommon": {
+  "assetId": "132275242271200",
+  "hash": "e973139e50f68b5074e817129afad11451e3419dc7ede2140c01ed4ff0b3da33"
+ },
+ "Shadow_Common": {
+  "assetId": "108095217315182",
+  "hash": "c3c9f69c8c851a1d90e52131efce594558474ae174cf2bd0698efa68887a6aab"
+ },
+ "Shadow_Godly": {
+  "assetId": "80060718122332",
+  "hash": "caf1813bfa533041ffe76a5f1b24b642764196de3f2766aa86f4297eb2643aef"
+ },
+ "Shadow_Legendary": {
+  "assetId": "97548118141021",
+  "hash": "5d23f02a6337515cdaa696c617b438a3bca36dcf68f94f20b6c9475ec4d7fadf"
+ },
+ "Shadow_Rare": {
+  "assetId": "111913130236079",
+  "hash": "f47270de95bb82aa977f4021ae09d723f57791c34cb483208e824deb86c9bb29"
+ },
+ "Shadow_Uncommon": {
+  "assetId": "78010286246407",
+  "hash": "0682b9488366c0bcb1178756c5caeefe7b33131a97a41c828467e38cde50ebfc"
+ },
+ "Starter_Common": {
+  "assetId": "139452214661612",
+  "hash": "92db3fe9be12ae0ecbaaa40dfb9d182e27ccfda740bd7ca8a153a5ac841edfc8"
+ },
+ "Starter_Godly": {
+  "assetId": "104813503996283",
+  "hash": "8509ac5eab481ac81ddd1d9f18f36a8483ccb3efddd59f64717423f2f4c9b35f"
+ },
+ "Starter_Legendary": {
+  "assetId": "81170228358857",
+  "hash": "50f34961bffbab689a138758c7822c58bbfeb12e39dc3759d4556c2e8a8ac889"
+ },
+ "Starter_Rare": {
+  "assetId": "75613241375192",
+  "hash": "69873076141ede6e5b1a3a96646438ab06af175724926954121f579b661fd047"
+ },
+ "Starter_Uncommon": {
+  "assetId": "94022001298390",
+  "hash": "08fccb139df7c3a9a953e773b827bf75fcdf099a4cdaad669475a01040fc17fa"
+ }
+}

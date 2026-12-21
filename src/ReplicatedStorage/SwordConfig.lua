@@ -30,11 +30,17 @@ Config.Round = {
 	Intermission = 8, -- after a round, before voting
 	VoteTime = 20,
 	Announce = 4, -- "Mode selected X on map Y"
-	Grace = 10, -- no damage for the first 10 seconds
+	Grace = 6, -- no damage for the first 6 seconds
 	GraceSpeed = 30, -- everyone runs fast during the grace period
 	RoundTime = 240,
 	MapCoins = 45, -- coins scattered on the map each round
 	MapCoinValue = 5,
+	-- what can lie on the map: coins are common, stacks and money bags are rarer and worth more
+	Pickups = {
+		{ Kind = "Coin", Value = 5, Weight = 70 },
+		{ Kind = "Stack", Value = 15, Weight = 22 },
+		{ Kind = "Bag", Value = 40, Weight = 8 },
+	},
 }
 
 Config.Modes = {

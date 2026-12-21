@@ -18,6 +18,7 @@ local Glyphs = require(script:WaitForChild("Glyphs"))
 local Inventory = require(script:WaitForChild("Inventory"))
 local CrateUi = require(script:WaitForChild("CrateUi"))
 local VotePanel = require(script:WaitForChild("VotePanel"))
+local Settings = require(script:WaitForChild("Settings"))
 local PlayerList = require(script:WaitForChild("PlayerList"))
 local TradeUi = require(script:WaitForChild("TradeUi"))
 local Shop = require(script:WaitForChild("Shop"))
@@ -26,7 +27,7 @@ local AdminPanel = require(script:WaitForChild("AdminPanel"))
 local player = Players.LocalPlayer
 local folder = ReplicatedStorage:WaitForChild("Remotes")
 local remotes = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult", "CoinsBought" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult", "CoinsBought", "Settings" }) do
 	remotes[name] = folder:WaitForChild(name)
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")
@@ -128,6 +129,12 @@ iconButton(topBar, 3, function(b)
 	Glyphs.bag(b, 22, Ui.Colors.Text)
 end, function()
 	Ui.toggle(shop)
+end)
+local settingsWindow = Settings.build(root, remotes, toast)
+iconButton(topBar, 4, function(b)
+	Glyphs.gear(b, 22, Ui.Colors.Text, NAVY)
+end, function()
+	Ui.toggle(settingsWindow)
 end)
 local admin
 local function setupAdmin()
@@ -310,6 +317,9 @@ local function floatText(position, text, color)
 	Debris:AddItem(anchor, 0.9)
 end
 remotes.Hit.OnClientEvent:Connect(function(damage, position)
+	if player:GetAttribute("Set_DmgNumbers") == false then
+		return
+	end
 	floatText(position, tostring(math.floor(damage)), if damage >= 25 then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(255, 230, 120))
 end)
 remotes.CoinPickup.OnClientEvent:Connect(function(amount, position)

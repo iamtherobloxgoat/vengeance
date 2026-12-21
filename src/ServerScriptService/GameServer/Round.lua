@@ -80,7 +80,7 @@ end
 local function readyPlayers()
 	local list = {}
 	for _, p in ipairs(Players:GetPlayers()) do
-		if Data.get(p) then
+		if Data.get(p) and not p:GetAttribute("AFK") then
 			table.insert(list, p)
 		end
 	end
@@ -345,76 +345,131 @@ local function countAlive()
 end
 
 -- map coins ---------------------------------------------------------------------------------------
-local function spawnCoin()
-	if not coinsFolder then
-		return
+local GOLD = Color3.fromRGB(255, 195, 45)
+
+local function basicPart(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Material = Enum.Material.Metal
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in pairs(props) do
+		(p :: any)[k] = v
 	end
-	local pos = Maps.randomGround() + Vector3.new(0, 2, 0)
-	local gold = Color3.fromRGB(255, 195, 45)
-	local m = Instance.new("Model")
-	m.Name = "CoinModel"
-	m:SetAttribute("Spin", 2.2)
-	m:SetAttribute("Bob", true)
-	-- a real-looking gold coin: polished disc, raised rim and an inner face
-	local coin = Instance.new("Part")
-	coin.Name = "Coin"
-	coin.Shape = Enum.PartType.Cylinder
-	coin.Size = Vector3.new(0.3, 2.2, 2.2)
-	coin.CFrame = CFrame.new(pos)
-	coin.Color = gold
-	coin.Material = Enum.Material.Metal
-	coin.Reflectance = 0.35
-	coin.Anchored = true
-	coin.CanCollide = false
-	coin.Parent = m
-	local face = Instance.new("Part")
-	face.Shape = Enum.PartType.Cylinder
-	face.Size = Vector3.new(0.36, 1.6, 1.6)
-	face.CFrame = coin.CFrame
-	face.Color = Color3.fromRGB(235, 165, 30)
-	face.Material = Enum.Material.Metal
-	face.Reflectance = 0.25
-	face.Anchored = true
-	face.CanCollide = false
-	face.CanTouch = false
-	face.CanQuery = false
-	face.Parent = m
-	for _, side in ipairs({ Enum.NormalId.Right, Enum.NormalId.Left }) do
+	return p
+end
+
+local function dollarSign(part, faces, color)
+	for _, side in ipairs(faces) do
 		local sg = Instance.new("SurfaceGui")
 		sg.Face = side
 		sg.CanvasSize = Vector2.new(100, 100)
 		sg.LightInfluence = 1
-		sg.Parent = face
+		sg.Parent = part
 		local t = Instance.new("TextLabel")
 		t.BackgroundTransparency = 1
 		t.Size = UDim2.fromScale(1, 1)
 		t.Text = "$"
 		t.Font = Enum.Font.BuilderSansExtraBold
 		t.TextScaled = true
-		t.TextColor3 = Color3.fromRGB(255, 225, 120)
+		t.TextColor3 = color
 		t.Parent = sg
 	end
-	m.PrimaryPart = coin
+end
+
+local function coinDisc(m, cf, d)
+	local coin = basicPart({ Name = "Disc", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, d, d), CFrame = cf, Color = GOLD, Reflectance = 0.35 })
+	coin.Parent = m
+	local face = basicPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.36, d * 0.73, d * 0.73), CFrame = cf, Color = Color3.fromRGB(235, 165, 30), Reflectance = 0.25 })
+	face.Parent = m
+	dollarSign(face, { Enum.NormalId.Right, Enum.NormalId.Left }, Color3.fromRGB(255, 225, 120))
+	return coin
+end
+
+local function pickKind()
+	local list = Config.Round.Pickups
+	local total = 0
+	for _, k in ipairs(list) do
+		total += k.Weight
+	end
+	local r = math.random() * total
+	for _, k in ipairs(list) do
+		r -= k.Weight
+		if r <= 0 then
+			return k
+		end
+	end
+	return list[1]
+end
+
+-- one pickup on the map: a coin, a stack of coins or a money bag (worth more)
+local function spawnCoin()
+	if not coinsFolder then
+		return
+	end
+	local kind = pickKind()
+	local pos = Maps.randomGround() + Vector3.new(0, 2, 0)
+	local m = Instance.new("Model")
+	m.Name = "CoinModel"
+	m:SetAttribute("Bob", true)
+	local hit -- the part players touch
+	if kind.Kind == "Coin" then
+		m:SetAttribute("Spin", 2.2)
+		hit = coinDisc(m, CFrame.new(pos), 2.2)
+	elseif kind.Kind == "Stack" then
+		m:SetAttribute("Spin", 1.2)
+		for i = 0, 3 do
+			coinDisc(m, CFrame.new(pos + Vector3.new(0, -0.7 + i * 0.34, 0)) * CFrame.Angles(0, i * 0.5, math.rad(90)), 2)
+		end
+		hit = basicPart({ Name = "Hit", Size = Vector3.new(2.4, 2.4, 2.4), CFrame = CFrame.new(pos), Transparency = 1, CanTouch = true })
+		hit.Parent = m
+	else
+		m:SetAttribute("Spin", 0.8)
+		local sack = Color3.fromRGB(176, 128, 72)
+		local body = basicPart({ Name = "Sack", Shape = Enum.PartType.Ball, Size = Vector3.new(2.8, 2.6, 2.8), CFrame = CFrame.new(pos - Vector3.new(0, 0.3, 0)), Color = sack, Material = Enum.Material.Fabric })
+		body.Parent = m
+		basicPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.9, 1.1, 1.1), CFrame = CFrame.new(pos + Vector3.new(0, 1.15, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = sack, Material = Enum.Material.Fabric }).Parent = m
+		basicPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.25, 1.25, 1.25), CFrame = CFrame.new(pos + Vector3.new(0, 0.95, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = GOLD, Reflectance = 0.3 }).Parent = m
+		basicPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.4, 0.6, 1.4), CFrame = CFrame.new(pos + Vector3.new(0, 1.7, 0)), Color = sack, Material = Enum.Material.Fabric }).Parent = m
+		local tag = basicPart({ Size = Vector3.new(1.3, 1.3, 0.05), CFrame = CFrame.new(pos + Vector3.new(0, -0.2, -1.38)), Transparency = 1 })
+		tag.Parent = m
+		dollarSign(tag, { Enum.NormalId.Front, Enum.NormalId.Back }, GOLD)
+		local tag2 = tag:Clone()
+		tag2.CFrame = CFrame.new(pos + Vector3.new(0, -0.2, 1.38))
+		tag2.Parent = m
+		hit = body
+		hit.CanTouch = true
+		local shine = Instance.new("PointLight")
+		shine.Color = GOLD
+		shine.Range = 8
+		shine.Brightness = 1.2
+		shine.Parent = body
+	end
+	hit.CanTouch = true
+	m.PrimaryPart = hit
 	local glint = Instance.new("ParticleEmitter")
 	glint.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	glint.Color = ColorSequence.new(Color3.fromRGB(255, 240, 180))
 	glint.LightEmission = 1
-	glint.Rate = 3
+	glint.Rate = if kind.Kind == "Bag" then 8 elseif kind.Kind == "Stack" then 5 else 3
 	glint.Lifetime = NumberRange.new(0.4, 0.7)
 	glint.Speed = NumberRange.new(0, 0.5)
-	glint.Size = NumberSequence.new(0.4, 0)
-	glint.Parent = coin
+	glint.Size = NumberSequence.new(if kind.Kind == "Bag" then 0.6 else 0.4, 0)
+	glint.Parent = hit
 	local taken = false
-	coin.Touched:Connect(function(hit)
+	hit.Touched:Connect(function(other)
 		if taken then
 			return
 		end
-		local p = Players:GetPlayerFromCharacter(hit.Parent)
+		local p = Players:GetPlayerFromCharacter(other.Parent)
 		if p and alive[p] then
 			taken = true
-			local amount = math.floor(Config.Round.MapCoinValue * Passes.coinMultiplier(p))
+			local amount = math.floor(kind.Value * Passes.coinMultiplier(p))
 			Data.addCoins(p, amount)
-			R.CoinPickup:FireClient(p, amount, coin.Position)
+			R.CoinPickup:FireClient(p, amount, hit.Position)
 			m:Destroy()
 		end
 	end)

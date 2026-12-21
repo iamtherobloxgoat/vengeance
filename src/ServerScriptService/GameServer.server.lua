@@ -29,7 +29,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx", "Settings" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
@@ -102,6 +102,12 @@ local function allowed(player, key, gap)
 	last[player][key] = now
 	return true
 end
+
+R.Settings.OnServerEvent:Connect(function(player, key, value)
+	if type(key) == "string" then
+		Data.setSetting(player, key, value)
+	end
+end)
 
 R.Vote.OnServerEvent:Connect(function(player, kind, id)
 	if allowed(player, "vote", 0.2) then

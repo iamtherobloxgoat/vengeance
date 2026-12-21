@@ -301,13 +301,6 @@ local function buildCastle()
 			local col = if k % 2 == 0 then stripes[i] else C(245, 245, 240)
 			boxCF(base * CFrame.new(-5 + k * 2, 8.4, 0) * CFrame.Angles(math.rad(12), 0, 0), Vector3.new(2, 0.4, 7), col)
 		end
-		crate(x + math.cos(a) * 7 + 3, z + math.sin(a) * 7, 0.8)
-		barrel(x - math.cos(a) * 1 + math.sin(a) * 9, z - math.sin(a) * 1 - math.cos(a) * 9)
-	end)
-	-- hay bales, crates, barrels
-	ring(6, 85, 0.3, function(x, z)
-		box(x, 0, z, 6, 3.4, 4, C(226, 190, 90), M.SmoothPlastic, rng:NextNumber(0, 3))
-		box(x + 3, 3.4, z + 0.5, 5, 3, 3.6, C(214, 178, 80), M.SmoothPlastic, rng:NextNumber(0, 3))
 	end)
 	-- low stone walls for cover
 	ring(6, 72, 0, function(x, z, a)
@@ -418,13 +411,6 @@ local function buildBeach()
 	end
 	wedge(at(bx, 10.5, bz - 2.5) * CFrame.Angles(0, 0, 0), Vector3.new(16, 3, 6), C(214, 178, 100))
 	wedge(at(bx, 10.5, bz + 2.5) * CFrame.Angles(0, math.pi, 0), Vector3.new(16, 3, 6), C(214, 178, 100))
-	-- rocks and beach balls
-	ring(5, 115, 0.9, function(x, z)
-		rock(x, z, 1.2, C(150, 140, 130))
-	end)
-	ring(4, 30, 0.3, function(x, z, _, i)
-		ball(x, 1.3, z, 2.6, cols[i])
-	end)
 	-- giant lighthouse offshore
 	local hx, hz = 170, -170
 	decor(cyl(hx, -3, hz, 22, 6, C(130, 125, 120)))
@@ -481,17 +467,10 @@ local function buildVolcano()
 		end
 		local _ = a
 	end)
-	-- glowing cracks
-	for _ = 1, 16 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(40, 150)
-		box(math.cos(a) * r, 0, math.sin(a) * r, 0.8, 0.12, rng:NextNumber(8, 18), C(255, 120, 30), M.Neon, rng:NextNumber(0, 3))
-	end
 	-- basalt pillar clusters
 	ring(6, 80, 0, function(x, z)
-		for k = 1, 4 do
-			local h = rng:NextInteger(6, 14)
-			cyl(x + rng:NextNumber(-3, 3), 0, z + rng:NextNumber(-3, 3), rng:NextNumber(1.5, 2.4), h, C(52, 48, 50))
+		for k, o in ipairs({ { 0, 0, 13 }, { 3.2, 1, 9 }, { -2.6, 2.4, 7 } }) do
+			cyl(x + o[1], 0, z + o[2], 2.2 - k * 0.2, o[3], C(52, 48, 50))
 		end
 	end)
 	-- dead trees
@@ -499,12 +478,6 @@ local function buildVolcano()
 		cyl(x, 0, z, 0.8, 10, C(40, 34, 32))
 		boxCF(at(x + 1.5, 7, z) * CFrame.Angles(0, 0, math.rad(-40)), Vector3.new(0.6, 5, 0.6), C(40, 34, 32))
 		boxCF(at(x - 1.4, 8.5, z) * CFrame.Angles(0, 0, math.rad(35)), Vector3.new(0.5, 4, 0.5), C(40, 34, 32))
-	end)
-	-- obsidian crystals
-	ring(5, 58, 0.6, function(x, z)
-		for k = 1, 3 do
-			boxCF(at(x + k - 2, 2, z) * CFrame.Angles(math.rad(rng:NextNumber(-25, 25)), rng:NextNumber(0, 3), math.rad(rng:NextNumber(-25, 25))), Vector3.new(1.6, rng:NextNumber(4, 7), 1.6), C(30, 20, 44), M.Glass)
-		end
 	end)
 	-- the huge volcano (north)
 	local VZ = -320
@@ -563,16 +536,7 @@ local function buildSnow()
 		boxCF(at(x, 2.2, z) * CFrame.Angles(0, -a, 0) * CFrame.new(0, 0, -8), Vector3.new(4.5, 4.5, 4), C(240, 246, 255))
 		boxCF(at(x, 2, z) * CFrame.Angles(0, -a, 0) * CFrame.new(0, 0, -10.1), Vector3.new(3, 3.6, 0.2), C(40, 50, 70))
 	end)
-	-- snow piles, sleds, lamps
-	ring(6, 115, 0.6, function(x, z)
-		ball(x, -1.5, z, 7, C(245, 248, 255))
-		ball(x + 3, -1.5, z + 1, 5, C(245, 248, 255))
-	end)
-	ring(3, 40, 0.2, function(x, z, a)
-		local cf = at(x, 0.5, z) * CFrame.Angles(0, -a, 0)
-		boxCF(cf, Vector3.new(2.4, 0.4, 5), C(196, 40, 28))
-		boxCF(cf * CFrame.new(0, 0.6, -2.6) * CFrame.Angles(math.rad(-40), 0, 0), Vector3.new(2.4, 0.3, 1.4), C(196, 40, 28))
-	end)
+	-- lamps
 	ring(6, 62, 0, function(x, z)
 		lamp(x, z)
 	end)
@@ -654,7 +618,7 @@ local function buildCity()
 			P({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.8, 2, 2), CFrame = cf * CFrame.new(w[1], 1, w[2]), Color = C(30, 30, 34) })
 		end
 	end
-	-- lamps, planters, cones, billboard
+	-- lamps and planters
 	for _, d in ipairs({ 45, 75, 140 }) do
 		for _, s in ipairs({ { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
 			lamp(s[1] * 17, s[2] * d, C(255, 240, 200))
@@ -666,10 +630,6 @@ local function buildCity()
 		box(x, 2.4, z, 7, 0.4, 7, C(91, 154, 76))
 		ball(x, 4.5, z, 5, C(60, 140, 60))
 	end)
-	for k = 1, 6 do
-		local x, z = rng:NextNumber(-12, 12), rng:NextNumber(30, 150) * (if k % 2 == 0 then 1 else -1)
-		box(x, 0, z, 1.4, 2.4, 1.4, C(255, 120, 30))
-	end
 	-- skyscrapers all around
 	local towerCols = { C(170, 200, 230), C(235, 235, 240), C(205, 190, 165), C(60, 70, 100), C(150, 170, 190), C(225, 210, 200) }
 	ring(18, 235, 0.1, function(x, z, a, i)
@@ -734,12 +694,6 @@ local function buildJungle()
 		cyl(x, 0, z, 1, 12, C(100, 75, 55))
 		ball(x, 13, z, 11, C(55, 135, 55))
 	end)
-	-- ferns and bushes
-	for _ = 1, 20 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(30, 150)
-		ball(math.cos(a) * r, 0.8, math.sin(a) * r, rng:NextNumber(3, 5), C(70, 150, 60))
-	end
 	-- ruins: broken pillars, a fallen one, stone heads
 	ring(6, 60, 0.25, function(x, z, _, i)
 		if i % 3 == 0 then
@@ -800,22 +754,17 @@ local function buildWest()
 	end
 	wedge(at(0, 10.4, -1.8), Vector3.new(10, 2, 3.6), C(150, 60, 40))
 	wedge(at(0, 10.4, 1.8) * CFrame.Angles(0, math.pi, 0), Vector3.new(10, 2, 3.6), C(150, 60, 40))
-	-- cacti
+	-- cacti near the edge
 	local cactus = C(80, 140, 70)
-	for _ = 1, 14 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(45, 150)
-		if math.abs(math.abs(r) - 105) > 6 and math.abs(r - 125) > 6 then
-			local x, z = math.cos(a) * r, math.sin(a) * r
-			local h = rng:NextNumber(7, 12)
-			cyl(x, 0, z, 1.3, h, cactus)
-			ball(x, h, z, 2.6, cactus)
-			cyl(x + 2.2, h * 0.45, z, 0.8, 4, cactus)
-			box(x + 1.3, h * 0.45, z, 1.6, 1.4, 1.4, cactus)
-			cyl(x - 2, h * 0.6, z, 0.7, 3, cactus)
-			box(x - 1.2, h * 0.6, z, 1.4, 1.2, 1.2, cactus)
-		end
-	end
+	ring(8, 140, 0.35, function(x, z, _, i)
+		local h = 8 + (i % 3) * 2
+		cyl(x, 0, z, 1.3, h, cactus)
+		ball(x, h, z, 2.6, cactus)
+		cyl(x + 2.2, h * 0.45, z, 0.8, 4, cactus)
+		box(x + 1.3, h * 0.45, z, 1.6, 1.4, 1.4, cactus)
+		cyl(x - 2, h * 0.6, z, 0.7, 3, cactus)
+		box(x - 1.2, h * 0.6, z, 1.4, 1.2, 1.2, cactus)
+	end)
 	-- covered wagon
 	local wx, wz = 40, 55
 	box(wx, 2, wz, 7, 3, 14, WOOD)
@@ -825,11 +774,7 @@ local function buildWest()
 	for _, o in ipairs({ { -3.8, -5 }, { 3.8, -5 }, { -3.8, 5 }, { 3.8, 5 } }) do
 		P({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, 4.4, 4.4), CFrame = at(wx + o[1], 2.2, wz + o[2]), Color = DARKWOOD })
 	end
-	-- hay, barrels, troughs, hitching posts
-	ring(6, 72, 0.4, function(x, z)
-		box(x, 0, z, 6, 3.4, 4, C(226, 190, 90), M.SmoothPlastic, rng:NextNumber(0, 3))
-		barrel(x + 4, z + 3)
-	end)
+	-- water troughs round the well
 	ring(4, 40, math.pi / 4, function(x, z, a)
 		box(x, 0, z, 8, 2.4, 3, DARKWOOD, M.SmoothPlastic, -a)
 		box(x, 2.0, z, 7.2, 0.3, 2.2, C(80, 150, 200), M.SmoothPlastic, -a)
@@ -903,12 +848,6 @@ local function buildCandy()
 			P({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2 + k * 0.05, 10 - k * 2.4, 10 - k * 2.4), CFrame = cf * CFrame.Angles(0, math.pi / 2, 0), Color = if k % 2 == 0 then swirl[i] else C(255, 255, 255) })
 		end
 	end)
-	-- gumdrops
-	for k = 1, 16 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(30, 150)
-		ball(math.cos(a) * r, 0, math.sin(a) * r, rng:NextNumber(4, 7), swirl[(k % #swirl) + 1])
-	end
 	-- cupcakes
 	ring(4, 55, math.pi / 4, function(x, z, _, i)
 		cyl(x, 0, z, 5, 5, C(200, 140, 90))
@@ -981,8 +920,8 @@ local function buildHaunted()
 		for col = -5, 5 do
 			local x, z = col * 18 + (row % 2) * 9, row * 22 - 10
 			local r = math.sqrt(x * x + z * z)
-			if r > 34 and r < 150 and math.abs(r - 105) > 5 and math.abs(r - 125) > 5 and rng:NextNumber() < 0.6 then
-				local rot = rng:NextNumber(-0.15, 0.15)
+			if r > 40 and r < 92 and math.abs(x) > 14 then
+				local rot = 0
 				if (row + col) % 3 == 0 then
 					box(x, 0, z, 1, 6, 0.8, grave, M.SmoothPlastic, rot)
 					box(x, 3.4, z, 3.6, 1, 0.8, grave, M.SmoothPlastic, rot)

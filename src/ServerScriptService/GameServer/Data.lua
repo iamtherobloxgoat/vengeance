@@ -57,6 +57,10 @@ local function mirror(player)
 	player:SetAttribute("Wins", d.Wins)
 	player:SetAttribute("Time", d.Time)
 	player:SetAttribute("Equipped", d.Equipped)
+	for k, v in pairs(d.Settings or {}) do
+		player:SetAttribute("Set_" .. k, v)
+	end
+	player:SetAttribute("AFK", (d.Settings or {}).AFK == true)
 	local list = {}
 	for uid, it in pairs(d.Items) do
 		table.insert(list, { u = uid, s = it.s, x = it.x, l = it.l })
@@ -143,6 +147,24 @@ function Data.save(player)
 		pcall(function()
 			b:SetAsync(tostring(player.UserId), math.floor(d[stat] or 0))
 		end)
+	end
+end
+
+-- player settings (AFK, screen shake, volume...), saved with their profile
+local SETTINGS = { AFK = "boolean", Shake = "boolean", KillFx = "boolean", Auras = "boolean", DmgNumbers = "boolean", Volume = "number" }
+function Data.setSetting(player, key, value)
+	local d = profiles[player]
+	if not d or SETTINGS[key] == nil or type(value) ~= SETTINGS[key] then
+		return
+	end
+	if key == "Volume" then
+		value = math.clamp(math.floor(value + 0.5), 0, 100)
+	end
+	d.Settings = d.Settings or {}
+	d.Settings[key] = value
+	player:SetAttribute("Set_" .. key, value)
+	if key == "AFK" then
+		player:SetAttribute("AFK", value)
 	end
 end
 

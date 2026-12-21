@@ -285,7 +285,7 @@ local player = Players.LocalPlayer
 -- camera shake for anyone nearby
 local function shake(pos, power, dur)
 	local cam = workspace.CurrentCamera
-	if not cam then
+	if not cam or Players.LocalPlayer:GetAttribute("Set_Shake") == false then
 		return
 	end
 	local dist = (cam.CFrame.Position - pos).Magnitude
@@ -1696,6 +1696,10 @@ function KillFx.play(swordId, character, pos, killerId)
 	end
 	if not character or not character.Parent then
 		character = Instance.new("Model")
+	end
+	if player:GetAttribute("Set_KillFx") == false then
+		R.Poof(character, pos, d, s)
+		return
 	end
 	task.spawn(function()
 		local ok, err = pcall(recipe, character, pos, d, s, def)

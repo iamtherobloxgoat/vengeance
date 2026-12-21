@@ -33,6 +33,26 @@ function VotePanel.build(gui, remotes, GameState)
 	local myVote = { Mode = nil, Map = nil }
 	local cards = { Mode = {}, Map = {} }
 	local optionsKey = ""
+	local dismissed = false -- once you've voted for both, the panel gets out of the way
+
+	-- small pill to bring the panel back and change your vote
+	local reopen = Ui.button(gui, "VOTED  ·  CHANGE", Ui.Colors.Panel, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -110), Size = UDim2.new(0, 170, 0, 34), TextScaled = false, TextSize = 14, Font = Enum.Font.BuilderSansExtraBold, TextColor3 = Ui.Colors.Green, BackgroundTransparency = 0.12, Visible = false })
+	Ui.stroke(reopen, Ui.Colors.Green, 1.2)
+	local update
+	local function voted()
+		if myVote.Mode and myVote.Map then
+			task.delay(0.35, function()
+				if myVote.Mode and myVote.Map then
+					dismissed = true
+					update()
+				end
+			end)
+		end
+	end
+	reopen.Activated:Connect(function()
+		dismissed = false
+		update()
+	end)
 
 	local function rebuild()
 		local ok, opts = pcall(function()
@@ -47,6 +67,7 @@ function VotePanel.build(gui, remotes, GameState)
 		end
 		optionsKey = key
 		myVote = { Mode = nil, Map = nil }
+		dismissed = false
 		for _, row in ipairs({ modeRow, mapRow }) do
 			for _, c in ipairs(row:GetChildren()) do
 				if c:IsA("GuiObject") then
@@ -66,6 +87,7 @@ function VotePanel.build(gui, remotes, GameState)
 				if o.Enabled then
 					myVote.Mode = o.Id
 					remotes.Vote:FireServer("Mode", o.Id)
+					voted()
 				end
 			end)
 			local accent = Ui.make("Frame", { Size = UDim2.new(1, -24, 0, 4), Position = UDim2.new(0, 12, 0, 12), BackgroundColor3 = def.Color, Parent = b })
@@ -82,6 +104,7 @@ function VotePanel.build(gui, remotes, GameState)
 			local b = Ui.button(mapRow, "", Ui.Colors.Panel2, { Size = UDim2.new(1 / 3, -6, 1, 0) }, function()
 				myVote.Map = name
 				remotes.Vote:FireServer("Map", name)
+				voted()
 			end)
 			Ui.text(b, string.upper(name), { Size = UDim2.new(1, -10, 0, 22), Position = UDim2.new(0, 5, 0, 6), Font = Enum.Font.BuilderSansExtraBold })
 			local sub = Ui.text(b, "0 votes", { Size = UDim2.new(1, -10, 0, 13), Position = UDim2.new(0, 5, 0, 32), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
@@ -114,11 +137,14 @@ function VotePanel.build(gui, remotes, GameState)
 		end
 	end
 
-	local function update()
+	function update()
 		local voting = GameState:GetAttribute("Phase") == "Voting"
-		panel.Visible = voting
 		if voting then
 			rebuild()
+		end
+		panel.Visible = voting and not dismissed
+		reopen.Visible = voting and dismissed
+		if voting then
 			counts()
 		else
 			optionsKey = ""

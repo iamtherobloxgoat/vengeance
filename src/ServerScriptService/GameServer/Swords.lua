@@ -67,11 +67,23 @@ function Swords.makeTool(def, level, uid)
 		snd.Volume = 0.7
 		snd.Parent = handle
 	end
+	local holder = nil
 	tool.Equipped:Connect(function()
+		holder = tool.Parent
 		local s = handle:FindFirstChild("Unsheath")
 		if s then
 			s:Play()
 		end
+	end)
+	-- putting the sword away ends any swing pose straight away
+	tool.Unequipped:Connect(function()
+		local set = holder and tracks[holder]
+		if set then
+			for _, track in pairs(set) do
+				track:Stop(0.05)
+			end
+		end
+		holder = nil
 	end)
 	return tool
 end
@@ -101,8 +113,17 @@ local function playAnim(character, kind)
 			tracks[character] = nil
 		end)
 	end
-	if set[kind] then
-		set[kind]:Play(0.05)
+	local track = set[kind]
+	if track then
+		track.Looped = false
+		track:Play(0.05)
+		-- never let the swing pose hang around after the swing is over
+		local length = if kind == "Lunge" then Config.Combat.LungeTime else Config.Combat.SlashTime
+		task.delay(length + 0.1, function()
+			if track.IsPlaying then
+				track:Stop(0.1)
+			end
+		end)
 	end
 end
 

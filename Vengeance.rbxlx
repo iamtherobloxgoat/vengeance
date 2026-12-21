@@ -2648,9 +2648,6 @@ function Lobby.build()
 		for _, e in ipairs({ { 0, hz, m.Size.X + 0.8, 0.8 }, { 0, -hz, m.Size.X + 0.8, 0.8 }, { hx, 0, 0.8, m.Size.Z }, { -hx, 0, 0.8, m.Size.Z } }) do
 			part({ Name = "MatEdge", Size = Vector3.new(e[3], 0.25, e[4]), CFrame = m.CFrame * CFrame.new(e[1], 0.03, e[2]), Color = red, Material = Enum.Material.Neon })
 		end
-		floorText(m.CFrame.Position + Vector3.new(0, 0.35, 0), Vector2.new(20, 9), {
-			{ text = "FFA", h = 1, color = Color3.new(1, 1, 1) },
-		})
 	end)
 
 	guard("leaderboards", function()
@@ -4549,11 +4546,23 @@ function Swords.makeTool(def, level, uid)
 		snd.Volume = 0.7
 		snd.Parent = handle
 	end
+	local holder = nil
 	tool.Equipped:Connect(function()
+		holder = tool.Parent
 		local s = handle:FindFirstChild("Unsheath")
 		if s then
 			s:Play()
 		end
+	end)
+	-- putting the sword away ends any swing pose straight away
+	tool.Unequipped:Connect(function()
+		local set = holder and tracks[holder]
+		if set then
+			for _, track in pairs(set) do
+				track:Stop(0.05)
+			end
+		end
+		holder = nil
 	end)
 	return tool
 end
@@ -4583,8 +4592,17 @@ local function playAnim(character, kind)
 			tracks[character] = nil
 		end)
 	end
-	if set[kind] then
-		set[kind]:Play(0.05)
+	local track = set[kind]
+	if track then
+		track.Looped = false
+		track:Play(0.05)
+		-- never let the swing pose hang around after the swing is over
+		local length = if kind == "Lunge" then Config.Combat.LungeTime else Config.Combat.SlashTime
+		task.delay(length + 0.1, function()
+			if track.IsPlaying then
+				track:Stop(0.1)
+			end
+		end)
 	end
 end
 
@@ -5646,8 +5664,8 @@ local function roundButton(parent, label, key, color, xOffset, onClick)
 	local b = Ui.button(holder, "", color, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 22), Size = UDim2.new(0, 76, 0, 76), ZIndex = 2 }, onClick)
 	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 	Ui.make("UIStroke", { Color = Color3.fromRGB(24, 24, 32), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
-	chunky(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 2), Size = UDim2.new(0, 40, 0, 40), TextColor3 = color:Lerp(Color3.new(0, 0, 0), 0.3), ZIndex = 5, Stroke = 2 })
-	chunky(holder, label, { Size = UDim2.new(1, 0, 0, 24), TextColor3 = color, ZIndex = 6, Stroke = 2.5 })
+	chunky(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(0, 42, 0, 42), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, TextColor3 = color:Lerp(Color3.new(0, 0, 0), 0.3), ZIndex = 5, Stroke = 2 })
+	chunky(holder, label, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 0, -10), TextColor3 = color, ZIndex = 6, Stroke = 2.5 })
 	local price = chunky(holder, "", { Size = UDim2.new(1, 20, 0, 22), Position = UDim2.new(0, -10, 0, 100), TextColor3 = Color3.new(1, 1, 1), ZIndex = 6, Stroke = 2.5 })
 	return holder, price
 end
@@ -5687,15 +5705,7 @@ function CrateUi.build(gui, remotes, notify)
 		CrateUi.buy1()
 	end)
 
-	local toggle = Ui.button(root, "HIDE", Color3.fromRGB(26, 32, 74), { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.5, 0), Size = UDim2.new(0, 112, 0, 38), TextScaled = false, TextSize = 24, Font = Enum.Font.Gotham }, function()
-		cardShown = not cardShown
-		card.Visible = cardShown
-		CrateUi.refreshToggle()
-	end)
-	toggle:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
-	function CrateUi.refreshToggle()
-		toggle.Text = if cardShown then "HIDE" else "SHOW"
-	end
+	function CrateUi.refreshToggle() end
 
 	-- result overlay -----------------------------------------------------------------------------
 	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 560, 0, 300), BackgroundColor3 = Color3.new(1, 1, 1), Visible = false, ZIndex = 30, Parent = gui })

@@ -290,9 +290,6 @@ function Lobby.build()
 		for _, e in ipairs({ { 0, hz, m.Size.X + 0.8, 0.8 }, { 0, -hz, m.Size.X + 0.8, 0.8 }, { hx, 0, 0.8, m.Size.Z }, { -hx, 0, 0.8, m.Size.Z } }) do
 			part({ Name = "MatEdge", Size = Vector3.new(e[3], 0.25, e[4]), CFrame = m.CFrame * CFrame.new(e[1], 0.03, e[2]), Color = red, Material = Enum.Material.Neon })
 		end
-		floorText(m.CFrame.Position + Vector3.new(0, 0.35, 0), Vector2.new(20, 9), {
-			{ text = "FFA", h = 1, color = Color3.new(1, 1, 1) },
-		})
 	end)
 
 	guard("leaderboards", function()

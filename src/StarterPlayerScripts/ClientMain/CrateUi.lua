@@ -89,8 +89,8 @@ local function roundButton(parent, label, key, color, xOffset, onClick)
 	local b = Ui.button(holder, "", color, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 22), Size = UDim2.new(0, 76, 0, 76), ZIndex = 2 }, onClick)
 	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 	Ui.make("UIStroke", { Color = Color3.fromRGB(24, 24, 32), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
-	chunky(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 2), Size = UDim2.new(0, 40, 0, 40), TextColor3 = color:Lerp(Color3.new(0, 0, 0), 0.3), ZIndex = 5, Stroke = 2 })
-	chunky(holder, label, { Size = UDim2.new(1, 0, 0, 24), TextColor3 = color, ZIndex = 6, Stroke = 2.5 })
+	chunky(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(0, 42, 0, 42), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, TextColor3 = color:Lerp(Color3.new(0, 0, 0), 0.3), ZIndex = 5, Stroke = 2 })
+	chunky(holder, label, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 0, -10), TextColor3 = color, ZIndex = 6, Stroke = 2.5 })
 	local price = chunky(holder, "", { Size = UDim2.new(1, 20, 0, 22), Position = UDim2.new(0, -10, 0, 100), TextColor3 = Color3.new(1, 1, 1), ZIndex = 6, Stroke = 2.5 })
 	return holder, price
 end
@@ -130,15 +130,7 @@ function CrateUi.build(gui, remotes, notify)
 		CrateUi.buy1()
 	end)
 
-	local toggle = Ui.button(root, "HIDE", Color3.fromRGB(26, 32, 74), { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.5, 0), Size = UDim2.new(0, 112, 0, 38), TextScaled = false, TextSize = 24, Font = Enum.Font.Gotham }, function()
-		cardShown = not cardShown
-		card.Visible = cardShown
-		CrateUi.refreshToggle()
-	end)
-	toggle:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
-	function CrateUi.refreshToggle()
-		toggle.Text = if cardShown then "HIDE" else "SHOW"
-	end
+	function CrateUi.refreshToggle() end
 
 	-- result overlay -----------------------------------------------------------------------------
 	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 560, 0, 300), BackgroundColor3 = Color3.new(1, 1, 1), Visible = false, ZIndex = 30, Parent = gui })

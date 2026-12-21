@@ -1,7 +1,7 @@
 -- CrateUi (ModuleScript under ClientMain)
 -- Walk onto a crate's stage in the lobby and its card appears: the 5 swords inside with their
--- pictures and chances (Legendary and Godly show "???" until you own them), and two round buttons:
--- BUY 3 (Robux, key Q) and BUY 1 (coins, key E). SHOW/HIDE folds the card away.
+-- pictures and chances (Legendary and Godly show "???" until you own them), and two buttons:
+-- Open 1 (coins, key E) and Open 3 (Robux, key Q). Hide/Show folds the card away.
 -- The crate button in the top bar opens the same card anywhere, with arrows to flip through crates.
 
 local Players = game:GetService("Players")
@@ -19,8 +19,6 @@ local Icons = require(script.Parent:WaitForChild("Icons"))
 local CrateUi = {}
 
 local player = Players.LocalPlayer
-local RED = Color3.fromRGB(232, 64, 64)
-local BLUE = Color3.fromRGB(60, 120, 245)
 
 local function commas(n)
 	local s = tostring(n)
@@ -63,29 +61,15 @@ local function owned()
 	return set
 end
 
--- a big round button with a label above and the price below
-local function roundButton(parent, label, key, color, xOffset, onClick)
-	local holder = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, xOffset, 0, 0), Size = UDim2.new(0, 120, 0, 136), Parent = parent })
-	Ui.text(holder, label, {
-		Size = UDim2.new(1, 0, 0, 30),
-		Font = Ui.Fonts.Heavy,
-		TextColor3 = color,
-		TextStrokeTransparency = 0,
-		TextStrokeColor3 = Color3.fromRGB(16, 16, 22),
-	})
-	local b = Ui.button(holder, "", color, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 30), Size = UDim2.new(0, 82, 0, 82) }, onClick)
-	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-	Ui.make("UIStroke", { Color = color:Lerp(Color3.new(0, 0, 0), 0.55), Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
-	Ui.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190)), Parent = b })
-	local keyText = Ui.text(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 44, 0, 44), Font = Ui.Fonts.Heavy, TextColor3 = color:Lerp(Color3.new(0, 0, 0), 0.45) })
-	local price = Ui.text(holder, "", {
-		Size = UDim2.new(1, 20, 0, 24),
-		Position = UDim2.new(0, -10, 0, 112),
-		Font = Ui.Fonts.Heavy,
-		TextStrokeTransparency = 0,
-		TextStrokeColor3 = Color3.fromRGB(16, 16, 22),
-	})
-	return holder, price, keyText
+-- a flat, wide action button: optional keycap on the left, label in the middle
+local function actionButton(parent, xScale, color, textColor, key, onClick)
+	local b = Ui.button(parent, "", color, { Position = UDim2.new(xScale, if xScale > 0 then 5 else 0, 0, 0), Size = UDim2.new(0.5, -5, 1, 0) }, onClick)
+	local label = Ui.text(b, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -70, 0, 18), Font = Ui.Fonts.Heavy, TextColor3 = textColor })
+	if key then
+		local cap = Ui.make("TextLabel", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.new(0, 24, 0, 24), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.82, Text = key, TextScaled = false, TextSize = 13, Font = Ui.Fonts.Heavy, TextColor3 = textColor, Parent = b })
+		Ui.corner(cap, 6)
+	end
+	return b, label
 end
 
 function CrateUi.build(gui, remotes, notify)
@@ -97,46 +81,49 @@ function CrateUi.build(gui, remotes, notify)
 	local root = Ui.make("Frame", { Name = "CrateStation", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = gui })
 
 	-- the card ---------------------------------------------------------------------------------
-	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 92), Size = UDim2.new(0, 480, 0, 262), BackgroundColor3 = Color3.fromRGB(20, 22, 34), BackgroundTransparency = 0.06, Parent = root })
-	Ui.corner(card, 18)
-	local cardStroke = Ui.make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = card })
-	local cardGrad = Ui.make("UIGradient", { Rotation = 90, Parent = card })
-	local title = Ui.text(card, "", { Size = UDim2.new(1, -110, 0, 22), Position = UDim2.new(0, 18, 0, 12), TextXAlignment = Enum.TextXAlignment.Left, Font = Ui.Fonts.Heavy })
-	local grid = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 10, 0, 40), Size = UDim2.new(1, -20, 1, -48), Parent = card })
-	Ui.make("UIGridLayout", { CellSize = UDim2.new(0, 146, 0, 104), CellPadding = UDim2.new(0, 6, 0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
+	local CARD_Y, CARD_W, CARD_H = 84, 540, 214
+	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y), Size = UDim2.new(0, CARD_W, 0, CARD_H), BackgroundColor3 = Ui.Colors.Panel, BackgroundTransparency = 0.04, Parent = root })
+	Ui.corner(card, 12)
+	Ui.stroke(card)
+	local accent = Ui.make("Frame", { Position = UDim2.new(0, 18, 0, 0), Size = UDim2.new(0, 44, 0, 3), Parent = card })
+	Ui.corner(accent, 2)
+	local title = Ui.text(card, "", { Size = UDim2.new(1, -150, 0, 22), Position = UDim2.new(0, 18, 0, 14), TextXAlignment = Enum.TextXAlignment.Left, Font = Ui.Fonts.Heavy, TextColor3 = Ui.Colors.Text })
+	local subtitle = Ui.text(card, "", { Size = UDim2.new(1, -150, 0, 15), Position = UDim2.new(0, 18, 0, 38), TextXAlignment = Enum.TextXAlignment.Left, Font = Ui.Fonts.Medium, TextColor3 = Ui.Colors.Dim })
+	local grid = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 16, 0, 66), Size = UDim2.new(1, -32, 0, 134), Parent = card })
+	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
 
 	-- browse mode controls (top bar button): arrows + close
-	local prevB = Ui.button(card, "<", Ui.Colors.Panel2, { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -104, 0, 9), TextScaled = false, TextSize = 18, Font = Ui.Fonts.Heavy })
-	local nextB = Ui.button(card, ">", Ui.Colors.Panel2, { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -72, 0, 9), TextScaled = false, TextSize = 18, Font = Ui.Fonts.Heavy })
-	local closeB = Ui.button(card, "", Ui.Colors.Panel2, { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -38, 0, 9) })
+	local prevB = Ui.button(card, "<", Ui.Colors.Panel2, { Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(1, -114, 0, 14), TextScaled = false, TextSize = 16, Font = Ui.Fonts.Heavy, TextColor3 = Ui.Colors.Dim })
+	local nextB = Ui.button(card, ">", Ui.Colors.Panel2, { Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(1, -80, 0, 14), TextScaled = false, TextSize = 16, Font = Ui.Fonts.Heavy, TextColor3 = Ui.Colors.Dim })
+	local closeB = Ui.button(card, "", Ui.Colors.Panel2, { Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(1, -46, 0, 14) })
 	Ui.cross(closeB, 12, Ui.Colors.Dim)
 
 	-- buttons ----------------------------------------------------------------------------------
-	local buttons = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 362), Size = UDim2.new(0, 300, 0, 140), Parent = root })
+	local buttons = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y + CARD_H + 10), Size = UDim2.new(0, CARD_W, 0, 48), Parent = root })
 	local keyboard = UserInputService.KeyboardEnabled
-	local buy3, buy3Price = roundButton(buttons, "BUY 3", if keyboard then "Q" else "3", RED, -72, function()
-		CrateUi.buy3()
-	end)
-	local buy1, buy1Price = roundButton(buttons, "BUY 1", if keyboard then "E" else "1", BLUE, 72, function()
+	local _, buy1Label = actionButton(buttons, 0, Color3.fromRGB(238, 239, 242), Color3.fromRGB(20, 21, 26), if keyboard then "E" else nil, function()
 		CrateUi.buy1()
 	end)
-	local _ = buy3
-	local _2 = buy1
+	local _, buy3Label = actionButton(buttons, 0.5, Ui.Colors.Green, Color3.new(1, 1, 1), if keyboard then "Q" else nil, function()
+		CrateUi.buy3()
+	end)
 
-	local toggle = Ui.button(root, "HIDE", Ui.Colors.Panel, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.5, 0), Size = UDim2.new(0, 96, 0, 38), BackgroundTransparency = 0.1, TextScaled = false, TextSize = 18, Font = Ui.Fonts.Heavy }, function()
+	local toggle = Ui.button(root, "Hide", Ui.Colors.Panel, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(0.5, CARD_W / 2, 0, CARD_Y - 6), Size = UDim2.new(0, 64, 0, 26), BackgroundTransparency = 0.1, TextScaled = false, TextSize = 13, Font = Ui.Fonts.Bold, TextColor3 = Ui.Colors.Dim }, function()
 		cardShown = not cardShown
 		card.Visible = cardShown
 		CrateUi.refreshToggle()
 	end)
 	Ui.stroke(toggle)
 	function CrateUi.refreshToggle()
-		toggle.Text = if cardShown then "HIDE" else "SHOW"
+		toggle.Text = if cardShown then "Hide" else "Show"
 	end
 
 	-- result overlay -----------------------------------------------------------------------------
-	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 560, 0, 300), BackgroundColor3 = Color3.fromRGB(20, 22, 34), Visible = false, ZIndex = 30, Parent = gui })
-	Ui.corner(overlay, 18)
-	local overlayStroke = Ui.make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = overlay })
+	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 560, 0, 300), BackgroundColor3 = Ui.Colors.Panel, Visible = false, ZIndex = 30, Parent = gui })
+	Ui.corner(overlay, 12)
+	Ui.stroke(overlay)
+	local overlayStroke = Ui.make("Frame", { Position = UDim2.new(0, 18, 0, 0), Size = UDim2.new(0, 44, 0, 3), ZIndex = 31, Parent = overlay }) -- accent strip
+	Ui.corner(overlayStroke, 2)
 	local stage = Ui.make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.new(1, -20, 0, 140), Position = UDim2.new(0, 10, 0, 22), ZIndex = 31, Parent = overlay })
 	local marker = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.new(0, 3, 0, 156), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 35, Visible = false, Parent = overlay })
 	local resultTitle = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 176), Font = Ui.Fonts.Heavy, ZIndex = 32 })
@@ -162,31 +149,30 @@ function CrateUi.build(gui, remotes, notify)
 			end
 		end
 		local col = current.Color
-		cardStroke.Color = col
-		overlayStroke.Color = col
-		cardGrad.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 210))
+		accent.BackgroundColor3 = col
+		overlayStroke.BackgroundColor3 = col
 		title.Text = current.Name
-		title.TextColor3 = col:Lerp(Color3.new(1, 1, 1), 0.4)
+		subtitle.Text = "Godly chance " .. chance("Godly")
 		local have = owned()
 		for i, id in ipairs(current.Pool) do
 			local def = Config.getSword(id)
 			local rc = Config.Rarities[def.Rarity].Color
 			local hidden = (def.Rarity == "Godly" or def.Rarity == "Legendary") and not have[id]
-			local cell = Ui.make("Frame", { BackgroundTransparency = 1, LayoutOrder = i, Parent = grid })
-			Ui.text(cell, if hidden then "???" else def.Name, { Size = UDim2.new(1, 0, 0, 16), Font = Ui.Fonts.Heavy, TextStrokeTransparency = 0.3 })
-			local tile = Icons.sword(cell, def, UDim2.new(0, 120, 0, 64), UDim2.new(0.5, -60, 0, 16), hidden)
+			local slot = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Size = UDim2.new(0, 92, 1, 0), LayoutOrder = i, Parent = grid })
+			Ui.corner(slot, 10)
+			local tile = Icons.sword(slot, def, UDim2.new(1, 0, 0, 76), UDim2.new(0, 0, 0, 0), hidden)
 			tile.BackgroundTransparency = 1
 			local st = tile:FindFirstChildOfClass("UIStroke")
 			if st then
 				st:Destroy()
 			end
-			local pill = Ui.make("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 82), Size = UDim2.new(0, 58, 0, 18), BackgroundColor3 = rc:Lerp(Color3.new(0, 0, 0), 0.3), Text = chance(def.Rarity), TextScaled = false, TextSize = 12, Font = Ui.Fonts.Heavy, TextColor3 = Color3.new(1, 1, 1), Parent = cell })
-			Ui.corner(pill, 9)
+			local bar = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 80), Size = UDim2.new(0, 28, 0, 2), BackgroundColor3 = rc, Parent = slot })
+			Ui.corner(bar, 1)
+			Ui.text(slot, if hidden then "???" else def.Name, { Size = UDim2.new(1, -10, 0, 14), Position = UDim2.new(0, 5, 0, 88), Font = Ui.Fonts.Bold, TextColor3 = if hidden then Ui.Colors.Dim else Ui.Colors.Text, TextTruncate = Enum.TextTruncate.AtEnd })
+			Ui.text(slot, chance(def.Rarity), { Size = UDim2.new(1, -10, 0, 13), Position = UDim2.new(0, 5, 0, 108), Font = Ui.Fonts.Medium, TextColor3 = rc })
 		end
-		buy1Price.Text = commas(current.Price) .. " coins"
-		buy1Price.TextColor3 = Ui.Colors.Gold
-		buy3Price.Text = if current.ProductId ~= 0 then ("R$ " .. current.Robux) else "soon"
-		buy3Price.TextColor3 = Color3.new(1, 1, 1)
+		buy1Label.Text = "Open 1  ·  " .. commas(current.Price) .. " coins"
+		buy3Label.Text = if current.ProductId ~= 0 then ("Open 3  ·  R$ " .. current.Robux) else "Open 3  ·  soon"
 		local browse = mode == "browse"
 		prevB.Visible, nextB.Visible, closeB.Visible = browse, browse, browse
 	end
@@ -250,7 +236,7 @@ function CrateUi.build(gui, remotes, notify)
 		for _, c in ipairs(stage:GetChildren()) do
 			c:Destroy()
 		end
-		overlayStroke.Color = crate.Color
+		overlayStroke.BackgroundColor3 = crate.Color
 		resultTitle.Text = ""
 		resultSub.Text = ""
 		doneB.Visible = false

@@ -1512,7 +1512,6 @@ R.Equip.OnServerEvent:Connect(function(player, uid)
 	if Data.equip(player, uid) then
 		local item = Data.item(player, uid)
 		local def = Config.getSword(item.s)
-		R.Notify:FireClient(player, "Equipped " .. def.Name, Config.Rarities[def.Rarity].Color)
 		-- swap the sword in your hand right away if you're in a round
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -4357,9 +4356,6 @@ task.spawn(function()
 					p:SetAttribute("Practice", true)
 					task.spawn(function()
 						removeSwords(p)
-						if R then
-							R.Notify:FireClient(p, "Practice mode: fight anyone on the mat", Color3.fromRGB(255, 120, 130))
-						end
 						local item, uid = Data.equippedItem(p)
 						if item and p:GetAttribute("Practice") and p.Character == char then
 							local def = Config.getSword(item.s)
@@ -4669,7 +4665,6 @@ local function startStorm()
 					local d = Vector3.new(root.Position.X - c.X, 0, root.Position.Z - c.Z).Magnitude
 					if d > r then
 						hum.Health = 0 -- the storm 1-taps you
-						R.Notify:FireClient(p, "The storm got you!", Color3.fromRGB(190, 60, 255))
 					end
 				end
 			end
@@ -5863,7 +5858,6 @@ autoButton.Activated:Connect(function()
 	autoOn = not autoOn
 	autoStroke.Enabled = autoOn
 	autoButton.BackgroundColor3 = if autoOn then Color3.fromRGB(22, 54, 38) else NAVY
-	toast(if autoOn then "Autoclicker ON" else "Autoclicker OFF", if autoOn then Ui.Colors.Green else Ui.Colors.Dim)
 end)
 task.spawn(function()
 	while true do
@@ -6059,7 +6053,6 @@ local function cycle(dir)
 	local list = aliveList()
 	if #list == 0 then
 		setSpectate(nil)
-		toast("Nobody to spectate right now", Ui.Colors.Dim)
 		return
 	end
 	local i = table.find(list, spectating) or 0
@@ -6075,9 +6068,7 @@ end)
 local eye = Ui.button(root, "", NAVY, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -230), Size = UDim2.new(0, 50, 0, 50) }, function()
 	if spectating then
 		setSpectate(nil)
-	elseif player:GetAttribute("Alive") then
-		toast("You can spectate after you die", Ui.Colors.Dim)
-	else
+	elseif not player:GetAttribute("Alive") then
 		cycle(1)
 	end
 end)
@@ -6248,9 +6239,7 @@ TextChatService.OnIncomingMessage = function(message)
 	return props
 end
 
-task.delay(2, function()
-	toast("Welcome to " .. Config.GameName .. "! Open crates with coins and win rounds.", Ui.Colors.Gold)
-end)
+
 ]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
 -- Only shown to admins. The server checks every command again.
 
@@ -9657,11 +9646,6 @@ function Settings.build(gui, remotes, toast)
 	toggleRow(list, 5, "Damage Numbers", "Show how much each hit did", "DmgNumbers")
 	volumeRow(list, 6)
 
-	player:GetAttributeChangedSignal("Set_AFK"):Connect(function()
-		if toast then
-			toast(if Settings.get("AFK") then "AFK on: you'll sit out the next rounds" else "AFK off: you'll join the next round", if Settings.get("AFK") then Ui.Colors.Orange else Ui.Colors.Green)
-		end
-	end)
 	player:GetAttributeChangedSignal("Set_Auras"):Connect(applyAllAuras)
 	workspace.DescendantAdded:Connect(function(d)
 		if d:IsA("Sound") then

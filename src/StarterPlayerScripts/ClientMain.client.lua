@@ -181,7 +181,6 @@ autoButton.Activated:Connect(function()
 	autoOn = not autoOn
 	autoStroke.Enabled = autoOn
 	autoButton.BackgroundColor3 = if autoOn then Color3.fromRGB(22, 54, 38) else NAVY
-	toast(if autoOn then "Autoclicker ON" else "Autoclicker OFF", if autoOn then Ui.Colors.Green else Ui.Colors.Dim)
 end)
 task.spawn(function()
 	while true do
@@ -377,7 +376,6 @@ local function cycle(dir)
 	local list = aliveList()
 	if #list == 0 then
 		setSpectate(nil)
-		toast("Nobody to spectate right now", Ui.Colors.Dim)
 		return
 	end
 	local i = table.find(list, spectating) or 0
@@ -393,9 +391,7 @@ end)
 local eye = Ui.button(root, "", NAVY, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -230), Size = UDim2.new(0, 50, 0, 50) }, function()
 	if spectating then
 		setSpectate(nil)
-	elseif player:GetAttribute("Alive") then
-		toast("You can spectate after you die", Ui.Colors.Dim)
-	else
+	elseif not player:GetAttribute("Alive") then
 		cycle(1)
 	end
 end)
@@ -566,6 +562,4 @@ TextChatService.OnIncomingMessage = function(message)
 	return props
 end
 
-task.delay(2, function()
-	toast("Welcome to " .. Config.GameName .. "! Open crates with coins and win rounds.", Ui.Colors.Gold)
-end)
+

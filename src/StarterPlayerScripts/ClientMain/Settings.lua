@@ -155,11 +155,6 @@ function Settings.build(gui, remotes, toast)
 	toggleRow(list, 5, "Damage Numbers", "Show how much each hit did", "DmgNumbers")
 	volumeRow(list, 6)
 
-	player:GetAttributeChangedSignal("Set_AFK"):Connect(function()
-		if toast then
-			toast(if Settings.get("AFK") then "AFK on: you'll sit out the next rounds" else "AFK off: you'll join the next round", if Settings.get("AFK") then Ui.Colors.Orange else Ui.Colors.Green)
-		end
-	end)
 	player:GetAttributeChangedSignal("Set_Auras"):Connect(applyAllAuras)
 	workspace.DescendantAdded:Connect(function(d)
 		if d:IsA("Sound") then

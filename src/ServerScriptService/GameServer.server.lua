@@ -133,7 +133,6 @@ R.Equip.OnServerEvent:Connect(function(player, uid)
 	if Data.equip(player, uid) then
 		local item = Data.item(player, uid)
 		local def = Config.getSword(item.s)
-		R.Notify:FireClient(player, "Equipped " .. def.Name, Config.Rarities[def.Rarity].Color)
 		-- swap the sword in your hand right away if you're in a round
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")

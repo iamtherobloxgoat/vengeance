@@ -206,9 +206,6 @@ task.spawn(function()
 					p:SetAttribute("Practice", true)
 					task.spawn(function()
 						removeSwords(p)
-						if R then
-							R.Notify:FireClient(p, "Practice mode: fight anyone on the mat", Color3.fromRGB(255, 120, 130))
-						end
 						local item, uid = Data.equippedItem(p)
 						if item and p:GetAttribute("Practice") and p.Character == char then
 							local def = Config.getSword(item.s)
@@ -518,7 +515,6 @@ local function startStorm()
 					local d = Vector3.new(root.Position.X - c.X, 0, root.Position.Z - c.Z).Magnitude
 					if d > r then
 						hum.Health = 0 -- the storm 1-taps you
-						R.Notify:FireClient(p, "The storm got you!", Color3.fromRGB(190, 60, 255))
 					end
 				end
 			end

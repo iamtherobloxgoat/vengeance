@@ -2714,9 +2714,14 @@ end
 
 return Lobby
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Maps</string><ProtectedString name="Source"><![CDATA[-- Maps (ModuleScript under GameServer)
--- Six big maps built from real Roblox terrain (grass, sand, water, rock, snow, lava rock) plus
--- detailed props, created when a round starts and wiped when it ends:
--- Beach, Castle, Volcano, Snowy Peaks, Sky City, Jungle Temple. All are daytime and bright.
+-- Six maps in a classic Roblox style: a flat baseplate you fight on, simple bright parts, and a
+-- huge landmark behind the arena walls that you can look at but not go into.
+--   Castle        : castle courtyard inside giant walls, massive keep behind
+--   Beach         : sandy island, giant lighthouse and a docked pirate ship offshore
+--   Volcano       : dark rock arena with lava pools, huge smoking volcano behind
+--   Snowy Peaks   : snowfield with a frozen pond, ski lodge and stepped mountains around
+--   Sky City      : city plaza with roads and cars, skyscrapers all around, one giant tower
+--   Jungle Temple : jungle clearing with a river and ruins, massive step pyramid behind
 -- Maps.build(name) returns { model, center, radius, spawns = {CFrame} }.
 
 local Lighting = game:GetService("Lighting")
@@ -2724,15 +2729,16 @@ local Lighting = game:GetService("Lighting")
 local Maps = {}
 
 local CENTER = Vector3.new(0, 0, 3000)
-local SIZE = 340
 local RADIUS = 160
 
 local terrain = workspace.Terrain
 local model
 local rng = Random.new()
 local M = Enum.Material
+local C = Color3.fromRGB
+local STUDS = "rbxassetid://6372755229"
 
--- helpers -------------------------------------------------------------------------------------
+-- helpers --------------------------------------------------------------------------------------
 local function P(props, class)
 	local p = Instance.new(class or "Part")
 	p.Anchored = true
@@ -2750,12 +2756,18 @@ local function at(x, y, z)
 	return CFrame.new(CENTER + Vector3.new(x, y, z))
 end
 
+-- box standing on y (its bottom at y)
 local function box(x, y, z, sx, sy, sz, color, mat, rotY)
 	return P({ Size = Vector3.new(sx, sy, sz), CFrame = at(x, y + sy / 2, z) * CFrame.Angles(0, rotY or 0, 0), Color = color, Material = mat or M.SmoothPlastic })
 end
 
-local function cyl(x, y, z, radius, height, color, mat)
-	return P({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(height, radius * 2, radius * 2), CFrame = at(x, y + height / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color = color, Material = mat or M.SmoothPlastic })
+local function boxCF(cf, size, color, mat)
+	return P({ Size = size, CFrame = cf, Color = color, Material = mat or M.SmoothPlastic })
+end
+
+-- vertical cylinder standing on y
+local function cyl(x, y, z, r, h, color, mat)
+	return P({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, r * 2, r * 2), CFrame = at(x, y + h / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color = color, Material = mat or M.SmoothPlastic })
 end
 
 local function ball(x, y, z, d, color, mat)
@@ -2766,24 +2778,65 @@ local function wedge(cf, size, color, mat)
 	return P({ Size = size, CFrame = cf, Color = color, Material = mat or M.SmoothPlastic }, "WedgePart")
 end
 
--- terrain
-local function tBlock(x, y, z, sx, sy, sz, mat)
-	terrain:FillBlock(at(x, y, z), Vector3.new(sx, sy, sz), mat)
-end
-local function tBall(x, y, z, r, mat)
-	terrain:FillBall(CENTER + Vector3.new(x, y, z), r, mat)
-end
-local function tCyl(x, y, z, r, h, mat)
-	terrain:FillCylinder(at(x, y, z), h, r, mat)
+local function studs(p, transparency)
+	local t = Instance.new("Texture")
+	t.Texture = STUDS
+	t.Face = Enum.NormalId.Top
+	t.StudsPerTileU = 4
+	t.StudsPerTileV = 4
+	t.Transparency = transparency or 0.75
+	t.Parent = p
 end
 
--- ground is the top of a 16 stud slab, surface at y = 0
-local function ground(mat)
-	tBlock(0, -8, 0, SIZE + 40, 16, SIZE + 40, mat)
+-- the floor you fight on: top surface at y = 0
+local function baseplate(color, size)
+	local b = box(0, -4, 0, size or 420, 4, size or 420, color, M.SmoothPlastic)
+	b.Name = "Baseplate"
+	studs(b)
+	return b
+end
+
+local function decor(p) -- big background pieces: no collisions, no raycasts
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CastShadow = true
+	return p
+end
+
+local function boundary()
+	for i = 1, 24 do
+		local a = i / 24 * math.pi * 2
+		local w = P({ Name = "Boundary", Size = Vector3.new(45, 160, 2), CFrame = at(math.cos(a) * (RADIUS + 8), 70, math.sin(a) * (RADIUS + 8)) * CFrame.Angles(0, -a + math.pi / 2, 0), Transparency = 1 })
+		w.CanQuery = false
+	end
+end
+
+local function sky(clock, ambient, tint)
+	Lighting.ClockTime = clock
+	Lighting.Brightness = 2.4
+	Lighting.OutdoorAmbient = ambient
+	Lighting.Ambient = C(120, 120, 130)
+	Lighting.FogEnd = 100000
+	local a = Lighting:FindFirstChild("MapAtmosphere") or Instance.new("Atmosphere")
+	a.Name = "MapAtmosphere"
+	a.Color = tint or C(200, 220, 255)
+	a.Decay = (tint or C(200, 220, 255)):Lerp(Color3.new(0, 0, 0), 0.2)
+	a.Haze = 0
+	a.Density = 0.22
+	a.Glare = 0
+	a.Parent = Lighting
+end
+
+-- spread n items around a ring, avoiding the spawn rings at r = 105 and 125
+local function ring(n, r, offset, fn)
+	for i = 1, n do
+		local a = (i / n) * math.pi * 2 + (offset or 0)
+		fn(math.cos(a) * r, math.sin(a) * r, a, i)
+	end
 end
 
 local function lava(x, z, sx, sz)
-	local l = box(x, -0.6, z, sx, 0.8, sz, Color3.fromRGB(255, 110, 20), M.Neon)
+	local l = box(x, -0.3, z, sx, 0.5, sz, C(255, 110, 20), M.Neon)
 	l.Name = "Lava"
 	local light = Instance.new("PointLight")
 	light.Color = l.Color
@@ -2799,730 +2852,649 @@ local function lava(x, z, sx, sz)
 	return l
 end
 
-local function scatter(n, minR, maxR, fn)
-	for i = 1, n do
-		local a = (i / n) * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
-		local r = rng:NextNumber(minR, maxR)
-		fn(math.cos(a) * r, math.sin(a) * r, i)
-	end
+-- props ----------------------------------------------------------------------------------------
+local WOOD = C(124, 92, 70)
+local DARKWOOD = C(86, 62, 48)
+local STONE = C(163, 162, 165)
+local DARKSTONE = C(110, 110, 116)
+local LEAF = C(75, 151, 75)
+
+local function tree(x, z, s, leaf)
+	s = s or 1
+	cyl(x, 0, z, 0.9 * s, 8 * s, WOOD)
+	ball(x, 10 * s, z, 9 * s, leaf or LEAF)
+	ball(x + 2.5 * s, 8.5 * s, z + 1 * s, 6 * s, leaf or LEAF)
+	ball(x - 2.2 * s, 9 * s, z - 1.5 * s, 6 * s, leaf or LEAF)
 end
 
-local function boundary()
-	for i = 1, 24 do
-		local a = i / 24 * math.pi * 2
-		local w = P({ Name = "Boundary", Size = Vector3.new(45, 160, 2), CFrame = at(math.cos(a) * (RADIUS + 8), 70, math.sin(a) * (RADIUS + 8)) * CFrame.Angles(0, -a + math.pi / 2, 0), Transparency = 1 })
-		w.CanQuery = false
-	end
-end
-
-local function sky(clock, ambient, atmosphereColor, haze, density)
-	Lighting.ClockTime = clock
-	Lighting.Brightness = 2.6
-	Lighting.OutdoorAmbient = ambient
-	Lighting.Ambient = Color3.fromRGB(110, 110, 120)
-	Lighting.FogEnd = 100000
-	local a = Lighting:FindFirstChild("MapAtmosphere") or Instance.new("Atmosphere")
-	a.Name = "MapAtmosphere"
-	a.Color = atmosphereColor
-	a.Decay = atmosphereColor:Lerp(Color3.new(0, 0, 0), 0.3)
-	a.Haze = haze or 1
-	a.Density = density or 0.3
-	a.Glare = 0.2
-	a.Parent = Lighting
-end
-
--- trees --------------------------------------------------------------------------------------------
-local function oak(x, z, s)
-	box(x, 0, z, 2.2 * s, 12 * s, 2.2 * s, Color3.fromRGB(105, 75, 50), M.Wood)
-	for _, o in ipairs({ { 0, 13, 0, 13 }, { 4, 11, 2, 9 }, { -4, 11.5, -2, 9 }, { 1, 16, -1, 8 } }) do
-		ball(x + o[1] * s, o[2] * s, z + o[3] * s, o[4] * s, Color3.fromRGB(60 + rng:NextInteger(0, 20), 135 + rng:NextInteger(0, 30), 55), M.Grass)
-	end
-end
-
-local function pine(x, z, s)
-	box(x, 0, z, 1.6 * s, 5 * s, 1.6 * s, Color3.fromRGB(95, 65, 45), M.Wood)
-	for i = 0, 4 do
-		local r = (5 - i) * 1.7 * s
-		cyl(x, 4 * s + i * 2.8 * s, z, r, 2.6 * s, Color3.fromRGB(45, 100 + i * 8, 65), M.Grass)
-		cyl(x, 4 * s + i * 2.8 * s + 2.6 * s, z, r * 0.75, 0.4, Color3.new(1, 1, 1), M.Snow)
-	end
-end
-
-local function palm(x, z)
-	local lean = rng:NextNumber(-0.3, 0.3)
-	for i = 0, 5 do
-		local seg = box(x + i * lean * 1.6, i * 2.8, z, 1.5 - i * 0.1, 3, 1.5 - i * 0.1, Color3.fromRGB(150, 115, 75), M.Wood)
-		seg.CFrame *= CFrame.Angles(0, i * 0.4, 0)
-	end
-	local top = Vector3.new(x + 6 * lean * 1.6, 17, z)
-	for i = 0, 7 do
-		local a = i / 8 * math.pi * 2
-		P({ Size = Vector3.new(1.8, 0.25, 9), CFrame = at(top.X, top.Y, top.Z) * CFrame.Angles(0, a, 0) * CFrame.Angles(math.rad(-25), 0, 0) * CFrame.new(0, 0, -4.2), Color = Color3.fromRGB(70, 165, 65), Material = M.Grass })
-	end
-	for i = 1, 3 do
-		ball(top.X + math.cos(i * 2) * 0.8, top.Y - 0.8, top.Z + math.sin(i * 2) * 0.8, 1.2, Color3.fromRGB(110, 80, 45), M.Wood)
-	end
-end
-
-local function rock(x, z, r, mat)
-	tBall(x, -r * 0.4, z, r, mat or M.Rock)
-end
-
--- shared props --------------------------------------------------------------------------------------
--- natural cliffs/hills all around the edge, so each map feels enclosed
-local function edgeCliffs(mat, capMat, height)
-	for i = 1, 36 do
-		local a = i / 36 * math.pi * 2 + rng:NextNumber(-0.05, 0.05)
-		local r = rng:NextNumber(168, 178)
-		local size = rng:NextNumber(16, 24)
-		local h = (height or 1) * rng:NextNumber(0.8, 1.3)
-		tBall(math.cos(a) * r, -4 + size * 0.3 * h, math.sin(a) * r, size, mat)
-		if capMat then
-			tBall(math.cos(a) * r, -4 + size * 0.3 * h + size * 0.55, math.sin(a) * r, size * 0.55, capMat)
+local function pine(x, z, s, snow)
+	s = s or 1
+	cyl(x, 0, z, 0.7 * s, 4 * s, DARKWOOD)
+	local green = C(40, 110, 60)
+	for i, r in ipairs({ 5, 4, 3, 1.8 }) do
+		local y = 3 * s + (i - 1) * 3.2 * s
+		cyl(x, y, z, r * s, 3.4 * s, green)
+		if snow then
+			cyl(x, y + 3.2 * s, z, (r - 0.4) * s, 0.5 * s, C(245, 248, 255))
 		end
 	end
 end
 
-local function bush(x, z, s, color)
-	s = s or 1
-	color = color or Color3.fromRGB(70, 140, 60)
-	ball(x, 1.2 * s, z, 3.4 * s, color, M.Grass)
-	ball(x + 1.3 * s, 1 * s, z + 0.6 * s, 2.6 * s, color:Lerp(Color3.new(0, 0, 0), 0.1), M.Grass)
-	ball(x - 1.1 * s, 0.9 * s, z - 0.7 * s, 2.4 * s, color:Lerp(Color3.new(1, 1, 1), 0.08), M.Grass)
+local function palm(x, z, lean)
+	local a = lean or rng:NextNumber(0, math.pi * 2)
+	local dx, dz = math.cos(a), math.sin(a)
+	local top
+	for i = 0, 5 do
+		local px, pz = x + dx * i * 0.6, z + dz * i * 0.6
+		cyl(px, i * 2.6, pz, 0.8 - i * 0.05, 2.8, C(160, 120, 80))
+		top = Vector3.new(px, (i + 1) * 2.6, pz)
+	end
+	for k = 1, 6 do
+		local ang = k / 6 * math.pi * 2
+		local cf = at(top.X, top.Y, top.Z) * CFrame.Angles(0, ang, 0) * CFrame.new(0, -0.6, -3.6) * CFrame.Angles(math.rad(-22), 0, 0)
+		boxCF(cf, Vector3.new(1.8, 0.3, 7.5), C(60, 170, 70))
+	end
+	ball(top.X, top.Y - 0.6, top.Z, 1.4, C(110, 80, 50))
 end
 
-local function flowers(x, z)
-	local colors = { Color3.fromRGB(255, 90, 110), Color3.fromRGB(255, 220, 80), Color3.fromRGB(180, 120, 255), Color3.fromRGB(255, 255, 255) }
-	for i = 1, 5 do
-		local fx, fz = x + rng:NextNumber(-2, 2), z + rng:NextNumber(-2, 2)
-		box(fx, 0, fz, 0.15, 0.9, 0.15, Color3.fromRGB(60, 130, 50), M.Grass)
-		ball(fx, 1, fz, 0.5, colors[i % 4 + 1], M.SmoothPlastic)
+local function rock(x, z, s, color)
+	s = s or 1
+	box(x, -0.5, z, 5 * s, 4 * s, 4 * s, color or DARKSTONE, M.SmoothPlastic, rng:NextNumber(0, 3))
+	box(x + 1.5 * s, -0.5, z + 1 * s, 3 * s, 2.6 * s, 3 * s, (color or DARKSTONE):Lerp(Color3.new(1, 1, 1), 0.1), M.SmoothPlastic, rng:NextNumber(0, 3))
+end
+
+local function crate(x, z, s)
+	s = s or 1
+	local c = box(x, 0, z, 4 * s, 4 * s, 4 * s, C(160, 120, 70), M.SmoothPlastic, rng:NextNumber(-0.3, 0.3))
+	for _, f in ipairs({ { 4.1, 0.6, 0.6 }, { 0.6, 0.6, 4.1 } }) do
+		boxCF(c.CFrame * CFrame.new(0, 2 * s - 0.3 * s, 0), Vector3.new(f[1] * s, f[2] * s, f[3] * s), DARKWOOD)
+		boxCF(c.CFrame * CFrame.new(0, -2 * s + 0.3 * s, 0), Vector3.new(f[1] * s, f[2] * s, f[3] * s), DARKWOOD)
 	end
 end
 
 local function barrel(x, z)
-	cyl(x, 0, z, 1.3, 3.2, Color3.fromRGB(125, 85, 50), M.WoodPlanks)
-	cyl(x, 0.5, z, 1.36, 0.25, Color3.fromRGB(70, 70, 75), M.Metal)
-	cyl(x, 2.5, z, 1.36, 0.25, Color3.fromRGB(70, 70, 75), M.Metal)
+	cyl(x, 0, z, 1.4, 3.6, C(140, 95, 60))
+	cyl(x, 0.6, z, 1.5, 0.35, DARKSTONE)
+	cyl(x, 2.7, z, 1.5, 0.35, DARKSTONE)
 end
 
-local function crate(x, z, s)
-	s = s or 4
-	box(x, 0, z, s, s, s, Color3.fromRGB(150, 110, 65), M.WoodPlanks, rng:NextNumber(0, 1))
-end
-
-local function fence(x1, z1, x2, z2, color)
-	color = color or Color3.fromRGB(130, 95, 60)
-	local d = Vector3.new(x2 - x1, 0, z2 - z1)
-	local n = math.max(1, math.floor(d.Magnitude / 4))
-	for i = 0, n do
-		local px, pz = x1 + d.X * i / n, z1 + d.Z * i / n
-		box(px, 0, pz, 0.5, 3, 0.5, color, M.Wood)
-	end
-	local mid = Vector3.new((x1 + x2) / 2, 0, (z1 + z2) / 2)
-	for _, y in ipairs({ 1.2, 2.3 }) do
-		P({ Size = Vector3.new(0.3, 0.3, d.Magnitude), CFrame = CFrame.lookAt(CENTER + mid + Vector3.new(0, y, 0), CENTER + Vector3.new(x2, y, z2)), Color = color, Material = M.Wood })
-	end
-end
-
-local function lampPost(x, z, warm)
-	box(x, 0, z, 0.5, 10, 0.5, Color3.fromRGB(45, 45, 50), M.Metal)
-	box(x + 0.9, 9.6, z, 2, 0.3, 0.4, Color3.fromRGB(45, 45, 50), M.Metal)
-	local bulb = box(x + 1.7, 8.9, z, 0.9, 0.7, 0.9, warm or Color3.fromRGB(255, 225, 160), M.Neon)
+local function lamp(x, z, color)
+	cyl(x, 0, z, 0.35, 11, C(40, 40, 46))
+	local head = box(x, 11, z, 1.6, 1.4, 1.6, color or C(255, 236, 170), M.Neon)
 	local l = Instance.new("PointLight")
-	l.Color = bulb.Color
 	l.Range = 16
 	l.Brightness = 1.2
-	l.Parent = bulb
+	l.Color = head.Color
+	l.Parent = head
 end
 
-local function cottage(x, z, rot, wall, roof)
-	local cf = at(x, 0, z) * CFrame.Angles(0, rot, 0)
-	P({ Size = Vector3.new(16, 9, 12), CFrame = cf * CFrame.new(0, 4.5, 0), Color = wall or Color3.fromRGB(230, 220, 200), Material = M.Plaster })
-	-- timber frame
-	for _, px in ipairs({ -7.9, 7.9 }) do
-		P({ Size = Vector3.new(0.5, 9, 0.5), CFrame = cf * CFrame.new(px, 4.5, -6.05), Color = Color3.fromRGB(80, 55, 35), Material = M.Wood })
-		P({ Size = Vector3.new(0.5, 9, 0.5), CFrame = cf * CFrame.new(px, 4.5, 6.05), Color = Color3.fromRGB(80, 55, 35), Material = M.Wood })
-	end
-	P({ Size = Vector3.new(16.2, 0.5, 0.5), CFrame = cf * CFrame.new(0, 4.5, -6.05), Color = Color3.fromRGB(80, 55, 35), Material = M.Wood })
-	P({ Size = Vector3.new(3, 5.5, 0.3), CFrame = cf * CFrame.new(-3, 2.75, -6.1), Color = Color3.fromRGB(95, 60, 35), Material = M.Wood })
-	for _, wx in ipairs({ 3.5 }) do
-		P({ Size = Vector3.new(2.6, 2.4, 0.2), CFrame = cf * CFrame.new(wx, 5.6, -6.1), Color = Color3.fromRGB(150, 200, 230), Material = M.Glass })
-	end
-	wedge(cf * CFrame.new(0, 11, -3.4), Vector3.new(17.5, 4, 6.8), roof or Color3.fromRGB(165, 70, 50), M.Slate)
-	wedge(cf * CFrame.new(0, 11, 3.4) * CFrame.Angles(0, math.pi, 0), Vector3.new(17.5, 4, 6.8), roof or Color3.fromRGB(165, 70, 50), M.Slate)
-	P({ Size = Vector3.new(2, 5, 2), CFrame = cf * CFrame.new(5, 12, 2), Color = Color3.fromRGB(120, 110, 100), Material = M.Brick })
+local function bench(x, z, rot)
+	local base = at(x, 0, z) * CFrame.Angles(0, rot or 0, 0)
+	boxCF(base * CFrame.new(0, 1.6, 0), Vector3.new(6, 0.4, 1.8), WOOD)
+	boxCF(base * CFrame.new(0, 2.8, 0.8), Vector3.new(6, 1.4, 0.3), WOOD)
+	boxCF(base * CFrame.new(-2.5, 0.8, 0), Vector3.new(0.4, 1.6, 1.6), C(40, 40, 46))
+	boxCF(base * CFrame.new(2.5, 0.8, 0), Vector3.new(0.4, 1.6, 1.6), C(40, 40, 46))
 end
 
--- Beach -------------------------------------------------------------------------------------------
-local function buildBeach()
-	ground(M.Sand)
-	-- real water along one side with a sandy slope down into it
-	tBlock(0, -6, 150, SIZE + 40, 12, 80, M.Air)
-	tBlock(0, -9, 150, SIZE + 40, 6, 80, M.Sand)
-	tBlock(0, -3.5, 150, SIZE + 40, 5, 80, M.Water)
-	for i = 0, 6 do
-		tBlock(0, -1 - i * 0.6, 108 + i * 3, SIZE + 40, 2, 3, M.Sand)
+-- crenellated wall from (x1,z1) to (x2,z2)
+local function castleWall(x1, z1, x2, z2, h, t, color)
+	local dx, dz = x2 - x1, z2 - z1
+	local len = math.sqrt(dx * dx + dz * dz)
+	local cf = CFrame.lookAt(CENTER + Vector3.new((x1 + x2) / 2, h / 2, (z1 + z2) / 2), CENTER + Vector3.new(x2, h / 2, z2))
+	decor(boxCF(cf, Vector3.new(t, h, len + 0.5), color))
+	local n = math.floor(len / 6)
+	for i = 0, n - 1 do
+		local off = -len / 2 + 3 + i * 6
+		decor(boxCF(cf * CFrame.new(0, h / 2 + 1.5, off), Vector3.new(t + 0.4, 3, 3), color))
 	end
-	scatter(10, 40, 140, function(x, z)
-		if z < 90 then
-			tBall(x, -6, z, rng:NextNumber(9, 14), M.Sand)
-		end
-	end)
-	scatter(9, 60, 150, function(x, z)
-		if z < 95 then
-			rock(x, z, rng:NextNumber(4, 7))
-		end
-	end)
-	scatter(18, 30, 150, function(x, z)
-		if z < 100 then
-			palm(x, z)
-		end
-	end)
-	-- huts on stilts
-	for _, h in ipairs({ { -70, -60, 0.3 }, { 40, -100, -0.4 }, { -115, 30, 1.2 }, { 100, -20, -1.4 } }) do
-		local cf = at(h[1], 0, h[2]) * CFrame.Angles(0, h[3], 0)
-		for _, c in ipairs({ { -6, -5 }, { 6, -5 }, { -6, 5 }, { 6, 5 } }) do
-			P({ Size = Vector3.new(1, 4, 1), CFrame = cf * CFrame.new(c[1], 2, c[2]), Color = Color3.fromRGB(120, 85, 55), Material = M.Wood })
-		end
-		P({ Size = Vector3.new(14, 0.6, 12), CFrame = cf * CFrame.new(0, 4.3, 0), Color = Color3.fromRGB(160, 120, 80), Material = M.WoodPlanks })
-		P({ Size = Vector3.new(12, 6, 10), CFrame = cf * CFrame.new(0, 7.6, 0), Color = Color3.fromRGB(190, 150, 100), Material = M.WoodPlanks })
-		P({ Size = Vector3.new(3, 4.5, 0.3), CFrame = cf * CFrame.new(0, 6.9, -5.1), Color = Color3.fromRGB(70, 45, 30), Material = M.Wood })
-		wedge(cf * CFrame.new(0, 12.1, -3.2), Vector3.new(15, 3, 6.4), Color3.fromRGB(215, 185, 110), M.Grass)
-		wedge(cf * CFrame.new(0, 12.1, 3.2) * CFrame.Angles(0, math.pi, 0), Vector3.new(15, 3, 6.4), Color3.fromRGB(215, 185, 110), M.Grass)
-		for i = 0, 3 do
-			P({ Size = Vector3.new(3, 0.5, 1.2), CFrame = cf * CFrame.new(0, 0.6 + i * 1, -6.6 - i * 1.2), Color = Color3.fromRGB(140, 100, 65), Material = M.WoodPlanks })
-		end
-	end
-	-- pier into the water
-	box(60, 0.2, 140, 10, 0.8, 70, Color3.fromRGB(150, 110, 70), M.WoodPlanks)
-	for i = 0, 6 do
-		cyl(55, -8, 110 + i * 10, 0.6, 9, Color3.fromRGB(100, 70, 45), M.Wood)
-		cyl(65, -8, 110 + i * 10, 0.6, 9, Color3.fromRGB(100, 70, 45), M.Wood)
-	end
-	-- umbrellas, towels, a volleyball net
-	local colors = { Color3.fromRGB(240, 80, 80), Color3.fromRGB(70, 160, 255), Color3.fromRGB(255, 215, 60), Color3.fromRGB(110, 220, 120) }
-	scatter(8, 55, 90, function(x, z, i)
-		if z < 95 then
-			local c = colors[i % 4 + 1]
-			cyl(x, 0, z, 0.2, 7, Color3.new(1, 1, 1))
-			for k = 0, 5 do
-				local a = k / 6 * math.pi * 2
-				wedge(at(x, 7.4, z) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -2.3), Vector3.new(4.6, 1, 4.6), if k % 2 == 0 then c else Color3.new(1, 1, 1), M.Fabric)
-			end
-			box(x + 3, 0, z + 2, 3, 0.15, 6, c, M.Fabric)
-		end
-	end)
-	cyl(0, 0, -25, 0.3, 8, Color3.new(1, 1, 1))
-	cyl(0, 0, -5, 0.3, 8, Color3.new(1, 1, 1))
-	box(0, 5, -15, 0.1, 3, 20, Color3.new(1, 1, 1), M.Fabric).Transparency = 0.4
-	-- rocky cliffs behind the beach (not on the ocean side)
-	for i = 1, 30 do
-		local a = math.pi + i / 30 * math.pi + rng:NextNumber(-0.05, 0.05)
-		local r = rng:NextNumber(166, 178)
-		local size = rng:NextNumber(16, 24)
-		tBall(math.cos(a) * r, size * 0.25, math.sin(a) * r, size, M.Rock)
-		tBall(math.cos(a) * r, size * 0.25 + size * 0.6, math.sin(a) * r, size * 0.5, M.Grass)
-	end
-	-- lighthouse on a rocky point
-	tBall(-120, -2, 105, 14, M.Rock)
-	cyl(-120, 6, 105, 5, 30, Color3.fromRGB(245, 245, 245), M.SmoothPlastic)
-	for k = 0, 2 do
-		cyl(-120, 10 + k * 9, 105, 5.1, 3, Color3.fromRGB(220, 50, 50), M.SmoothPlastic)
-	end
-	cyl(-120, 36, 105, 6, 1, Color3.fromRGB(60, 60, 65), M.Metal)
-	local lamp = cyl(-120, 37, 105, 3.5, 4, Color3.fromRGB(255, 240, 180), M.Neon)
-	lamp.Transparency = 0.2
-	local ll = Instance.new("PointLight")
-	ll.Range = 40
-	ll.Brightness = 2
-	ll.Parent = lamp
-	wedge(at(-120, 42.5, 105), Vector3.new(7, 3, 7), Color3.fromRGB(220, 50, 50), M.SmoothPlastic)
-	-- rowing boat on the water and a beach bar
-	box(20, -0.8, 135, 5, 1.6, 12, Color3.fromRGB(150, 90, 50), M.WoodPlanks)
-	box(20, 0.4, 135, 4, 0.3, 1, Color3.fromRGB(120, 75, 45), M.Wood)
-	local bar = at(-20, 0, 60)
-	box(-20, 0, 60, 14, 3.5, 3, Color3.fromRGB(170, 120, 70), M.WoodPlanks)
-	for _, px in ipairs({ -26, -14 }) do
-		box(px, 0, 64, 0.6, 8, 0.6, Color3.fromRGB(120, 85, 50), M.Wood)
-	end
-	box(-20, 8, 62, 16, 0.6, 8, Color3.fromRGB(210, 180, 110), M.Grass)
-	for k = 0, 3 do
-		cyl(-25 + k * 3.4, 0, 56, 0.8, 2.6, Color3.fromRGB(120, 85, 50), M.Wood)
-	end
-	local _ = bar
-	-- sandcastles, barrels and crates by the pier
-	scatter(4, 30, 60, function(x, z)
-		box(x, 0, z, 3, 1.6, 3, Color3.fromRGB(225, 200, 145), M.Sand)
-		for _, o in ipairs({ { -1.3, -1.3 }, { 1.3, -1.3 }, { -1.3, 1.3 }, { 1.3, 1.3 } }) do
-			cyl(x + o[1], 1.6, z + o[2], 0.6, 1.4, Color3.fromRGB(225, 200, 145), M.Sand)
-		end
-	end)
-	barrel(52, 102)
-	barrel(55, 99)
-	crate(68, 100, 3.5)
-	sky(13.5, Color3.fromRGB(160, 160, 170), Color3.fromRGB(200, 225, 245), 1, 0.25)
+	-- a darker band near the bottom
+	decor(boxCF(cf * CFrame.new(0, -h / 2 + 1.5, 0), Vector3.new(t + 0.6, 3, len + 0.6), color:Lerp(Color3.new(0, 0, 0), 0.15)))
 end
 
--- Castle -------------------------------------------------------------------------------------------
+local function coneRoof(x, y, z, r, h, color)
+	local steps = 6
+	for i = 0, steps - 1 do
+		local rr = r * (1 - i / steps)
+		decor(cyl(x, y + i * (h / steps), z, rr, h / steps + 0.05, color))
+	end
+	decor(cyl(x, y + h, z, 0.25, 6, C(60, 60, 66)))
+	decor(box(x + 1.6, y + h + 3.6, z, 3, 2, 0.15, C(200, 40, 40)))
+end
+
+local function castleTower(x, z, r, h, color, roof)
+	decor(cyl(x, 0, z, r, h, color))
+	decor(cyl(x, h, z, r + 1, 1.5, color:Lerp(Color3.new(0, 0, 0), 0.1)))
+	for i = 1, 10 do
+		local a = i / 10 * math.pi * 2
+		decor(box(x + math.cos(a) * r, h + 1.5, z + math.sin(a) * r, 2.4, 3, 2.4, color, M.SmoothPlastic, -a))
+	end
+	-- narrow windows
+	for k = 1, 3 do
+		local a = math.atan2(-z, -x) + (k - 2) * 0.6
+		decor(box(x + math.cos(a) * (r - 0.3), h * 0.45 + k * 4, z + math.sin(a) * (r - 0.3), 1.2, 3, 1.2, C(30, 30, 36), M.SmoothPlastic, -a))
+	end
+	if roof then
+		coneRoof(x, h + 1.5, z, r + 1.5, r * 1.6, roof)
+	end
+end
+
+local function flag(x, y, z, color, rot)
+	decor(cyl(x, y, z, 0.2, 10, C(60, 60, 66)))
+	decor(boxCF(at(x, y + 8, z) * CFrame.Angles(0, rot or 0, 0) * CFrame.new(2.2, 0, 0), Vector3.new(4.4, 2.8, 0.15), color))
+end
+
+-- CASTLE ---------------------------------------------------------------------------------------
 local function buildCastle()
-	ground(M.Grass)
-	scatter(10, 110, 155, function(x, z)
-		tBall(x, -10, z, rng:NextNumber(14, 22), M.Grass)
-	end)
-	-- moat around the castle with two bridges
-	for i = 1, 40 do
-		local a = i / 40 * math.pi * 2
-		tBlock(math.cos(a) * 78, -4, math.sin(a) * 78, 14, 8, 14, M.Air)
-		tBlock(math.cos(a) * 78, -6.5, math.sin(a) * 78, 14, 3, 14, M.Water)
-	end
-	box(0, -0.5, -78, 12, 1, 18, Color3.fromRGB(120, 85, 55), M.WoodPlanks)
-	box(0, -0.5, 78, 12, 1, 18, Color3.fromRGB(120, 85, 55), M.WoodPlanks)
-	tCyl(0, -1, 0, 64, 2, M.Cobblestone)
-	local stone = Color3.fromRGB(165, 160, 150)
-	local dark = Color3.fromRGB(120, 115, 108)
-	-- walls (gates on the north and south sides)
-	for _, side in ipairs({ { 0, -60, true }, { 0, 60, true }, { -60, 0, false }, { 60, 0, false } }) do
-		local horizontal = side[3]
-		local segments = if horizontal then { -36, 36 } else { 0 }
-		for _, off in ipairs(segments) do
-			local len = if horizontal then 48 else 120
-			local x = if horizontal then off else side[1]
-			local z = if horizontal then side[2] else off
-			box(x, 0, z, if horizontal then len else 7, 14, if horizontal then 7 else len, stone, M.Brick)
-			box(x, 14, z, if horizontal then len else 7.6, 1, if horizontal then 7.6 else len, dark, M.Slate)
-			local n = math.floor(len / 8)
-			for b = 0, n - 1 do
-				local o = -len / 2 + 4 + b * 8
-				box(if horizontal then x + o else x, 15, if horizontal then z else z + o, if horizontal then 4 else 7.6, 2.5, if horizontal then 7.6 else 4, dark, M.Brick)
+	sky(14, C(150, 150, 165))
+	baseplate(C(91, 154, 76))
+	-- stone paths: a cross to the gate and keep, and a plaza round the fountain
+	local path = C(180, 175, 165)
+	box(0, 0, 0, 18, 0.2, 340, path)
+	box(0, 0, 0, 340, 0.2, 18, path)
+	cyl(0, 0, 0, 36, 0.25, path)
+	-- fountain
+	cyl(0, 0.25, 0, 13, 2.6, STONE)
+	cyl(0, 0.3, 0, 11.5, 2.6, C(80, 160, 230))
+	cyl(0, 0.3, 0, 2.2, 8, STONE)
+	cyl(0, 8, 0, 5, 1.2, STONE)
+	cyl(0, 8.4, 0, 4.2, 1, C(80, 160, 230))
+	ball(0, 10.5, 0, 2.4, STONE)
+	-- market stalls on the diagonals
+	local stripes = { C(196, 40, 28), C(13, 105, 172), C(75, 151, 75), C(245, 205, 48) }
+	ring(4, 58, math.pi / 4, function(x, z, a, i)
+		local base = at(x, 0, z) * CFrame.Angles(0, -a + math.pi / 2, 0)
+		boxCF(base * CFrame.new(0, 1.8, 0), Vector3.new(12, 3.6, 4), WOOD)
+		for _, px in ipairs({ -5.6, 5.6 }) do
+			for _, pz in ipairs({ -2.6, 2.6 }) do
+				boxCF(base * CFrame.new(px, 4, pz), Vector3.new(0.6, 8, 0.6), DARKWOOD)
 			end
 		end
-		if horizontal then
-			box(0, 14, side[2], 24, 6, 7, stone, M.Brick)
+		for k = 0, 5 do
+			local col = if k % 2 == 0 then stripes[i] else C(245, 245, 240)
+			boxCF(base * CFrame.new(-5 + k * 2, 8.4, 0) * CFrame.Angles(math.rad(12), 0, 0), Vector3.new(2, 0.4, 7), col)
 		end
-	end
-	for _, s in ipairs({ { 30, -52, 1 }, { -30, 52, -1 } }) do
-		for step = 0, 6 do
-			box(s[1] + s[3] * step * -2.2, 0, s[2], 2.2, 2 * (step + 1), 8, dark, M.Slate)
-		end
-	end
-	for _, c in ipairs({ { -60, -60 }, { 60, -60 }, { -60, 60 }, { 60, 60 } }) do
-		cyl(c[1], 0, c[2], 10, 26, stone, M.Brick)
-		cyl(c[1], 26, c[2], 11, 2, dark, M.Slate)
-		for r = 0, 5 do
-			cyl(c[1], 28 + r * 2.2, c[2], 10 - r * 1.8, 2.2, Color3.fromRGB(150, 45, 45), M.Slate)
-		end
-		box(c[1], 40, c[2], 0.3, 6, 0.3, Color3.fromRGB(60, 40, 30), M.Wood)
-		box(c[1] + 1.6, 44, c[2], 3, 2, 0.1, Color3.fromRGB(40, 70, 190), M.Fabric)
-	end
-	-- the keep
-	box(0, 0, 0, 30, 20, 30, stone, M.Brick)
-	box(0, 20, 0, 32, 1.5, 32, dark, M.Slate)
-	for b = 0, 7 do
-		local o = -14 + b * 4
-		box(o, 21.5, -15.5, 2.5, 2.5, 1, dark, M.Brick)
-		box(o, 21.5, 15.5, 2.5, 2.5, 1, dark, M.Brick)
-	end
-	box(0, 0, -15.2, 7, 11, 0.6, Color3.fromRGB(75, 50, 35), M.Wood)
-	wedge(at(-11, 10, 33) * CFrame.Angles(0, math.pi, 0), Vector3.new(6, 20, 36), dark, M.Slate)
-	wedge(at(11, 10, -33), Vector3.new(6, 20, 36), dark, M.Slate)
-	for _, x in ipairs({ -9, 9 }) do
-		box(x, 9, -15.4, 4, 9, 0.3, Color3.fromRGB(40, 70, 190), M.Fabric)
-		box(x, 9, 15.4, 4, 9, 0.3, Color3.fromRGB(190, 40, 40), M.Fabric)
-	end
-	scatter(12, 25, 50, function(x, z, i)
-		if i % 2 == 0 then
-			cyl(x, 0, z, 2.2, 3, Color3.fromRGB(220, 190, 95), M.Grass)
-		else
-			box(x, 0, z, 4, 4, 4, Color3.fromRGB(140, 100, 60), M.WoodPlanks, rng:NextNumber(0, 1))
-		end
+		crate(x + math.cos(a) * 7 + 3, z + math.sin(a) * 7, 0.8)
+		barrel(x - math.cos(a) * 1 + math.sin(a) * 9, z - math.sin(a) * 1 - math.cos(a) * 9)
 	end)
-	edgeCliffs(M.Grass, nil, 1.2)
-	-- dirt roads to the gates
-	tBlock(0, -0.4, -125, 14, 1.4, 80, M.Ground)
-	tBlock(0, -0.4, 125, 14, 1.4, 80, M.Ground)
-	-- a small village outside the walls
-	cottage(-40, -115, 0.1)
-	cottage(42, -112, -0.2, Color3.fromRGB(240, 230, 210), Color3.fromRGB(90, 70, 60))
-	cottage(-45, 112, math.pi + 0.15, nil, Color3.fromRGB(90, 70, 60))
-	cottage(40, 118, math.pi - 0.1)
-	cottage(-118, -40, math.pi / 2)
-	cottage(118, 40, -math.pi / 2, Color3.fromRGB(240, 230, 210))
-	-- market stalls
-	for k, x in ipairs({ -20, 20 }) do
-		box(x, 0, -100, 8, 3, 4, Color3.fromRGB(140, 100, 60), M.WoodPlanks)
-		for _, px in ipairs({ -3.6, 3.6 }) do
-			box(x + px, 0, -98.5, 0.4, 7, 0.4, Color3.fromRGB(110, 80, 50), M.Wood)
-		end
-		box(x, 7, -99.5, 9, 0.4, 5, if k == 1 then Color3.fromRGB(200, 60, 60) else Color3.fromRGB(60, 110, 200), M.Fabric)
-		barrel(x + 6, -102)
-	end
-	-- well
-	cyl(-25, 0, 100, 3, 3, Color3.fromRGB(140, 135, 125), M.Cobblestone)
-	cyl(-25, 2.6, 100, 2.3, 0.5, Color3.fromRGB(60, 120, 170), M.Glass)
-	box(-27.6, 0, 100, 0.4, 7, 0.4, Color3.fromRGB(100, 70, 45), M.Wood)
-	box(-22.4, 0, 100, 0.4, 7, 0.4, Color3.fromRGB(100, 70, 45), M.Wood)
-	wedge(at(-25, 7.5, 100), Vector3.new(7, 2, 6), Color3.fromRGB(150, 60, 50), M.Slate)
-	for _, z in ipairs({ -95, -130, 95, 130 }) do
-		lampPost(-9, z)
-		lampPost(9, z)
-	end
-	fence(-70, -90, -100, -60)
-	fence(70, 90, 100, 60)
-	scatter(16, 95, 150, function(x, z)
-		if math.abs(x) > 20 then
-			oak(x, z, rng:NextNumber(0.9, 1.3))
-		end
+	-- hay bales, crates, barrels
+	ring(6, 85, 0.3, function(x, z)
+		box(x, 0, z, 6, 3.4, 4, C(226, 190, 90), M.SmoothPlastic, rng:NextNumber(0, 3))
+		box(x + 3, 3.4, z + 0.5, 5, 3, 3.6, C(214, 178, 80), M.SmoothPlastic, rng:NextNumber(0, 3))
 	end)
-	scatter(24, 85, 150, function(x, z, i)
-		if i % 3 == 0 then
-			flowers(x, z)
-		else
-			bush(x, z, rng:NextNumber(0.8, 1.2))
-		end
+	-- low stone walls for cover
+	ring(6, 72, 0, function(x, z, a)
+		local cf = at(x, 2.5, z) * CFrame.Angles(0, -a, 0)
+		boxCF(cf, Vector3.new(3, 5, 16), STONE)
+		boxCF(cf * CFrame.new(0, 3, -5), Vector3.new(3, 1.5, 5), STONE)
 	end)
-	sky(15, Color3.fromRGB(150, 155, 165), Color3.fromRGB(205, 220, 240), 1, 0.25)
+	-- trees between the paths
+	ring(8, 145, math.pi / 8, function(x, z)
+		tree(x, z, 1.3)
+	end)
+	ring(4, 95, math.pi / 4 + 0.35, function(x, z)
+		tree(x, z, 1)
+	end)
+	-- banners along the paths
+	for _, d in ipairs({ 30, 52 }) do
+		for _, s in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+			flag(s[1] * d + s[2] * 12, 0, s[2] * d + s[1] * 12, C(196, 40, 28), math.atan2(s[2], s[1]))
+		end
+	end
+	-- the castle walls all around (just outside the arena)
+	local R, H = 182, 34
+	for i = 0, 15 do
+		local a1, a2 = i / 16 * math.pi * 2, (i + 1) / 16 * math.pi * 2
+		castleWall(math.cos(a1) * R, math.sin(a1) * R, math.cos(a2) * R, math.sin(a2) * R, H, 8, STONE)
+		castleTower(math.cos(a1) * R, math.sin(a1) * R, 8, H + 12, STONE, if i % 2 == 0 then C(30, 70, 150) else nil)
+	end
+	-- gatehouse (south)
+	decor(box(0, 0, R, 30, H + 8, 14, DARKSTONE))
+	decor(box(0, 0, R - 7.2, 16, 22, 0.6, C(40, 30, 26)))
+	for k = -3, 3 do
+		decor(box(k * 2.2, 0, R - 7.6, 0.5, 22, 0.5, C(60, 60, 66)))
+	end
+	castleTower(-18, R, 10, H + 18, STONE, C(196, 40, 28))
+	castleTower(18, R, 10, H + 18, STONE, C(196, 40, 28))
+	-- the massive keep (north, behind the walls)
+	local KZ = -255
+	decor(box(0, 0, KZ, 120, 86, 70, STONE))
+	decor(box(0, 0, KZ + 35.5, 124, 6, 1, DARKSTONE))
+	for k = 0, 4 do -- window rows
+		for w = -3, 3 do
+			decor(box(w * 15, 22 + k * 13, KZ + 35.3, 3, 7, 0.8, C(30, 30, 36)))
+		end
+	end
+	decor(box(0, 0, KZ + 35.4, 18, 24, 1, C(70, 46, 34))) -- great door
+	decor(box(0, 86, KZ, 124, 2, 74, DARKSTONE))
+	for i = 0, 19 do
+		decor(box(-60 + i * 6.3, 88, KZ + 35, 3, 4, 3, STONE))
+	end
+	for _, c in ipairs({ { -60, KZ + 35 }, { 60, KZ + 35 }, { -60, KZ - 35 }, { 60, KZ - 35 } }) do
+		castleTower(c[1], c[2], 15, 112, STONE, C(196, 40, 28))
+	end
+	castleTower(0, KZ - 10, 18, 140, STONE, C(196, 40, 28))
+	for _, x in ipairs({ -36, -12, 12, 36 }) do -- long banners hanging on the keep
+		decor(box(x, 40, KZ + 35.6, 7, 34, 0.4, C(196, 40, 28)))
+		decor(box(x, 52, KZ + 35.8, 3, 3, 0.4, C(245, 205, 48)))
+	end
 end
 
--- Volcano -----------------------------------------------------------------------------------------
+-- BEACH ----------------------------------------------------------------------------------------
+local function buildBeach()
+	sky(13, C(160, 165, 175), C(200, 230, 255))
+	-- water all around and the island
+	local water = box(0, -6, 0, 1400, 5.4, 1400, C(52, 152, 219), M.SmoothPlastic)
+	water.Name = "Water"
+	water.Transparency = 0.05
+	cyl(0, -3, 0, 186, 3.2, C(240, 225, 170)) -- wet sand edge
+	local sand = cyl(0, -3, 0, 176, 3, C(246, 215, 150))
+	sand.Name = "Baseplate"
+	studs(sand, 0.85)
+	-- palms
+	ring(10, 145, 0.2, function(x, z)
+		palm(x, z)
+	end)
+	ring(5, 62, 0.5, function(x, z)
+		palm(x, z)
+	end)
+	-- umbrellas and towels
+	local cols = { C(196, 40, 28), C(13, 105, 172), C(245, 205, 48), C(75, 151, 75), C(255, 102, 204), C(255, 140, 40) }
+	ring(6, 88, 0.1, function(x, z, a, i)
+		cyl(x, 0, z, 0.25, 8, C(240, 240, 240))
+		cyl(x, 8, z, 6, 0.5, cols[i])
+		cyl(x, 8.4, z, 2.5, 0.5, C(250, 250, 250))
+		box(x + math.sin(a) * 4, 0, z - math.cos(a) * 4, 3.2, 0.2, 6, cols[(i % 6) + 1], M.SmoothPlastic, -a)
+	end)
+	-- sandcastles
+	ring(3, 40, 1, function(x, z)
+		box(x, 0, z, 6, 2.4, 6, C(230, 196, 130))
+		for _, o in ipairs({ { -2.6, -2.6 }, { 2.6, -2.6 }, { -2.6, 2.6 }, { 2.6, 2.6 } }) do
+			cyl(x + o[1], 0, z + o[2], 1.1, 4, C(230, 196, 130))
+		end
+		flag(x, 4, z, C(196, 40, 28), 0)
+	end)
+	-- lifeguard tower
+	local lx, lz = 75, -75
+	for _, o in ipairs({ { -3, -3 }, { 3, -3 }, { -3, 3 }, { 3, 3 } }) do
+		box(lx + o[1], 0, lz + o[2], 0.8, 9, 0.8, C(240, 240, 240))
+	end
+	box(lx, 9, lz, 8, 0.6, 8, C(196, 40, 28))
+	box(lx, 9.6, lz, 6, 5, 6, C(196, 40, 28))
+	box(lx, 14.6, lz, 8, 0.6, 8, C(240, 240, 240))
+	wedge(at(lx, 4.5, lz + 7) * CFrame.Angles(0, math.pi, 0), Vector3.new(3, 9, 6), C(240, 240, 240))
+	-- beach bar hut
+	local bx, bz = -70, 60
+	box(bx, 0, bz, 14, 3.4, 4, C(190, 140, 90))
+	for _, o in ipairs({ { -6, -4 }, { 6, -4 }, { -6, 4 }, { 6, 4 } }) do
+		cyl(bx + o[1], 0, bz + o[2], 0.5, 9, C(200, 165, 110))
+	end
+	wedge(at(bx, 10.5, bz - 2.5) * CFrame.Angles(0, 0, 0), Vector3.new(16, 3, 6), C(214, 178, 100))
+	wedge(at(bx, 10.5, bz + 2.5) * CFrame.Angles(0, math.pi, 0), Vector3.new(16, 3, 6), C(214, 178, 100))
+	-- rocks and beach balls
+	ring(5, 115, 0.9, function(x, z)
+		rock(x, z, 1.2, C(150, 140, 130))
+	end)
+	ring(4, 30, 0.3, function(x, z, _, i)
+		ball(x, 1.3, z, 2.6, cols[i])
+	end)
+	-- giant lighthouse offshore
+	local hx, hz = 170, -170
+	decor(cyl(hx, -3, hz, 22, 6, C(130, 125, 120)))
+	for k = 0, 6 do
+		decor(cyl(hx, 3 + k * 12, hz, 11 - k * 0.6, 12.1, if k % 2 == 0 then C(240, 240, 240) else C(196, 40, 28)))
+	end
+	decor(cyl(hx, 87, hz, 9, 1.5, C(40, 40, 46)))
+	decor(cyl(hx, 88.5, hz, 5.5, 8, C(140, 230, 255), M.Neon)).Transparency = 0.2
+	decor(cyl(hx, 96.5, hz, 7, 1.5, C(40, 40, 46)))
+	decor(ball(hx, 99, hz, 9, C(196, 40, 28)))
+	-- wooden pier and pirate ship
+	local px = -60
+	for k = 0, 10 do
+		decor(box(px, 0.6, 170 + k * 8, 10, 0.6, 7.6, WOOD))
+		decor(cyl(px - 4.5, -4, 170 + k * 8, 0.5, 5, DARKWOOD))
+		decor(cyl(px + 4.5, -4, 170 + k * 8, 0.5, 5, DARKWOOD))
+	end
+	local sx, sz = px - 36, 236
+	decor(box(sx, -3, sz, 26, 12, 80, C(110, 70, 45)))
+	decor(box(sx, 9, sz, 27, 1.4, 81, C(80, 50, 32)))
+	decor(wedge(at(sx, 3, sz + 50) * CFrame.Angles(0, math.pi, 0), Vector3.new(26, 12, 20), C(110, 70, 45)))
+	decor(box(sx, 9, sz - 34, 26, 10, 14, C(95, 60, 40)))
+	for k, mz in ipairs({ -12, 8, 26 }) do
+		local mh = if k == 2 then 70 else 56
+		decor(cyl(sx, 10, sz + mz, 1, mh, DARKWOOD))
+		decor(box(sx, 22, sz + mz, 30, 22, 0.6, C(245, 240, 225)))
+		decor(box(sx, 46, sz + mz, 24, 16, 0.6, C(245, 240, 225)))
+	end
+	decor(box(sx, 81, sz + 8, 0.2, 4, 7, C(20, 20, 24)))
+	decor(ball(sx, 82.5, sz + 6.5, 1.4, C(240, 240, 240)))
+end
+
+-- VOLCANO --------------------------------------------------------------------------------------
 local function buildVolcano()
-	ground(M.Basalt)
-	scatter(30, 30, 160, function(x, z)
-		tBlock(x, -0.5, z, rng:NextNumber(8, 20), 1.2, rng:NextNumber(8, 20), M.CrackedLava)
+	sky(15, C(160, 130, 120), C(255, 190, 150))
+	baseplate(C(84, 74, 72))
+	-- stone fighting ring in the middle
+	cyl(0, 0, 0, 34, 1, C(120, 110, 108))
+	cyl(0, 0, 0, 28, 1.2, C(98, 90, 88))
+	ring(4, 31, math.pi / 4, function(x, z)
+		cyl(x, 1, z, 1.8, 5, DARKSTONE)
+		local f = cyl(x, 6, z, 2.2, 1, C(60, 55, 55))
+		local fire = Instance.new("Fire")
+		fire.Size = 5
+		fire.Heat = 9
+		fire.Parent = f
 	end)
-	for i = 0, 9 do
-		tCyl(0, i * 3, 0, 50 - i * 4.6, 3.2, if i % 3 == 2 then M.Rock else M.Basalt)
-	end
-	tCyl(0, 28, 0, 7, 3, M.Air)
-	local crater = lava(0, 0, 12, 12)
-	crater.CFrame = at(0, 26.6, 0)
-	local fx = P({ Size = Vector3.new(1, 1, 1), CFrame = at(0, 28, 0), Transparency = 1, CanCollide = false })
-	local fire = Instance.new("Fire")
-	fire.Size = 25
-	fire.Heat = 25
-	fire.Parent = fx
-	local smoke = Instance.new("Smoke")
-	smoke.Size = 40
-	smoke.RiseVelocity = 25
-	smoke.Color = Color3.fromRGB(80, 75, 75)
-	smoke.Opacity = 0.15
-	smoke.Parent = fx
-	lava(0, 95, 12, 70)
-	lava(-100, 0, 60, 12)
-	lava(85, -75, 12, 45)
-	box(0, 0, 85, 18, 1.2, 5, Color3.fromRGB(90, 75, 65), M.Slate)
-	box(-85, 0, 0, 5, 1.2, 18, Color3.fromRGB(90, 75, 65), M.Slate)
-	box(85, 0, -70, 18, 1.2, 5, Color3.fromRGB(90, 75, 65), M.Slate)
-	scatter(16, 60, 150, function(x, z)
-		local h = rng:NextNumber(8, 22)
-		P({ Size = Vector3.new(3.5, h, 3.5), CFrame = at(x, h / 2 - 1, z) * CFrame.Angles(rng:NextNumber(-0.2, 0.2), rng:NextNumber(0, 3), rng:NextNumber(-0.2, 0.2)), Color = Color3.fromRGB(35, 25, 45), Material = M.Glass })
+	-- lava pools near the edge, ringed by rocks
+	ring(4, 146, 0.4, function(x, z, a)
+		lava(x, z, 22, 16)
+		for k = 0, 5 do
+			local aa = k / 6 * math.pi * 2
+			rock(x + math.cos(aa) * 13, z + math.sin(aa) * 10, 0.9, C(60, 52, 50))
+		end
+		local _ = a
 	end)
-	scatter(14, 55, 155, function(x, z)
-		rock(x, z, rng:NextNumber(4, 8), M.Basalt)
+	-- glowing cracks
+	for _ = 1, 16 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(40, 150)
+		box(math.cos(a) * r, 0, math.sin(a) * r, 0.8, 0.12, rng:NextNumber(8, 18), C(255, 120, 30), M.Neon, rng:NextNumber(0, 3))
+	end
+	-- basalt pillar clusters
+	ring(6, 80, 0, function(x, z)
+		for k = 1, 4 do
+			local h = rng:NextInteger(6, 14)
+			cyl(x + rng:NextNumber(-3, 3), 0, z + rng:NextNumber(-3, 3), rng:NextNumber(1.5, 2.4), h, C(52, 48, 50))
+		end
 	end)
-	edgeCliffs(M.Basalt, M.Rock, 1.6)
-	-- lava falls pouring down the volcano
-	for k = 0, 2 do
-		local a = k / 3 * math.pi * 2 + 0.4
-		local x, z = math.cos(a) * 24, math.sin(a) * 24
-		local fall = P({ Size = Vector3.new(3, 0.6, 30), CFrame = CFrame.lookAt(CENTER + Vector3.new(x * 0.4, 25, z * 0.4), CENTER + Vector3.new(x * 1.6, 2, z * 1.6)), Color = Color3.fromRGB(255, 120, 25), Material = M.Neon })
-		fall.CanCollide = false
-		fall.Name = "Lava"
-		fall.Touched:Connect(function(hit)
-			local hum = hit.Parent and hit.Parent:FindFirstChildOfClass("Humanoid")
-			if hum and not hum:GetAttribute("God") then
-				hum.Health = 0
-			end
-		end)
+	-- dead trees
+	ring(7, 112, 0.25, function(x, z)
+		cyl(x, 0, z, 0.8, 10, C(40, 34, 32))
+		boxCF(at(x + 1.5, 7, z) * CFrame.Angles(0, 0, math.rad(-40)), Vector3.new(0.6, 5, 0.6), C(40, 34, 32))
+		boxCF(at(x - 1.4, 8.5, z) * CFrame.Angles(0, 0, math.rad(35)), Vector3.new(0.5, 4, 0.5), C(40, 34, 32))
+	end)
+	-- obsidian crystals
+	ring(5, 58, 0.6, function(x, z)
+		for k = 1, 3 do
+			boxCF(at(x + k - 2, 2, z) * CFrame.Angles(math.rad(rng:NextNumber(-25, 25)), rng:NextNumber(0, 3), math.rad(rng:NextNumber(-25, 25))), Vector3.new(1.6, rng:NextNumber(4, 7), 1.6), C(30, 20, 44), M.Glass)
+		end
+	end)
+	-- the huge volcano (north)
+	local VZ = -320
+	local layers = 12
+	for i = 0, layers - 1 do
+		local r = 170 - i * 11.5
+		decor(cyl(0, i * 12, VZ, r, 12.2, C(96, 80, 74):Lerp(C(64, 52, 50), i / layers)))
 	end
-	-- ruined stone arches and pillars
-	for _, r in ipairs({ { -60, 60, 0.4 }, { 70, 70, -0.6 }, { -70, -60, 1.2 } }) do
-		local cf = at(r[1], 0, r[2]) * CFrame.Angles(0, r[3], 0)
-		P({ Size = Vector3.new(3, 14, 3), CFrame = cf * CFrame.new(-6, 7, 0), Color = Color3.fromRGB(80, 70, 65), Material = M.Cobblestone })
-		P({ Size = Vector3.new(3, 14, 3), CFrame = cf * CFrame.new(6, 7, 0), Color = Color3.fromRGB(80, 70, 65), Material = M.Cobblestone })
-		P({ Size = Vector3.new(16, 3, 3.5), CFrame = cf * CFrame.new(0, 15, 0), Color = Color3.fromRGB(70, 60, 58), Material = M.Cobblestone })
+	decor(cyl(0, layers * 12 - 1, VZ, 30, 1.6, C(255, 110, 20), M.Neon))
+	for k = -1, 1 do -- lava streams running down
+		local a = math.pi / 2 + k * 0.45
+		local cf = at(math.cos(a) * 103, 72, VZ + math.sin(a) * 103) * CFrame.Angles(0, -a + math.pi / 2, 0) * CFrame.Angles(math.rad(44), 0, 0)
+		decor(boxCF(cf, Vector3.new(8, 1.5, 150), C(255, 110, 20), M.Neon))
 	end
-	-- floating embers
-	local embers = box(0, 1, 0, SIZE, 1, SIZE, Color3.new(1, 1, 1))
-	embers.Transparency = 1
-	embers.CanCollide = false
-	embers.CanQuery = false
+	local smokeHolder = decor(box(0, layers * 12, VZ, 40, 4, 40, C(0, 0, 0)))
+	smokeHolder.Transparency = 1
 	local pe = Instance.new("ParticleEmitter")
-	pe.Rate = 40
-	pe.Lifetime = NumberRange.new(4, 7)
-	pe.Speed = NumberRange.new(2, 5)
-	pe.EmissionDirection = Enum.NormalId.Top
-	pe.Size = NumberSequence.new(0.25, 0)
-	pe.Color = ColorSequence.new(Color3.fromRGB(255, 160, 60))
-	pe.LightEmission = 1
-	pe.Parent = embers
-	sky(16.5, Color3.fromRGB(170, 130, 110), Color3.fromRGB(235, 170, 130), 1.5, 0.3)
+	pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	pe.Color = ColorSequence.new(C(90, 85, 85), C(160, 155, 150))
+	pe.Size = NumberSequence.new(20, 60)
+	pe.Transparency = NumberSequence.new(0.3, 1)
+	pe.Lifetime = NumberRange.new(8, 12)
+	pe.Rate = 4
+	pe.Speed = NumberRange.new(10, 16)
+	pe.SpreadAngle = Vector2.new(15, 15)
+	pe.Parent = smokeHolder
 end
 
--- Snowy Peaks -------------------------------------------------------------------------------------
+-- SNOWY PEAKS ----------------------------------------------------------------------------------
 local function buildSnow()
-	ground(M.Snow)
-	tCyl(0, -1, 0, 38, 2.2, M.Glacier)
-	scatter(9, 85, 150, function(x, z)
-		local r = rng:NextNumber(14, 22)
-		tBall(x, -r * 0.45, z, r, M.Rock)
-		tBall(x, -r * 0.45 + r * 0.35, z, r * 0.75, M.Snow)
+	sky(13, C(170, 180, 200), C(225, 235, 255))
+	baseplate(C(238, 243, 250))
+	-- frozen pond
+	cyl(0, 0, 0, 30, 0.3, C(170, 215, 240), M.Ice)
+	cyl(0, 0, 0, 32, 0.2, C(250, 252, 255))
+	-- pines with snow
+	ring(10, 145, 0.15, function(x, z)
+		pine(x, z, 1.5, true)
 	end)
-	scatter(10, 45, 80, function(x, z)
-		tBall(x, -6, z, rng:NextNumber(7, 11), M.Snow)
+	ring(6, 88, 0.4, function(x, z)
+		pine(x, z, 1.1, true)
 	end)
-	scatter(28, 50, 155, function(x, z)
-		pine(x, z, rng:NextNumber(0.9, 1.3))
+	-- snowmen
+	ring(4, 52, math.pi / 4, function(x, z, a)
+		ball(x, 2.2, z, 4.6, C(250, 250, 255))
+		ball(x, 5.6, z, 3.4, C(250, 250, 255))
+		ball(x, 8.1, z, 2.4, C(250, 250, 255))
+		local face = at(x, 8.1, z) * CFrame.Angles(0, -a - math.pi / 2, 0)
+		wedge(face * CFrame.new(0, 0, -1.6) * CFrame.Angles(math.rad(90), 0, 0), Vector3.new(0.4, 1.4, 0.4), C(255, 140, 40))
+		cyl(x, 9.1, z, 1.1, 1.6, C(30, 30, 34))
+		cyl(x, 9.1, z, 1.6, 0.2, C(30, 30, 34))
 	end)
-	for _, c in ipairs({ { -60, -40, 0.4 }, { 70, 40, -0.8 }, { 10, 90, 2.4 } }) do
-		local cf = at(c[1], 0, c[2]) * CFrame.Angles(0, c[3], 0)
-		P({ Size = Vector3.new(18, 10, 14), CFrame = cf * CFrame.new(0, 5, 0), Color = Color3.fromRGB(125, 80, 50), Material = M.WoodPlanks })
-		P({ Size = Vector3.new(3, 14, 3), CFrame = cf * CFrame.new(6, 9, 3), Color = Color3.fromRGB(120, 115, 110), Material = M.Cobblestone })
-		wedge(cf * CFrame.new(0, 12.5, -4), Vector3.new(20, 5, 8), Color3.new(1, 1, 1), M.Snow)
-		wedge(cf * CFrame.new(0, 12.5, 4) * CFrame.Angles(0, math.pi, 0), Vector3.new(20, 5, 8), Color3.new(1, 1, 1), M.Snow)
-		for _, wx in ipairs({ -4.5, 4.5 }) do
-			local win = P({ Size = Vector3.new(3, 3, 0.2), CFrame = cf * CFrame.new(wx, 5.5, -7.1), Color = Color3.fromRGB(255, 200, 120), Material = M.Neon })
-			local l = Instance.new("PointLight")
-			l.Color = win.Color
-			l.Range = 10
-			l.Parent = win
+	-- igloos
+	ring(2, 72, 0.9, function(x, z, a)
+		ball(x, 0, z, 16, C(245, 250, 255))
+		boxCF(at(x, 2.2, z) * CFrame.Angles(0, -a, 0) * CFrame.new(0, 0, -8), Vector3.new(4.5, 4.5, 4), C(240, 246, 255))
+		boxCF(at(x, 2, z) * CFrame.Angles(0, -a, 0) * CFrame.new(0, 0, -10.1), Vector3.new(3, 3.6, 0.2), C(40, 50, 70))
+	end)
+	-- snow piles, sleds, lamps
+	ring(6, 115, 0.6, function(x, z)
+		ball(x, -1.5, z, 7, C(245, 248, 255))
+		ball(x + 3, -1.5, z + 1, 5, C(245, 248, 255))
+	end)
+	ring(3, 40, 0.2, function(x, z, a)
+		local cf = at(x, 0.5, z) * CFrame.Angles(0, -a, 0)
+		boxCF(cf, Vector3.new(2.4, 0.4, 5), C(196, 40, 28))
+		boxCF(cf * CFrame.new(0, 0.6, -2.6) * CFrame.Angles(math.rad(-40), 0, 0), Vector3.new(2.4, 0.3, 1.4), C(196, 40, 28))
+	end)
+	ring(6, 62, 0, function(x, z)
+		lamp(x, z)
+	end)
+	-- ski lodge (north)
+	local LZ = -200
+	decor(box(0, 0, LZ, 80, 26, 40, C(120, 80, 55)))
+	for k = 0, 8 do -- log lines
+		decor(box(0, 2 + k * 2.8, LZ + 20.3, 80.4, 0.5, 0.4, C(95, 62, 42)))
+	end
+	decor(wedge(at(0, 38, LZ - 11), Vector3.new(86, 24, 22), C(90, 55, 40)))
+	decor(wedge(at(0, 38, LZ + 11) * CFrame.Angles(0, math.pi, 0), Vector3.new(86, 24, 22), C(90, 55, 40)))
+	for w = -3, 3 do
+		if w ~= 0 then
+			decor(box(w * 10, 8, LZ + 20.4, 5, 6, 0.4, C(255, 210, 120), M.Neon))
 		end
-		P({ Size = Vector3.new(3.5, 6, 0.3), CFrame = cf * CFrame.new(0, 3, -7.1), Color = Color3.fromRGB(80, 50, 30), Material = M.Wood })
 	end
-	scatter(5, 45, 60, function(x, z)
-		ball(x, 2.5, z, 5, Color3.new(1, 1, 1), M.Snow)
-		ball(x, 6.2, z, 3.6, Color3.new(1, 1, 1), M.Snow)
-		ball(x, 9, z, 2.6, Color3.new(1, 1, 1), M.Snow)
-		box(x, 8.6, z - 1.3, 0.3, 0.3, 1.2, Color3.fromRGB(255, 130, 30))
+	decor(box(0, 0, LZ + 20.4, 9, 14, 0.5, C(70, 46, 34)))
+	decor(box(30, 26, LZ, 6, 30, 6, DARKSTONE))
+	-- stepped mountains all around
+	ring(9, 330, 0.2, function(x, z, a, i)
+		local base = 170 + (i % 3) * 30
+		local steps = 9
+		for k = 0, steps - 1 do
+			local w = base * (1 - k / steps)
+			local col = if k >= steps - 3 then C(250, 252, 255) else C(120, 130, 150):Lerp(C(150, 160, 178), k / steps)
+			decor(box(x, k * 17, z, w, 17.2, w, col, M.SmoothPlastic, a + k * 0.1))
+		end
 	end)
-	local snowfall = box(0, 90, 0, SIZE, 1, SIZE, Color3.new(1, 1, 1))
-	snowfall.Transparency = 1
-	snowfall.CanCollide = false
-	snowfall.CanQuery = false
-	local pe = Instance.new("ParticleEmitter")
-	pe.Rate = 150
-	pe.Lifetime = NumberRange.new(9, 11)
-	pe.Speed = NumberRange.new(8, 12)
-	pe.EmissionDirection = Enum.NormalId.Bottom
-	pe.Size = NumberSequence.new(0.35)
-	pe.Color = ColorSequence.new(Color3.new(1, 1, 1))
-	pe.Parent = snowfall
-	edgeCliffs(M.Rock, M.Snow, 1.8)
-	-- campfire with logs to sit on
-	cyl(-20, 0, -60, 2.5, 0.4, Color3.fromRGB(90, 85, 80), M.Cobblestone)
-	local logs = box(-20, 0.4, -60, 2.5, 0.8, 0.8, Color3.fromRGB(90, 60, 40), M.Wood)
-	local camp = Instance.new("Fire")
-	camp.Size = 6
-	camp.Heat = 10
-	camp.Parent = logs
-	local cl = Instance.new("PointLight")
-	cl.Color = Color3.fromRGB(255, 160, 80)
-	cl.Range = 20
-	cl.Brightness = 2
-	cl.Parent = logs
-	for k = 0, 2 do
-		local a = k / 3 * math.pi * 2
-		box(-20 + math.cos(a) * 6, 0, -60 + math.sin(a) * 6, 6, 1.4, 1.4, Color3.fromRGB(110, 75, 50), M.Wood, a)
-	end
-	-- ice fishing hut on the lake and a sled
-	box(15, 0.5, 10, 6, 5, 6, Color3.fromRGB(70, 110, 160), M.WoodPlanks)
-	wedge(at(15, 6.5, 8.5), Vector3.new(6.4, 2, 3.2), Color3.new(1, 1, 1), M.Snow)
-	wedge(at(15, 6.5, 11.5) * CFrame.Angles(0, math.pi, 0), Vector3.new(6.4, 2, 3.2), Color3.new(1, 1, 1), M.Snow)
-	box(-40, 0.3, 30, 2.5, 0.5, 6, Color3.fromRGB(200, 50, 50), M.SmoothPlastic)
-	-- icicle crystals
-	scatter(10, 60, 140, function(x, z)
-		local h = rng:NextNumber(5, 11)
-		P({ Size = Vector3.new(2, h, 2), CFrame = at(x, h / 2 - 0.5, z) * CFrame.Angles(rng:NextNumber(-0.25, 0.25), rng:NextNumber(0, 3), rng:NextNumber(-0.25, 0.25)), Color = Color3.fromRGB(170, 225, 255), Material = M.Ice, Transparency = 0.2 })
-	end)
-	sky(14, Color3.fromRGB(175, 185, 205), Color3.fromRGB(225, 235, 250), 1.2, 0.35)
+	-- falling snow over the arena
+	local cloud = decor(box(0, 80, 0, 340, 1, 340, C(0, 0, 0)))
+	cloud.Transparency = 1
+	local snow = Instance.new("ParticleEmitter")
+	snow.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	snow.Color = ColorSequence.new(C(255, 255, 255))
+	snow.Size = NumberSequence.new(0.5)
+	snow.Lifetime = NumberRange.new(10, 14)
+	snow.Rate = 120
+	snow.Speed = NumberRange.new(5, 8)
+	snow.EmissionDirection = Enum.NormalId.Bottom
+	snow.SpreadAngle = Vector2.new(10, 10)
+	snow.Parent = cloud
 end
 
--- Sky City (daytime city) ---------------------------------------------------------------------------
+-- SKY CITY -------------------------------------------------------------------------------------
 local function buildCity()
-	ground(M.Concrete)
-	for _, x in ipairs({ -80, 0, 80 }) do
-		box(x, -0.05, 0, 20, 0.2, SIZE, Color3.fromRGB(45, 45, 50), M.Asphalt)
-		box(0, -0.05, x, SIZE, 0.2, 20, Color3.fromRGB(45, 45, 50), M.Asphalt)
-		for i = -8, 8 do
-			box(x, 0.15, i * 20, 0.5, 0.05, 7, Color3.fromRGB(245, 245, 245), M.SmoothPlastic)
-			box(i * 20, 0.15, x, 7, 0.05, 0.5, Color3.fromRGB(245, 245, 245), M.SmoothPlastic)
+	sky(14, C(160, 165, 180), C(210, 225, 255))
+	baseplate(C(200, 200, 205))
+	-- roads with dashed lines, sidewalks
+	local asphalt = C(60, 62, 68)
+	box(0, 0, 0, 28, 0.2, 360, asphalt)
+	box(0, 0, 0, 360, 0.2, 28, asphalt)
+	for k = -16, 16 do
+		if math.abs(k) > 2 then
+			box(0, 0.2, k * 10, 0.8, 0.05, 5, C(245, 205, 48))
+			box(k * 10, 0.2, 0, 5, 0.05, 0.8, C(245, 205, 48))
 		end
 	end
-	local palette = { Color3.fromRGB(70, 110, 150), Color3.fromRGB(180, 170, 155), Color3.fromRGB(120, 130, 140), Color3.fromRGB(150, 100, 80) }
-	local n = 0
-	for _, bx in ipairs({ -120, -40, 40, 120 }) do
-		for _, bz in ipairs({ -120, -40, 40, 120 }) do
-			n += 1
-			if math.abs(bx) == 40 and math.abs(bz) == 40 then
-				box(bx, 0, bz, 40, 0.4, 40, Color3.fromRGB(80, 150, 70), M.Grass)
-				oak(bx - 8, bz - 8, 0.8)
-				oak(bx + 9, bz + 7, 0.8)
-				box(bx, 0.4, bz, 6, 1.6, 2, Color3.fromRGB(120, 85, 55), M.WoodPlanks)
-			else
-				local h = rng:NextInteger(18, 70)
-				local w = rng:NextInteger(28, 42)
-				local c = palette[n % 4 + 1]
-				box(bx, 0, bz, w, h, w, c, M.Concrete)
-				for y = 5, h - 4, 6 do
-					box(bx, y, bz, w + 0.3, 2.4, w + 0.3, Color3.fromRGB(150, 200, 235), M.Glass).Transparency = 0.2
-				end
-				box(bx, h, bz, w + 1, 1, w + 1, c:Lerp(Color3.new(0, 0, 0), 0.3), M.Concrete)
-				box(bx + w / 4, h + 1, bz, 4, 3, 4, Color3.fromRGB(110, 110, 115), M.Metal)
-			end
-		end
-	end
-	local carColors = { Color3.fromRGB(220, 50, 50), Color3.fromRGB(40, 90, 200), Color3.fromRGB(240, 240, 240), Color3.fromRGB(30, 30, 30) }
-	scatter(14, 30, 150, function(_x, z, i)
-		local road = ({ -80, 0, 80 })[i % 3 + 1]
-		local onX = i % 2 == 0
-		local cx, cz = if onX then road + 4 else z, if onX then z else road - 4
-		box(cx, 0.6, cz, if onX then 5 else 10, 2.4, if onX then 10 else 5, carColors[i % 4 + 1], M.SmoothPlastic)
-		box(cx, 3, cz, if onX then 4.6 else 5, 1.6, if onX then 5 else 4.6, Color3.fromRGB(30, 35, 45), M.Glass)
+	-- park in the middle
+	cyl(0, 0, 0, 34, 0.4, C(220, 220, 225))
+	cyl(0, 0, 0, 30, 0.5, C(91, 154, 76))
+	cyl(0, 0.5, 0, 9, 2, STONE)
+	cyl(0, 0.6, 0, 8, 2, C(80, 160, 230))
+	cyl(0, 0.5, 0, 1.4, 7, STONE)
+	ring(6, 22, 0.5, function(x, z)
+		tree(x, z, 0.9)
 	end)
-	for _, x in ipairs({ -91, -11, 69 }) do
-		for _, z in ipairs({ -130, -50, 30, 110 }) do
-			box(x, 0, z, 0.6, 14, 0.6, Color3.fromRGB(60, 60, 65), M.Metal)
-			box(x + 1.5, 13.6, z, 3, 0.5, 1, Color3.fromRGB(60, 60, 65), M.Metal)
+	ring(4, 15, math.pi / 4, function(x, z, a)
+		bench(x, z, -a + math.pi / 2)
+	end)
+	-- parked cars along the roads
+	local carCols = { C(196, 40, 28), C(13, 105, 172), C(245, 205, 48), C(240, 240, 240), C(30, 30, 34), C(75, 151, 75), C(255, 140, 40), C(150, 90, 200) }
+	local spots = { { 9, 55 }, { -9, 80 }, { 9, -60 }, { -9, -88 }, { 55, -9 }, { 82, 9 }, { -58, 9 }, { -86, -9 } }
+	for i, sp in ipairs(spots) do
+		local alongZ = math.abs(sp[1]) < 20
+		local cf = at(sp[1], 0, sp[2]) * CFrame.Angles(0, if alongZ then 0 else math.pi / 2, 0)
+		boxCF(cf * CFrame.new(0, 1.8, 0), Vector3.new(5, 2, 10), carCols[i])
+		boxCF(cf * CFrame.new(0, 3.5, 0.5), Vector3.new(4.6, 1.6, 5.4), C(160, 200, 230), M.Glass)
+		for _, w in ipairs({ { -2.4, -3.2 }, { 2.4, -3.2 }, { -2.4, 3.2 }, { 2.4, 3.2 } }) do
+			P({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.8, 2, 2), CFrame = cf * CFrame.new(w[1], 1, w[2]), Color = C(30, 30, 34) })
 		end
 	end
-	-- sidewalks with curbs along every road
-	for _, x in ipairs({ -80, 0, 80 }) do
-		for _, side in ipairs({ -1, 1 }) do
-			box(x + side * 12.5, 0, 0, 5, 0.5, SIZE, Color3.fromRGB(175, 175, 170), M.Concrete)
-			box(0, 0, x + side * 12.5, SIZE, 0.5, 5, Color3.fromRGB(175, 175, 170), M.Concrete)
+	-- lamps, planters, cones, billboard
+	for _, d in ipairs({ 45, 75, 140 }) do
+		for _, s in ipairs({ { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
+			lamp(s[1] * 17, s[2] * d, C(255, 240, 200))
+			lamp(s[1] * d, s[2] * 17, C(255, 240, 200))
 		end
 	end
-	-- fountain plaza in the middle
-	cyl(0, 0, 0, 9, 1.6, Color3.fromRGB(200, 200, 195), M.Marble)
-	cyl(0, 1.6, 0, 7.5, 0.4, Color3.fromRGB(90, 160, 220), M.Glass).Transparency = 0.2
-	cyl(0, 1.6, 0, 1.2, 5, Color3.fromRGB(200, 200, 195), M.Marble)
-	cyl(0, 6.6, 0, 3, 0.6, Color3.fromRGB(200, 200, 195), M.Marble)
-	local spray = box(0, 7, 0, 1, 1, 1, Color3.new(1, 1, 1))
-	spray.Transparency = 1
-	spray.CanCollide = false
-	local water = Instance.new("ParticleEmitter")
-	water.Rate = 60
-	water.Speed = NumberRange.new(8, 10)
-	water.Acceleration = Vector3.new(0, -25, 0)
-	water.SpreadAngle = Vector2.new(25, 25)
-	water.Lifetime = NumberRange.new(0.6, 0.9)
-	water.Size = NumberSequence.new(0.4, 0.1)
-	water.Color = ColorSequence.new(Color3.fromRGB(180, 220, 255))
-	water.Transparency = NumberSequence.new(0.2, 1)
-	water.Parent = spray
-	-- street trees, benches, bus stops and billboards
-	for _, x in ipairs({ -95, -65, -15, 15, 65, 95 }) do
-		for _, z in ipairs({ -110, -50, 50, 110 }) do
-			oak(x, z, 0.6)
+	ring(8, 90, math.pi / 8, function(x, z)
+		box(x, 0, z, 8, 2.4, 8, C(150, 150, 155))
+		box(x, 2.4, z, 7, 0.4, 7, C(91, 154, 76))
+		ball(x, 4.5, z, 5, C(60, 140, 60))
+	end)
+	for k = 1, 6 do
+		local x, z = rng:NextNumber(-12, 12), rng:NextNumber(30, 150) * (if k % 2 == 0 then 1 else -1)
+		box(x, 0, z, 1.4, 2.4, 1.4, C(255, 120, 30))
+	end
+	-- skyscrapers all around
+	local towerCols = { C(170, 200, 230), C(235, 235, 240), C(205, 190, 165), C(60, 70, 100), C(150, 170, 190), C(225, 210, 200) }
+	ring(18, 235, 0.1, function(x, z, a, i)
+		local w = 40 + (i % 3) * 10
+		local h = 90 + ((i * 37) % 130)
+		local col = towerCols[(i % #towerCols) + 1]
+		local rot = -a + math.pi / 2
+		decor(box(x, 0, z, w, h, w, col, M.SmoothPlastic, rot))
+		for k = 1, math.floor(h / 10) - 1 do -- window bands
+			decor(box(x, k * 10, z, w + 0.4, 3, w + 0.4, col:Lerp(C(40, 60, 90), 0.45), M.SmoothPlastic, rot))
 		end
+		decor(box(x, h, z, w + 2, 2, w + 2, col:Lerp(Color3.new(0, 0, 0), 0.2), M.SmoothPlastic, rot))
+		if i % 3 == 0 then
+			decor(cyl(x, h + 2, z, 0.5, 20, C(200, 200, 205)))
+			decor(ball(x, h + 22, z, 1.6, C(255, 60, 60), M.Neon))
+		end
+	end)
+	-- the giant tower (north)
+	local TZ = -300
+	decor(box(0, 0, TZ, 70, 220, 70, C(90, 110, 140)))
+	for k = 1, 21 do
+		decor(box(0, k * 10, TZ, 70.6, 3, 70.6, C(50, 65, 90)))
 	end
-	for _, b in ipairs({ { -14, 30 }, { 66, -30 }, { -94, 60 } }) do
-		box(b[1], 0.5, b[2], 1.5, 0.3, 8, Color3.fromRGB(60, 60, 65), M.Metal)
-		box(b[1] - 1, 0.5, b[2], 0.3, 7, 8, Color3.fromRGB(150, 200, 235), M.Glass).Transparency = 0.4
-		box(b[1], 7.5, b[2], 3, 0.3, 9, Color3.fromRGB(60, 60, 65), M.Metal)
-	end
-	local ads = { "VENGEANCE", "SWORD FIGHTS", "OPEN CRATES", "GODLY 1.5%" }
-	for k, b in ipairs({ { -120, -100 }, { 120, 100 }, { -120, 100 }, { 120, -100 } }) do
-		local board = box(b[1], 22, b[2], 18, 8, 0.6, Color3.fromRGB(20, 20, 30), M.SmoothPlastic, if b[1] < 0 then math.pi / 2 else -math.pi / 2)
-		local sg = Instance.new("SurfaceGui")
-		sg.Face = Enum.NormalId.Front
-		sg.CanvasSize = Vector2.new(450, 200)
-		sg.LightInfluence = 0
-		sg.Parent = board
-		local t = Instance.new("TextLabel")
-		t.Size = UDim2.fromScale(1, 1)
-		t.BackgroundColor3 = Color3.fromRGB(25, 30, 70)
-		t.Text = ads[k]
-		t.Font = Enum.Font.GothamBlack
-		t.TextScaled = true
-		t.TextColor3 = Color3.fromRGB(255, 210, 70)
-		t.Parent = sg
-	end
-	sky(13, Color3.fromRGB(160, 165, 175), Color3.fromRGB(210, 225, 245), 0.8, 0.25)
+	decor(box(0, 220, TZ, 54, 80, 54, C(110, 130, 160)))
+	decor(cyl(0, 300, TZ, 34, 10, C(235, 235, 240)))
+	decor(cyl(0, 302, TZ, 34.6, 4, C(120, 200, 255), M.Neon))
+	decor(box(0, 310, TZ, 30, 30, 30, C(110, 130, 160)))
+	decor(cyl(0, 340, TZ, 1.5, 70, C(220, 220, 225)))
+	decor(ball(0, 411, TZ, 3.5, C(255, 60, 60), M.Neon))
 end
 
--- Jungle Temple -----------------------------------------------------------------------------------
+-- JUNGLE TEMPLE --------------------------------------------------------------------------------
 local function buildJungle()
-	ground(M.LeafyGrass)
-	tBlock(0, -4, 80, SIZE + 40, 8, 20, M.Air)
-	tBlock(0, -7, 80, SIZE + 40, 2, 24, M.Mud)
-	tBlock(0, -4.5, 80, SIZE + 40, 3, 20, M.Water)
-	box(-40, 0, 80, 9, 1, 26, Color3.fromRGB(120, 85, 50), M.WoodPlanks)
-	box(70, 0, 80, 9, 1, 26, Color3.fromRGB(120, 85, 50), M.WoodPlanks)
-	for i = 0, 5 do
-		box(0, i * 4, 0, 60 - i * 10, 4, 60 - i * 10, Color3.fromRGB(130 - i * 4, 135 - i * 4, 110), M.Cobblestone)
-	end
-	for side = 0, 3 do
-		local cf = at(0, 0, 0) * CFrame.Angles(0, side * math.pi / 2, 0)
-		for st = 0, 11 do
-			P({ Size = Vector3.new(8, 2, 2.5), CFrame = cf * CFrame.new(0, st * 2 + 1, -30 - 1.25 + st * 2.5), Color = Color3.fromRGB(115, 120, 95), Material = M.Cobblestone })
+	sky(13, C(150, 165, 150), C(210, 240, 215))
+	baseplate(C(80, 140, 70))
+	local mossy = C(130, 140, 105)
+	local temple = C(176, 160, 125)
+	-- river across the arena with sandy banks and two bridges
+	box(0, 0, 40, 360, 0.15, 30, C(214, 190, 140))
+	local river = box(0, 0, 40, 360, 0.2, 22, C(60, 150, 200), M.SmoothPlastic)
+	river.Name = "River"
+	for _, bx in ipairs({ -45, 55 }) do
+		for k = -6, 6 do
+			local y = 1.2 + math.cos(k / 6 * math.pi / 2) * 2.5
+			box(bx, y - 0.4, 40 + k * 2.4, 10, 0.6, 2.2, WOOD)
+		end
+		for _, side in ipairs({ -5, 5 }) do
+			box(bx + side, 0, 40, 0.5, 5, 30, DARKWOOD).Transparency = 0
 		end
 	end
-	box(0, 24, 0, 10, 8, 10, Color3.fromRGB(95, 100, 80), M.Cobblestone)
-	local gem = ball(0, 34, 0, 3, Color3.fromRGB(60, 255, 130), M.Neon)
-	local gl = Instance.new("PointLight")
-	gl.Color = gem.Color
-	gl.Range = 30
-	gl.Brightness = 2
-	gl.Parent = gem
-	scatter(14, 45, 75, function(x, z, i)
-		local h = rng:NextNumber(6, 16)
-		box(x, 0, z, 4, h, 4, Color3.fromRGB(125, 130, 105), M.Cobblestone)
+	-- jungle trees with vines
+	ring(12, 145, 0.1, function(x, z)
+		cyl(x, 0, z, 1.4, 18, C(100, 75, 55))
+		ball(x, 20, z, 16, C(45, 120, 50))
+		ball(x + 5, 17, z + 2, 10, C(55, 135, 55))
+		ball(x - 4, 18, z - 3, 10, C(40, 110, 45))
+		for k = 1, 3 do
+			box(x + rng:NextNumber(-5, 5), 6, z + rng:NextNumber(-5, 5), 0.3, 10, 0.3, C(60, 140, 60))
+		end
+	end)
+	ring(6, 90, 0.5, function(x, z)
+		cyl(x, 0, z, 1, 12, C(100, 75, 55))
+		ball(x, 13, z, 11, C(55, 135, 55))
+	end)
+	-- ferns and bushes
+	for _ = 1, 20 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(30, 150)
+		ball(math.cos(a) * r, 0.8, math.sin(a) * r, rng:NextNumber(3, 5), C(70, 150, 60))
+	end
+	-- ruins: broken pillars, a fallen one, stone heads
+	ring(6, 60, 0.25, function(x, z, _, i)
 		if i % 3 == 0 then
-			box(x, h, z, 10, 2, 4, Color3.fromRGB(110, 120, 90), M.Cobblestone)
-		end
-	end)
-	scatter(12, 40, 150, function(x, z)
-		rock(x, z, rng:NextNumber(4, 7), M.Slate)
-	end)
-	scatter(34, 90, 155, function(x, z)
-		local h = rng:NextNumber(14, 24)
-		box(x, 0, z, 2.4, h, 2.4, Color3.fromRGB(95, 70, 45), M.Wood)
-		ball(x, h, z, rng:NextNumber(12, 18), Color3.fromRGB(40, rng:NextInteger(115, 150), 45), M.Grass)
-		ball(x + 3, h - 3, z, 8, Color3.fromRGB(50, 125, 45), M.Grass)
-	end)
-	scatter(22, 30, 150, function(x, z)
-		ball(x, 0.5, z, rng:NextNumber(3, 6), Color3.fromRGB(60, 150, 55), M.Grass)
-	end)
-	edgeCliffs(M.Rock, M.LeafyGrass, 1.8)
-	-- waterfall from the cliffs into the river
-	tBall(0, 10, 168, 26, M.Rock)
-	local fall = P({ Size = Vector3.new(14, 26, 1), CFrame = at(0, 13, 150), Color = Color3.fromRGB(150, 210, 240), Material = M.Glass, Transparency = 0.25, CanCollide = false })
-	fall.CanQuery = false
-	local mist = Instance.new("ParticleEmitter")
-	mist.Rate = 40
-	mist.Lifetime = NumberRange.new(1, 2)
-	mist.Speed = NumberRange.new(2, 4)
-	mist.Size = NumberSequence.new(2, 5)
-	mist.Transparency = NumberSequence.new(0.6, 1)
-	mist.Color = ColorSequence.new(Color3.new(1, 1, 1))
-	mist.Parent = fall
-	-- rope bridge, tiki totems and vines on the temple
-	for k = 0, 9 do
-		box(20 + k * 2.2, 1.2, 80, 2, 0.3, 4, Color3.fromRGB(130, 95, 60), M.WoodPlanks)
-	end
-	for _, z in ipairs({ 78, 82 }) do
-		P({ Size = Vector3.new(22, 0.2, 0.2), CFrame = at(30, 3, z), Color = Color3.fromRGB(170, 140, 90), Material = M.Fabric })
-	end
-	for _, t in ipairs({ { -38, -38 }, { 38, -38 }, { -38, 38 }, { 38, 38 } }) do
-		for k = 0, 2 do
-			box(t[1], k * 3.2, t[2], 3, 3.2, 3, Color3.fromRGB(150 - k * 15, 110 - k * 10, 70), M.Wood)
-			box(t[1], k * 3.2 + 1.4, t[2] - 1.6, 2, 0.6, 0.2, Color3.fromRGB(240, 220, 80), M.SmoothPlastic)
-		end
-	end
-	for k = 0, 11 do
-		local a = k / 12 * math.pi * 2
-		local r = 24
-		box(math.cos(a) * r, 4 + (k % 3) * 2, math.sin(a) * r, 0.4, 10, 0.4, Color3.fromRGB(50, 120, 45), M.Grass)
-	end
-	scatter(26, 40, 150, function(x, z, i)
-		if i % 4 == 0 then
-			flowers(x, z)
+			P({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(14, 4, 4), CFrame = at(x, 2, z) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), Color = mossy })
 		else
-			bush(x, z, rng:NextNumber(0.8, 1.3), Color3.fromRGB(50, 130, 50))
+			cyl(x, 0, z, 2.2, rng:NextInteger(6, 12), temple)
+			cyl(x, 0, z, 2.8, 1.2, mossy)
 		end
 	end)
-	sky(11, Color3.fromRGB(150, 165, 140), Color3.fromRGB(190, 215, 190), 1.2, 0.3)
+	ring(3, 112, 1.1, function(x, z, a)
+		local head = at(x, 0, z) * CFrame.Angles(0, -a - math.pi / 2, 0)
+		boxCF(head * CFrame.new(0, 5, 0), Vector3.new(8, 10, 7), mossy)
+		boxCF(head * CFrame.new(-1.8, 6.5, -3.6), Vector3.new(2, 1, 0.4), C(40, 40, 36))
+		boxCF(head * CFrame.new(1.8, 6.5, -3.6), Vector3.new(2, 1, 0.4), C(40, 40, 36))
+		boxCF(head * CFrame.new(0, 4.6, -3.9), Vector3.new(1.4, 2.6, 1), mossy)
+		boxCF(head * CFrame.new(0, 2.6, -3.6), Vector3.new(4, 0.6, 0.4), C(40, 40, 36))
+	end)
+	ring(4, 30, 0.8, function(x, z)
+		rock(x, z, 1, mossy)
+	end)
+	-- the massive step pyramid (north)
+	local PZ = -270
+	for k = 0, 8 do
+		local w = 170 - k * 16
+		decor(box(0, k * 12, PZ, w, 12.1, w, if k % 2 == 0 then temple else temple:Lerp(mossy, 0.5)))
+	end
+	for k = 0, 17 do -- front staircase
+		decor(box(0, k * 6, PZ + 85 - k * 4.4, 22, 6.1, 4.6, temple:Lerp(Color3.new(1, 1, 1), 0.08)))
+	end
+	decor(box(0, 108, PZ, 30, 18, 30, temple))
+	decor(box(0, 108, PZ + 15.2, 10, 12, 0.6, C(30, 26, 22)))
+	decor(box(0, 126, PZ, 34, 3, 34, mossy))
+	for _, x in ipairs({ -12, 12 }) do
+		local b = decor(cyl(x, 108, PZ + 18, 2, 4, C(80, 70, 60)))
+		local fire = Instance.new("Fire")
+		fire.Size = 6
+		fire.Parent = b
+	end
+	-- vines hanging down the pyramid
+	for k = 1, 10 do
+		local x = rng:NextNumber(-70, 70)
+		decor(box(x, rng:NextNumber(20, 60), PZ + 70 - math.abs(x) * 0.1, 1.2, rng:NextNumber(10, 25), 0.4, C(60, 140, 60)))
+	end
 end
 
 local BUILDERS = {
@@ -3540,20 +3512,21 @@ function Maps.groundAt(x, z)
 	if not model then
 		return nil
 	end
-	params.FilterDescendantsInstances = { model, terrain }
+	params.FilterDescendantsInstances = { model }
 	local hit = workspace:Raycast(CENTER + Vector3.new(x, 150, z), Vector3.new(0, -200, 0), params)
-	if hit and hit.Instance.Name ~= "Lava" and hit.Material ~= M.Water and (hit.Instance == terrain or hit.Instance.CanCollide) then
+	if hit and hit.Instance.Name ~= "Lava" and hit.Instance.Name ~= "Water" and hit.Instance.CanCollide then
 		return hit.Position
 	end
 	return nil
 end
 
+-- a random spot on open ground (not on top of props), for coins
 function Maps.randomGround(maxR)
-	for _ = 1, 25 do
+	for _ = 1, 30 do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = math.sqrt(rng:NextNumber()) * (maxR or RADIUS - 10)
 		local pos = Maps.groundAt(math.cos(a) * r, math.sin(a) * r)
-		if pos and pos.Y < CENTER.Y + 30 then
+		if pos and pos.Y < CENTER.Y + 1.5 then
 			return pos
 		end
 	end
@@ -3565,7 +3538,7 @@ function Maps.build(name)
 	model = Instance.new("Model")
 	model.Name = "Map_" .. name
 	model.Parent = workspace
-	local builder = BUILDERS[name] or buildBeach
+	local builder = BUILDERS[name] or buildCastle
 	builder()
 	boundary()
 	local spawns = {}
@@ -3580,7 +3553,7 @@ function Maps.build(name)
 		end
 	end
 	if #spawns == 0 then
-		table.insert(spawns, CFrame.new(CENTER + Vector3.new(0, 40, 0)))
+		table.insert(spawns, CFrame.new(CENTER + Vector3.new(0, 8, 0)))
 	end
 	return { model = model, center = CENTER, radius = RADIUS, spawns = spawns }
 end
@@ -3590,7 +3563,8 @@ function Maps.clear()
 		model:Destroy()
 		model = nil
 	end
-	terrain:FillBlock(CFrame.new(CENTER + Vector3.new(0, 40, 0)), Vector3.new(SIZE + 80, 140, SIZE + 80), M.Air)
+	-- old versions of the maps used terrain; make sure none is left behind
+	terrain:FillBlock(CFrame.new(CENTER + Vector3.new(0, 40, 0)), Vector3.new(420, 140, 420), M.Air)
 end
 
 function Maps.resetLighting()

@@ -121,7 +121,7 @@ function CrateUi.build(gui, remotes, notify)
 	Ui.cross(closeB, 12, Color3.new(1, 1, 1))
 
 	-- buttons (overlapping the bottom of the card, like the reference) ---------------------------
-	local buttons = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y + CARD_H + 8), Size = UDim2.new(0, 260, 0, 124), ZIndex = 3, Parent = root })
+	local buttons = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y + CARD_H + 22), Size = UDim2.new(0, 260, 0, 124), ZIndex = 3, Parent = root })
 	local keyboard = UserInputService.KeyboardEnabled
 	local _, buy3Price = roundButton(buttons, "BUY 3", if keyboard then "Q" else "3", Color3.fromRGB(232, 52, 52), -62, function()
 		CrateUi.buy3()

@@ -289,6 +289,11 @@ end
 -- starting totals on the Most Donated board (username = Robux)
 Config.DonationSeeds = { ["1w9ie"] = 3200 }
 
+-- One-time gifts: given the next time that player joins (each Key is only ever given once) ----------
+Config.Gifts = {
+	{ Key = "gift_scammiing_heavens_wrath", User = "scammiing", Sword = "Divine_Godly" },
+}
+
 -- Admins ----------------------------------------------------------------------------------------
 Config.Admins = { Usernames = { "abitenvy" }, UserIds = {}, GroupRank = 255 }
 

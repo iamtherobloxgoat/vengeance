@@ -107,10 +107,23 @@ function Data.load(player)
 	if seed and (d.Donated or 0) < seed then
 		d.Donated = seed
 	end
+	-- one-time gifts (Config.Gifts)
+	local gifted = false
+	d.Gifts = d.Gifts or {}
+	for _, g in ipairs(Config.Gifts or {}) do
+		if string.lower(g.User) == string.lower(player.Name) and not d.Gifts[g.Key] and Config.Swords[g.Sword] then
+			newItem(d, g.Sword)
+			d.Gifts[g.Key] = true
+			gifted = true
+		end
+	end
 	profiles[player] = d
 	loaded[player] = true
 	canSave[player] = ok and store ~= nil and player.UserId > 0
 	mirror(player)
+	if gifted then
+		task.spawn(Data.save, player)
+	end
 end
 
 -- Robux donated (for the Most Donated board)

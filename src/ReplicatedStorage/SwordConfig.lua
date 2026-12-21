@@ -89,73 +89,73 @@ Config.RarityOrder = { "Common", "Uncommon", "Rare", "Legendary", "Godly" }
 
 -- Crates: 4 on each side of the lobby. Each crate has one sword of every rarity. ------------------
 -- BUY 1 costs coins (Price). BUY 3 costs Robux; its product is created automatically (see below).
--- Effect = the crate's kill effect theme. Commons get a small puff, uncommons sparks,
--- rares shatter, legendaries the theme effect, godlies a huge version of it.
+-- Every sword is built from parts (SwordModel): Shape/Hilt/Pommel/Material/colours make its look,
+-- Aura its particles, and Kill = { body effect, extra effects... } its unique kill effect (KillFx).
 local C = Color3.fromRGB
 Config.Crates = {
-	{ Id = "Starter", ProductId = 0, Robux = 25, Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210), Effect = "Lightning",
+	{ Id = "Starter", ProductId = 0, Robux = 25, Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210),
 		Swords = {
-			{ "Wooden Sword", C(150, 105, 60), C(90, 60, 30), "Wooden" },
-			{ "Paper Sword", C(130, 130, 135), C(70, 70, 75), "Paper" },
-			{ "Knight's Sword", C(210, 215, 225), C(40, 40, 50), "Knight" },
-			{ "Brigand's Sword", C(235, 240, 255), C(200, 160, 50), "Brigand" },
-			{ "Fencing Sword", C(140, 220, 255), C(255, 210, 60), "Fencing" },
+			{ Name = "Iron Blade", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(170, 175, 185), Edge = C(225, 228, 235), Guard = C(70, 70, 78), Material = "Metal", Aura = "None", Kill = { "Pixel" }, KillName = "Block Break" },
+			{ Name = "Ember Edge", Shape = "Saber", Hilt = "Curved", Pommel = "Gem", Blade = C(120, 120, 128), Edge = C(255, 140, 50), Guard = C(60, 50, 45), Material = "Metal", Aura = "Embers", Kill = { "Dissolve", "Ring" }, KillName = "Ember Fade" },
+			{ Name = "Storm Fang", Shape = "Jagged", Hilt = "Wings", Pommel = "Spike", Blade = C(110, 190, 255), Edge = C(230, 245, 255), Guard = C(40, 50, 70), Material = "Neon", Aura = "Electric", Kill = { "Shatter", "Lightning" }, KillName = "Thunder Shatter" },
+			{ Name = "Royal Guard", Shape = "Broad", Hilt = "Spiked", Pommel = "Gem", Blade = C(240, 245, 255), Edge = C(255, 205, 60), Guard = C(220, 170, 40), Material = "Metal", Aura = "Sparkles", Kill = { "Launch", "Fireworks" }, KillName = "Royal Launch" },
+			{ Name = "Eclipse", Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(20, 20, 26), Edge = C(255, 255, 255), Guard = C(30, 30, 36), Material = "ForceField", Aura = "Void", Kill = { "Vaporise", "Nova", "Lightning" }, KillName = "Total Eclipse" },
 		} },
-	{ Id = "Forest", ProductId = 0, Robux = 35, Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90), Effect = "Leaves",
+	{ Id = "Forest", ProductId = 0, Robux = 35, Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90),
 		Swords = {
-			{ "Spring Sword", C(120, 85, 50), C(70, 110, 40), "Spring" },
-			{ "Saw Sword", C(70, 140, 50), C(60, 40, 25), "Saw" },
-			{ "Riddling Skull", C(40, 220, 110), C(30, 70, 40), "Skull" },
-			{ "Unvanquished Snakes", C(120, 255, 80), C(90, 55, 25), "Snakes" },
-			{ "Venom's Bite", C(60, 255, 140), C(255, 220, 90), "VenomsBite" },
+			{ Name = "Thorn Cutter", Shape = "Long", Hilt = "Curved", Pommel = "Ball", Blade = C(90, 140, 70), Edge = C(150, 200, 110), Guard = C(80, 55, 35), Material = "Metal", Aura = "None", Kill = { "Melt" }, KillName = "Wilt" },
+			{ Name = "Leaf Saber", Shape = "Saber", Hilt = "Wings", Pommel = "Ring", Blade = C(120, 255, 90), Edge = C(220, 255, 180), Guard = C(60, 90, 40), Material = "Neon", Aura = "Leaves", Kill = { "Spin", "Tornado" }, KillName = "Leaf Storm" },
+			{ Name = "Venom Fang", Shape = "Jagged", Hilt = "Spiked", Pommel = "Spike", Blade = C(90, 255, 70), Edge = C(170, 60, 220), Guard = C(40, 30, 50), Material = "Neon", Aura = "Toxic", Kill = { "Dissolve", "Rain" }, KillName = "Acid Rain" },
+			{ Name = "Elder Root", Shape = "Broad", Hilt = "Wings", Pommel = "Gem", Blade = C(110, 75, 45), Edge = C(90, 255, 110), Guard = C(70, 50, 30), Material = "Wood", Aura = "Leaves", Kill = { "Sink", "Vines" }, KillName = "Overgrowth" },
+			{ Name = "Emerald Wrath", Shape = "Crystal", Hilt = "Wings", Pommel = "Gem", Blade = C(40, 230, 120), Edge = C(200, 255, 220), Guard = C(20, 90, 50), Material = "Glass", Aura = "Sparkles", Kill = { "Crystallise", "Spikes", "Pillar" }, KillName = "Emerald Prison" },
 		} },
-	{ Id = "Ocean", ProductId = 0, Robux = 49, Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255), Effect = "Splash",
+	{ Id = "Ocean", ProductId = 0, Robux = 49, Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255),
 		Swords = {
-			{ "Sword Fish", C(170, 140, 100), C(90, 75, 55), "SwordFish" },
-			{ "Shark Sword", C(255, 120, 110), C(250, 220, 200), "Shark" },
-			{ "Swordfish Blade", C(40, 160, 230), C(220, 240, 255), "Swordfish2" },
-			{ "Sword of Seas", C(30, 90, 200), C(120, 40, 160), "Seas" },
-			{ "Mythic Tides", C(60, 230, 255), C(255, 215, 70), "Tides" },
+			{ Name = "Coral Blade", Shape = "Long", Hilt = "Curved", Pommel = "Ball", Blade = C(255, 130, 120), Edge = C(255, 200, 190), Guard = C(90, 60, 70), Material = "Metal", Aura = "None", Kill = { "Explode" }, KillName = "Coral Burst" },
+			{ Name = "Tide Cutter", Shape = "Katana", Hilt = "Disc", Pommel = "Ring", Blade = C(40, 220, 220), Edge = C(200, 255, 255), Guard = C(30, 60, 80), Material = "Neon", Aura = "Bubbles", Kill = { "Shrink", "Wave" }, KillName = "Riptide" },
+			{ Name = "Shark Tooth", Shape = "Jagged", Hilt = "Cross", Pommel = "Spike", Blade = C(120, 140, 165), Edge = C(230, 240, 250), Guard = C(50, 60, 75), Material = "Metal", Aura = "Bubbles", Kill = { "Explode", "Spikes" }, KillName = "Feeding Frenzy" },
+			{ Name = "Trident Edge", Shape = "Twin", Hilt = "Wings", Pommel = "Gem", Blade = C(60, 200, 255), Edge = C(180, 240, 255), Guard = C(200, 170, 60), Material = "Neon", Aura = "Bubbles", Kill = { "Sink", "Portal" }, KillName = "Whirlpool" },
+			{ Name = "Leviathan", Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(20, 70, 200), Edge = C(80, 240, 255), Guard = C(15, 40, 90), Material = "Neon", Aura = "Bubbles", Kill = { "Launch", "Wave", "Tornado" }, KillName = "Waterspout" },
 		} },
-	{ Id = "Inferno", ProductId = 0, Robux = 69, Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30), Effect = "Flame",
+	{ Id = "Inferno", ProductId = 0, Robux = 69, Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30),
 		Swords = {
-			{ "Dragon's Flame", C(200, 90, 50), C(60, 30, 20), "DragonFlame" },
-			{ "Red Energy", C(90, 80, 80), C(255, 120, 40), "RedEnergy" },
-			{ "Towering Inferno", C(255, 90, 20), C(40, 20, 15), "Inferno" },
-			{ "Dragon's Blaze", C(255, 170, 40), C(220, 40, 30), "DragonBlaze" },
-			{ "Fiery Justice", C(255, 60, 20), C(20, 10, 10), "FieryJustice" },
+			{ Name = "Cinder Blade", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(90, 40, 35), Edge = C(255, 110, 50), Guard = C(45, 30, 28), Material = "Metal", Aura = "None", Kill = { "Dissolve" }, KillName = "Burn Out" },
+			{ Name = "Lava Sword", Shape = "Flame", Hilt = "Curved", Pommel = "Gem", Blade = C(255, 110, 20), Edge = C(255, 220, 90), Guard = C(70, 30, 20), Material = "Neon", Aura = "Fire", Kill = { "Melt", "Pillar" }, KillName = "Meltdown" },
+			{ Name = "Hellfire Fang", Shape = "Jagged", Hilt = "Spiked", Pommel = "Spike", Blade = C(230, 30, 30), Edge = C(255, 170, 60), Guard = C(40, 15, 15), Material = "Neon", Aura = "Embers", Kill = { "Explode", "Ring" }, KillName = "Hell Burst" },
+			{ Name = "Phoenix Wing", Shape = "Flame", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 170, 40), Edge = C(255, 80, 30), Guard = C(255, 210, 90), Material = "Neon", Aura = "Fire", Kill = { "Ascend", "Fireworks" }, KillName = "Rebirth" },
+			{ Name = "Inferno King", Shape = "Greatblade", Hilt = "Wings", Pommel = "Gem", Blade = C(220, 20, 20), Edge = C(255, 200, 40), Guard = C(255, 190, 40), Material = "Neon", Aura = "Fire", Kill = { "Vaporise", "Meteor", "Pillar" }, KillName = "Meteor Strike" },
 		} },
-	{ Id = "Frost", ProductId = 0, Robux = 89, Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255), Effect = "Freeze",
+	{ Id = "Frost", ProductId = 0, Robux = 89, Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255),
 		Swords = {
-			{ "Seven Winters", C(200, 235, 255), C(150, 180, 200), "SevenWinters" },
-			{ "Winter Winds", C(240, 250, 255), C(80, 120, 170), "WinterWinds" },
-			{ "Ghostfire", C(120, 210, 255), C(230, 245, 255), "Ghostfire" },
-			{ "Winters Greatsword", C(170, 240, 255), C(40, 80, 140), "Greatsword" },
-			{ "Ice Slasher", C(110, 255, 255), C(255, 255, 255), "IceSlasher" },
+			{ Name = "Frost Bite", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(170, 210, 235), Edge = C(235, 250, 255), Guard = C(60, 80, 100), Material = "Metal", Aura = "None", Kill = { "Freeze" }, KillName = "Cold Snap" },
+			{ Name = "Icy Sword", Shape = "Katana", Hilt = "Disc", Pommel = "Gem", Blade = C(160, 230, 255), Edge = C(255, 255, 255), Guard = C(70, 110, 140), Material = "Glass", Aura = "Snow", Kill = { "Crystallise", "Ring" }, KillName = "Flash Freeze" },
+			{ Name = "Glacier Fang", Shape = "Crystal", Hilt = "Spiked", Pommel = "Spike", Blade = C(110, 210, 255), Edge = C(230, 250, 255), Guard = C(40, 80, 120), Material = "Neon", Aura = "Snow", Kill = { "Freeze", "Spikes" }, KillName = "Glacier" },
+			{ Name = "Blizzard", Shape = "Twin", Hilt = "Wings", Pommel = "Gem", Blade = C(240, 250, 255), Edge = C(120, 200, 255), Guard = C(80, 120, 170), Material = "Neon", Aura = "Snow", Kill = { "Spin", "Rain" }, KillName = "Whiteout" },
+			{ Name = "Absolute Zero", Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(90, 230, 255), Edge = C(255, 255, 255), Guard = C(30, 70, 110), Material = "ForceField", Aura = "Snow", Kill = { "Freeze", "Rain", "Nova" }, KillName = "Absolute Zero" },
 		} },
-	{ Id = "Shadow", ProductId = 0, Robux = 119, Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220), Effect = "BlackHole",
+	{ Id = "Shadow", ProductId = 0, Robux = 119, Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220),
 		Swords = {
-			{ "Darkness", C(90, 80, 110), C(40, 35, 50), "Darkness" },
-			{ "Shadow Sword", C(110, 50, 160), C(25, 20, 35), "Shadow" },
-			{ "Darkest Arts", C(60, 30, 90), C(170, 90, 255), "DarkestArts" },
-			{ "Darkheart", C(150, 60, 255), C(10, 5, 20), "Darkheart" },
-			{ "Eternal Abyss", C(20, 10, 30), C(255, 80, 230), "Abyss" },
+			{ Name = "Dusk Blade", Shape = "Long", Hilt = "Curved", Pommel = "Ball", Blade = C(60, 58, 70), Edge = C(130, 120, 150), Guard = C(30, 28, 36), Material = "Metal", Aura = "None", Kill = { "Sink" }, KillName = "Fade Away" },
+			{ Name = "Purple Plasma", Shape = "Energy", Hilt = "Disc", Pommel = "Gem", Blade = C(170, 60, 255), Edge = C(240, 200, 255), Guard = C(40, 25, 60), Material = "Neon", Aura = "Void", Kill = { "Shrink", "Ring" }, KillName = "Implode" },
+			{ Name = "Night Reaper", Shape = "Katana", Hilt = "Spiked", Pommel = "Spike", Blade = C(25, 22, 30), Edge = C(170, 80, 255), Guard = C(20, 18, 24), Material = "Metal", Aura = "Smoke", Kill = { "Dissolve", "Slash" }, KillName = "Reap" },
+			{ Name = "Void Sword", Shape = "Broad", Hilt = "Wings", Pommel = "Gem", Blade = C(15, 12, 20), Edge = C(140, 60, 255), Guard = C(30, 20, 45), Material = "Metal", Aura = "Void", Kill = { "Shrink", "Portal" }, KillName = "Void Pull" },
+			{ Name = "Abyssal Doom", Shape = "Jagged", Hilt = "Wings", Pommel = "Gem", Blade = C(30, 10, 50), Edge = C(200, 90, 255), Guard = C(15, 8, 25), Material = "ForceField", Aura = "Void", Kill = { "Shrink", "BlackHole", "Lightning" }, KillName = "Event Horizon" },
 		} },
-	{ Id = "Celestial", ProductId = 0, Robux = 149, Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255), Effect = "Stars",
+	{ Id = "Celestial", ProductId = 0, Robux = 149, Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255),
 		Swords = {
-			{ "Sword of Light", C(220, 220, 255), C(90, 90, 150), "Light" },
-			{ "Intergalactic", C(200, 210, 240), C(120, 130, 200), "Intergalactic" },
-			{ "Interplanetary", C(120, 180, 255), C(255, 255, 255), "Interplanetary" },
-			{ "Starlight", C(200, 90, 255), C(70, 120, 255), "Starlight" },
-			{ "Black Hole", C(255, 240, 120), C(90, 60, 255), "BlackHole" },
+			{ Name = "Moon Blade", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(200, 205, 225), Edge = C(255, 255, 255), Guard = C(90, 95, 120), Material = "Metal", Aura = "None", Kill = { "Ascend" }, KillName = "Moonlift" },
+			{ Name = "Comet Edge", Shape = "Saber", Hilt = "Curved", Pommel = "Ring", Blade = C(80, 150, 255), Edge = C(220, 240, 255), Guard = C(40, 50, 90), Material = "Neon", Aura = "Stars", Kill = { "Launch", "Ring" }, KillName = "Comet" },
+			{ Name = "Pink Lasers", Shape = "Energy", Hilt = "Disc", Pommel = "Gem", Blade = C(255, 60, 200), Edge = C(255, 210, 245), Guard = C(50, 25, 50), Material = "Neon", Aura = "Sparkles", Kill = { "Vaporise", "Slash" }, KillName = "Laser Cut" },
+			{ Name = "Galaxy Sword", Shape = "Crystal", Hilt = "Wings", Pommel = "Gem", Blade = C(110, 60, 255), Edge = C(255, 120, 230), Guard = C(30, 20, 70), Material = "ForceField", Aura = "Stars", Kill = { "Pixel", "Nova" }, KillName = "Supernova" },
+			{ Name = "Starfall", Shape = "Twin", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 255, 255), Edge = C(255, 215, 90), Guard = C(255, 200, 70), Material = "Neon", Aura = "Stars", Kill = { "Launch", "Rain", "Meteor" }, KillName = "Starfall" },
 		} },
-	{ Id = "Divine", ProductId = 0, Robux = 199, Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110), Effect = "Ascend",
+	{ Id = "Divine", ProductId = 0, Robux = 199, Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110),
 		Swords = {
-			{ "Glowing Hope", C(255, 250, 230), C(230, 200, 120), "GlowingHope" },
-			{ "Glorious Sword", C(255, 240, 200), C(255, 255, 255), "Glorious" },
-			{ "Sun Slayer", C(255, 225, 120), C(255, 250, 230), "SunSlayer" },
-			{ "Ghostwalker", C(255, 255, 255), C(255, 200, 60), "Ghostwalker" },
-			{ "Omega Rainbow", C(255, 245, 160), C(120, 220, 255), "OmegaRainbow" },
+			{ Name = "Gilded Blade", Shape = "Long", Hilt = "Cross", Pommel = "Gem", Blade = C(230, 185, 60), Edge = C(255, 235, 150), Guard = C(150, 110, 40), Material = "Metal", Aura = "None", Kill = { "Shatter" }, KillName = "Gold Rush" },
+			{ Name = "Halo Edge", Shape = "Saber", Hilt = "Disc", Pommel = "Gem", Blade = C(255, 255, 255), Edge = C(255, 230, 140), Guard = C(220, 200, 150), Material = "Neon", Aura = "Sparkles", Kill = { "Ascend", "Ring" }, KillName = "Halo" },
+			{ Name = "Sun Blade", Shape = "Flame", Hilt = "Spiked", Pommel = "Spike", Blade = C(255, 200, 40), Edge = C(255, 120, 30), Guard = C(200, 140, 40), Material = "Neon", Aura = "Fire", Kill = { "Vaporise", "Pillar" }, KillName = "Solar Flare" },
+			{ Name = "Archangel", Shape = "Broad", Hilt = "Wings", Pommel = "Gem", Blade = C(250, 250, 255), Edge = C(255, 210, 90), Guard = C(255, 215, 100), Material = "Metal", Aura = "Sparkles", Kill = { "Ascend", "Beam" }, KillName = "Judgement" },
+			{ Name = "Heaven's Wrath", Shape = "Runeblade", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 230, 120), Edge = C(255, 255, 255), Guard = C(255, 200, 60), Material = "Neon", Aura = "Rainbow", Kill = { "Vaporise", "Beam", "Fireworks" }, KillName = "Divine Wrath" },
 		} },
 }
 
@@ -163,48 +163,6 @@ Config.Crates = {
 -- These classic Roblox gear swords are loaded when the server starts (InsertService) and used as
 -- the 3D shape of our swords. "Name" must appear in the loaded tool's name, otherwise it's skipped.
 -- If one can't load, that sword falls back to the classic Roblox sword.
-Config.Gear = {
-	Wooden = 12145515,
-	Paper = 57229357,
-	Knight = 10831509,
-	Brigand = 10468915,
-	Fencing = 88146486,
-	Spring = 48159731,
-	Saw = 54694324,
-	Skull = 37821996,
-	Snakes = 149612243,
-	VenomsBite = 638089422,
-	SwordFish = 54130543,
-	Shark = 212500257,
-	Swordfish2 = 1241156683,
-	Seas = 155661985,
-	Tides = 241017568,
-	DragonFlame = 168140949,
-	RedEnergy = 68233678,
-	Inferno = 83704169,
-	DragonBlaze = 105351545,
-	FieryJustice = 99797381,
-	SevenWinters = 93136666,
-	WinterWinds = 42847923,
-	Ghostfire = 64220933,
-	Greatsword = 261439002,
-	IceSlasher = 568920951,
-	Darkness = 77443491,
-	Shadow = 103359953,
-	DarkestArts = 147143863,
-	Darkheart = 16895215,
-	Abyss = 532254782,
-	Light = 77443461,
-	Intergalactic = 170903610,
-	Interplanetary = 1033136271,
-	Starlight = 1981813154,
-	BlackHole = 1340206957,
-	GlowingHope = 431038614,
-	Glorious = 1760406591,
-	SunSlayer = 1829078563,
-	Ghostwalker = 37816777,
-	OmegaRainbow = 287426148,
-}
 
 -- Build the sword list from the crates -----------------------------------------------------------
 Config.Swords = {}
@@ -213,25 +171,16 @@ local function addSword(def)
 	Config.Swords[def.Id] = def
 	table.insert(Config.SwordList, def)
 end
-addSword({ Id = "Classic", Name = "Classic Sword", Rarity = "Common", Crate = nil, Blade = C(200, 205, 215), Guard = C(120, 85, 40), Effect = "Poof", Model = nil, Style = "Classic" })
+addSword({ Id = "Classic", Name = "Classic Sword", Rarity = "Common", Crate = nil, Blade = C(200, 205, 215), Edge = C(230, 232, 238), Guard = C(120, 85, 40), Shape = "Classic", Aura = "None", Kill = { "Poof" }, KillName = "Poof" })
 for _, crate in ipairs(Config.Crates) do
 	crate.Pool = {}
 	for i, s in ipairs(crate.Swords) do
 		local rarity = Config.RarityOrder[i]
-		local fx = if rarity == "Common" then "Poof" elseif rarity == "Uncommon" then "Sparks" elseif rarity == "Rare" then "Shatter" else crate.Effect
-		local model, style = s[4], "Real" -- every sword is its own real Roblox model
-		local def = {
-			Id = crate.Id .. "_" .. rarity,
-			Name = s[1],
-			Rarity = rarity,
-			Crate = crate.Id,
-			Blade = s[2],
-			Guard = s[3],
-			Effect = fx,
-			Big = rarity == "Godly", -- godly = the huge version of the effect
-			Model = model,
-			Style = style,
-		}
+		local def = table.clone(s)
+		def.Id = crate.Id .. "_" .. rarity
+		def.Rarity = rarity
+		def.Crate = crate.Id
+		def.Big = rarity == "Godly" -- godly effects are the big versions
 		addSword(def)
 		table.insert(crate.Pool, def.Id)
 	end

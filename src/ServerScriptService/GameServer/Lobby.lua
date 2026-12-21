@@ -1,6 +1,7 @@
 -- Lobby (ModuleScript under GameServer)
--- A dark floating platform with a practice mat in the middle, 4 crate chests on each side (the
--- crate's best sword turning above), and three leaderboards. An invisible wall keeps everyone inside.
+-- A dark floating platform with a practice mat in the middle, 4 crate stations on each side (a
+-- glowing stage with the crate's swords floating behind it), and three leaderboards.
+-- An invisible wall keeps everyone inside.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -164,112 +165,87 @@ local function makeDisplay(entry)
 	holder:SetAttribute("Bob", true)
 	holder.Parent = folder
 	local handle, grip = SwordModel.build(entry.def, entry.scale)
+	for _, p in ipairs(handle:GetDescendants()) do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+		end
+	end
 	handle.Anchored = true
 	handle.CanQuery = false
-	handle.CFrame = SwordModel.uprightCFrame(entry.center, grip, math.rad(15))
+	SwordModel.place(handle, SwordModel.uprightCFrame(entry.center, grip, math.rad(entry.tilt or 12)))
 	handle.Parent = holder
 	holder.PrimaryPart = handle
 	entry.model = holder
 end
 
-local function bigSword(def, center, scale)
-	local entry = { def = def, center = center, scale = scale }
+local function bigSword(def, center, scale, tilt)
+	local entry = { def = def, center = center, scale = scale, tilt = tilt }
 	table.insert(displays, entry)
 	makeDisplay(entry)
 end
 
--- call after GearLoader has loaded the real sword models
+-- rebuilds the floating swords (e.g. after changing sword designs)
 function Lobby.refreshDisplays()
 	for _, entry in ipairs(displays) do
 		pcall(makeDisplay, entry)
 	end
 end
 
--- a small floating card: crate name and price
-local function crateCard(parent, crate)
+-- Crate station: a glowing stage in the crate's colour with its 5 swords floating in an arc behind
+-- it (the godly in the middle, biggest). Walking onto the stage opens the crate card on screen.
+local CollectionService = game:GetService("CollectionService")
+
+local function pedestal(pos, crate)
+	local col = crate.Color
+	local inward = Vector3.new(if pos.X > 0 then -1 else 1, 0, 0) -- towards the middle of the lobby
+	local side = Vector3.new(0, 0, if pos.X > 0 then 1 else -1)
+	local flat = CFrame.Angles(0, 0, math.rad(90))
+	local stage = part({ Name = crate.Id .. "Stage", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.4, 15, 15), CFrame = CFrame.new(pos + Vector3.new(0, 0.7, 0)) * flat, Color = col:Lerp(Color3.new(0, 0, 0), 0.35), Material = Enum.Material.SmoothPlastic })
+	part({ Name = "StageTop", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 13.6, 13.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.42, 0)) * flat, Color = col:Lerp(Color3.new(0, 0, 0), 0.15), Material = Enum.Material.Glass, Transparency = 0.2 })
+	part({ Name = "Rim", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.18, 15.3, 15.3), CFrame = CFrame.new(pos + Vector3.new(0, 1.35, 0)) * flat, Color = col, Material = Enum.Material.Neon })
+	part({ Name = "BaseGlow", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 17, 17), CFrame = CFrame.new(pos + Vector3.new(0, 0.03, 0)) * flat, Color = col, Material = Enum.Material.Neon, Transparency = 0.7 })
+	stage:SetAttribute("CrateId", crate.Id)
+	CollectionService:AddTag(stage, "CrateStation")
+	local light = Instance.new("PointLight")
+	light.Color = col
+	light.Range = 18
+	light.Brightness = 1.5
+	light.Parent = stage
+
+	-- swords in an arc behind the stage: Common, Uncommon, Godly (middle), Rare, Legendary
+	local order = { "Common", "Uncommon", "Godly", "Rare", "Legendary" }
+	local angles = { -64, -32, 0, 32, 64 }
+	local heights = { 6.5, 8, 10.5, 8, 6.5 }
+	for i, rarity in ipairs(order) do
+		local def = Config.getSword(crate.Id .. "_" .. rarity)
+		local a = math.rad(angles[i])
+		local back = -inward * math.cos(a) + side * math.sin(a)
+		local center = pos + back * 5.2 + Vector3.new(0, heights[i], 0)
+		bigSword(def, center, if rarity == "Godly" then 1.6 else 1.15, angles[i] * -0.35)
+	end
+
+	-- name above the arc
+	local anchor = part({ Name = "Label", Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(pos - inward * 5 + Vector3.new(0, 15.5, 0)), Transparency = 1, CanCollide = false })
+	anchor.CanQuery = false
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.new(7, 0, 1.9, 0)
-	bb.StudsOffset = Vector3.new(0, 4.2, 0)
-	bb.MaxDistance = 80
+	bb.Size = UDim2.new(12, 0, 2.4, 0)
+	bb.MaxDistance = 90
 	bb.LightInfluence = 0
-	bb.Parent = parent
-	local card = Instance.new("Frame")
-	card.BorderSizePixel = 0
-	card.Size = UDim2.fromScale(1, 1)
-	card.BackgroundColor3 = Color3.fromRGB(17, 18, 22)
-	card.BackgroundTransparency = 0.15
-	card.Parent = bb
-	local cc = Instance.new("UICorner")
-	cc.CornerRadius = UDim.new(0.18, 0)
-	cc.Parent = card
-	local bar = Instance.new("Frame")
-	bar.BorderSizePixel = 0
-	bar.BackgroundColor3 = crate.Color
-	bar.Size = UDim2.new(0.035, 0, 0.6, 0)
-	bar.Position = UDim2.new(0.05, 0, 0.2, 0)
-	bar.Parent = card
-	local bc = Instance.new("UICorner")
-	bc.CornerRadius = UDim.new(1, 0)
-	bc.Parent = bar
+	bb.Parent = anchor
 	local function line(t, y, h, color, font)
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency = 1
-		l.Size = UDim2.new(0.8, 0, h, 0)
-		l.Position = UDim2.new(0.13, 0, y, 0)
+		l.Size = UDim2.new(1, 0, h, 0)
+		l.Position = UDim2.new(0, 0, y, 0)
 		l.Text = t
 		l.TextScaled = true
-		l.TextXAlignment = Enum.TextXAlignment.Left
 		l.Font = font
 		l.TextColor3 = color
-		l.Parent = card
+		l.TextStrokeTransparency = 0.6
+		l.Parent = bb
 	end
-	line(crate.Name, 0.14, 0.42, Color3.fromRGB(238, 239, 242), Enum.Font.BuilderSansExtraBold)
-	line(string.format("%d coins", crate.Price), 0.56, 0.3, Color3.fromRGB(242, 192, 78), Enum.Font.BuilderSansBold)
-	return bb
-end
-
--- a wooden chest with iron bands, a rounded lid and a gem lock in the crate's colour
-local function chest(pos, color)
-	local wood = Color3.fromRGB(110, 72, 42)
-	local iron = Color3.fromRGB(58, 60, 66)
-	local body = part({ Name = "Chest", Size = Vector3.new(5, 2.8, 3.4), CFrame = CFrame.new(pos + Vector3.new(0, 1.4, 0)), Color = wood, Material = Enum.Material.WoodPlanks })
-	local lid = part({ Name = "Lid", Shape = Enum.PartType.Cylinder, Size = Vector3.new(5, 3.4, 3.4), CFrame = body.CFrame * CFrame.new(0, 1.4, 0), Color = wood, Material = Enum.Material.WoodPlanks })
-	local _ = lid
-	for _, x in ipairs({ -1.9, 1.9 }) do
-		part({ Name = "Band", Size = Vector3.new(0.4, 2.9, 3.5), CFrame = body.CFrame * CFrame.new(x, 0, 0), Color = iron, Material = Enum.Material.Metal })
-		part({ Name = "LidBand", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, 3.55, 3.55), CFrame = body.CFrame * CFrame.new(x, 1.4, 0), Color = iron, Material = Enum.Material.Metal })
-	end
-	part({ Name = "Rim", Size = Vector3.new(5.05, 0.3, 3.5), CFrame = body.CFrame * CFrame.new(0, 1.35, 0), Color = iron, Material = Enum.Material.Metal })
-	part({ Name = "LockPlate", Size = Vector3.new(1, 1.2, 0.2), CFrame = body.CFrame * CFrame.new(0, 0.9, 1.75), Color = iron, Material = Enum.Material.Metal })
-	local gem = part({ Name = "Gem", Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), CFrame = body.CFrame * CFrame.new(0, 0.95, 1.86), Color = color, Material = Enum.Material.Neon })
-	local l = Instance.new("PointLight")
-	l.Color = color
-	l.Range = 8
-	l.Brightness = 1
-	l.Parent = gem
-	return body
-end
-
-local function pedestal(pos, crate)
-	local godly = Config.getSword(crate.Id .. "_Godly")
-	local stone = Color3.fromRGB(46, 48, 56)
-	part({ Name = "Plinth", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, 8.5, 8.5), CFrame = CFrame.new(pos + Vector3.new(0, 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = stone, Material = Enum.Material.Slate })
-	part({ Name = "PlinthTop", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 7.6, 7.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.05, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(60, 63, 72), Material = Enum.Material.Slate })
-	part({ Name = "Inlay", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 8.6, 8.6), CFrame = CFrame.new(pos + Vector3.new(0, 0.85, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.2 })
-	local top = pos + Vector3.new(0, 1.15, 0)
-	local body = chest(top, crate.Color)
-	-- the crate's best sword, slowly turning above the chest
-	bigSword(godly, top + Vector3.new(0, 9, 0), 1.4)
-	crateCard(body, crate)
-
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Open"
-	prompt.ObjectText = crate.Name
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = 12
-	prompt.RequiresLineOfSight = false
-	prompt:SetAttribute("CrateId", crate.Id)
-	prompt.Parent = body
+	line(crate.Name, 0, 0.6, Color3.new(1, 1, 1), Enum.Font.BuilderSansExtraBold)
+	line(string.format("%d coins", crate.Price), 0.6, 0.4, Color3.fromRGB(242, 192, 78), Enum.Font.BuilderSansBold)
 end
 
 function Lobby.build()

@@ -70,7 +70,7 @@ function Inventory.build(gui, remotes)
 		Ui.corner(fill, 5)
 		Ui.text(detail, if nxt then (item.x .. " / " .. nxt .. " kills") else (item.x .. " kills"), { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 220), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 		Ui.text(detail, Config.killCoins(lvl) .. " coins per kill", { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 242), TextColor3 = Ui.Colors.Gold })
-		Ui.text(detail, "Kill effect: " .. (EFFECT_NAMES[def.Effect] or def.Effect) .. (if def.Big then " (HUGE)" else ""), { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 264), TextColor3 = Ui.Colors.Gold, Font = Enum.Font.BuilderSansMedium })
+		Ui.text(detail, "Kill effect: " .. (def.KillName or "Poof") .. (if def.Big then " (huge)" else ""), { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 264), TextColor3 = Ui.Colors.Gold, Font = Enum.Font.BuilderSansMedium })
 		if item.l then
 			Ui.text(detail, "Starter sword · can't be traded", { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 284), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 		end

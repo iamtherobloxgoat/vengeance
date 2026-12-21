@@ -16,7 +16,6 @@ local Crates = require(script:WaitForChild("Crates"))
 local Trading = require(script:WaitForChild("Trading"))
 local Leaderboards = require(script:WaitForChild("Leaderboards"))
 local AdminCommands = require(script:WaitForChild("AdminCommands"))
-local GearLoader = require(script:WaitForChild("GearLoader"))
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
@@ -49,11 +48,6 @@ local lobbyOk, lobbyErr = pcall(Lobby.build)
 if not lobbyOk then
 	warn("[GameServer] Lobby.build failed: " .. tostring(lobbyErr))
 end
--- load the real Roblox sword models, then swap them onto the crate displays
-task.spawn(function()
-	GearLoader.load(25)
-	Lobby.refreshDisplays()
-end)
 Trading.init(R)
 Leaderboards.start()
 Swords.onHit = function(attacker, _victim, damage, position)

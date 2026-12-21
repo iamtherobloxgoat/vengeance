@@ -10,7 +10,7 @@ local SwordModel = require(ReplicatedStorage:WaitForChild("SwordModel"))
 local Icons = {}
 
 -- a real 3D picture of the sword (a ViewportFrame showing the actual model), on a clean tile
-function Icons.sword(parent, def, size, pos)
+function Icons.sword(parent, def, size, pos, hidden)
 	local rarity = Config.Rarities[def.Rarity]
 	local tile = Ui.make("Frame", {
 		Size = size or UDim2.new(0, 70, 0, 70),
@@ -39,18 +39,26 @@ function Icons.sword(parent, def, size, pos)
 			end
 		end
 		handle.Anchored = true
-		handle.CFrame = SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45))
+		for _, p in ipairs(handle:GetDescendants()) do
+			if p:IsA("BasePart") then
+				p.Anchored = true
+			end
+		end
+		SwordModel.place(handle, SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45)))
 		handle.Parent = vp
-		local extent = handle.Size.Magnitude
+		local extent = 4.6
 		local cam = Instance.new("Camera")
 		cam.FieldOfView = 30
 		local dist = (extent / 2) / math.tan(math.rad(15)) * 1.05
-		cam.CFrame = CFrame.lookAt(handle.Position + Vector3.new(0, 0, dist), handle.Position)
+		cam.CFrame = CFrame.lookAt(Vector3.new(0, 0, dist), Vector3.zero)
 		cam.Parent = vp
 		vp.CurrentCamera = cam
 	end)
 	if not ok then
 		vp:Destroy()
+	elseif hidden then
+		vp.ImageColor3 = Color3.new(0, 0, 0) -- silhouette for swords you haven't found
+		glow.Visible = false
 	end
 	Ui.make("UIStroke", { Color = rarity.Color, Thickness = 1, Transparency = 0.45, Parent = tile })
 	return tile

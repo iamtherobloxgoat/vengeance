@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX0000001E"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX0000001F"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX0000001D"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX0000001D"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX0000001E"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX0000001C"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
 -- Covers the screen while the game loads and until your own avatar has spawned,
 -- so you never see the default body or a half-built lobby.
 
@@ -97,7 +97,7 @@ TweenService:Create(ring, TweenInfo.new(0.5), { Transparency = 1 }):Play()
 task.wait(0.55)
 spin:Disconnect()
 gui:Destroy()
-]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX00000020"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">StoreIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/sync.py during publishing. Don't edit by hand.
+]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX0000001F"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">StoreIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/sync.py during publishing. Don't edit by hand.
 return {
 }
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[-- SwordConfig (ModuleScript in ReplicatedStorage)
@@ -191,73 +191,73 @@ Config.RarityOrder = { "Common", "Uncommon", "Rare", "Legendary", "Godly" }
 
 -- Crates: 4 on each side of the lobby. Each crate has one sword of every rarity. ------------------
 -- BUY 1 costs coins (Price). BUY 3 costs Robux; its product is created automatically (see below).
--- Effect = the crate's kill effect theme. Commons get a small puff, uncommons sparks,
--- rares shatter, legendaries the theme effect, godlies a huge version of it.
+-- Every sword is built from parts (SwordModel): Shape/Hilt/Pommel/Material/colours make its look,
+-- Aura its particles, and Kill = { body effect, extra effects... } its unique kill effect (KillFx).
 local C = Color3.fromRGB
 Config.Crates = {
-	{ Id = "Starter", ProductId = 0, Robux = 25, Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210), Effect = "Lightning",
+	{ Id = "Starter", ProductId = 0, Robux = 25, Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210),
 		Swords = {
-			{ "Wooden Sword", C(150, 105, 60), C(90, 60, 30), "Wooden" },
-			{ "Paper Sword", C(130, 130, 135), C(70, 70, 75), "Paper" },
-			{ "Knight's Sword", C(210, 215, 225), C(40, 40, 50), "Knight" },
-			{ "Brigand's Sword", C(235, 240, 255), C(200, 160, 50), "Brigand" },
-			{ "Fencing Sword", C(140, 220, 255), C(255, 210, 60), "Fencing" },
+			{ Name = "Iron Blade", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(170, 175, 185), Edge = C(225, 228, 235), Guard = C(70, 70, 78), Material = "Metal", Aura = "None", Kill = { "Pixel" }, KillName = "Block Break" },
+			{ Name = "Ember Edge", Shape = "Saber", Hilt = "Curved", Pommel = "Gem", Blade = C(120, 120, 128), Edge = C(255, 140, 50), Guard = C(60, 50, 45), Material = "Metal", Aura = "Embers", Kill = { "Dissolve", "Ring" }, KillName = "Ember Fade" },
+			{ Name = "Storm Fang", Shape = "Jagged", Hilt = "Wings", Pommel = "Spike", Blade = C(110, 190, 255), Edge = C(230, 245, 255), Guard = C(40, 50, 70), Material = "Neon", Aura = "Electric", Kill = { "Shatter", "Lightning" }, KillName = "Thunder Shatter" },
+			{ Name = "Royal Guard", Shape = "Broad", Hilt = "Spiked", Pommel = "Gem", Blade = C(240, 245, 255), Edge = C(255, 205, 60), Guard = C(220, 170, 40), Material = "Metal", Aura = "Sparkles", Kill = { "Launch", "Fireworks" }, KillName = "Royal Launch" },
+			{ Name = "Eclipse", Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(20, 20, 26), Edge = C(255, 255, 255), Guard = C(30, 30, 36), Material = "ForceField", Aura = "Void", Kill = { "Vaporise", "Nova", "Lightning" }, KillName = "Total Eclipse" },
 		} },
-	{ Id = "Forest", ProductId = 0, Robux = 35, Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90), Effect = "Leaves",
+	{ Id = "Forest", ProductId = 0, Robux = 35, Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90),
 		Swords = {
-			{ "Spring Sword", C(120, 85, 50), C(70, 110, 40), "Spring" },
-			{ "Saw Sword", C(70, 140, 50), C(60, 40, 25), "Saw" },
-			{ "Riddling Skull", C(40, 220, 110), C(30, 70, 40), "Skull" },
-			{ "Unvanquished Snakes", C(120, 255, 80), C(90, 55, 25), "Snakes" },
-			{ "Venom's Bite", C(60, 255, 140), C(255, 220, 90), "VenomsBite" },
+			{ Name = "Thorn Cutter", Shape = "Long", Hilt = "Curved", Pommel = "Ball", Blade = C(90, 140, 70), Edge = C(150, 200, 110), Guard = C(80, 55, 35), Material = "Metal", Aura = "None", Kill = { "Melt" }, KillName = "Wilt" },
+			{ Name = "Leaf Saber", Shape = "Saber", Hilt = "Wings", Pommel = "Ring", Blade = C(120, 255, 90), Edge = C(220, 255, 180), Guard = C(60, 90, 40), Material = "Neon", Aura = "Leaves", Kill = { "Spin", "Tornado" }, KillName = "Leaf Storm" },
+			{ Name = "Venom Fang", Shape = "Jagged", Hilt = "Spiked", Pommel = "Spike", Blade = C(90, 255, 70), Edge = C(170, 60, 220), Guard = C(40, 30, 50), Material = "Neon", Aura = "Toxic", Kill = { "Dissolve", "Rain" }, KillName = "Acid Rain" },
+			{ Name = "Elder Root", Shape = "Broad", Hilt = "Wings", Pommel = "Gem", Blade = C(110, 75, 45), Edge = C(90, 255, 110), Guard = C(70, 50, 30), Material = "Wood", Aura = "Leaves", Kill = { "Sink", "Vines" }, KillName = "Overgrowth" },
+			{ Name = "Emerald Wrath", Shape = "Crystal", Hilt = "Wings", Pommel = "Gem", Blade = C(40, 230, 120), Edge = C(200, 255, 220), Guard = C(20, 90, 50), Material = "Glass", Aura = "Sparkles", Kill = { "Crystallise", "Spikes", "Pillar" }, KillName = "Emerald Prison" },
 		} },
-	{ Id = "Ocean", ProductId = 0, Robux = 49, Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255), Effect = "Splash",
+	{ Id = "Ocean", ProductId = 0, Robux = 49, Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255),
 		Swords = {
-			{ "Sword Fish", C(170, 140, 100), C(90, 75, 55), "SwordFish" },
-			{ "Shark Sword", C(255, 120, 110), C(250, 220, 200), "Shark" },
-			{ "Swordfish Blade", C(40, 160, 230), C(220, 240, 255), "Swordfish2" },
-			{ "Sword of Seas", C(30, 90, 200), C(120, 40, 160), "Seas" },
-			{ "Mythic Tides", C(60, 230, 255), C(255, 215, 70), "Tides" },
+			{ Name = "Coral Blade", Shape = "Long", Hilt = "Curved", Pommel = "Ball", Blade = C(255, 130, 120), Edge = C(255, 200, 190), Guard = C(90, 60, 70), Material = "Metal", Aura = "None", Kill = { "Explode" }, KillName = "Coral Burst" },
+			{ Name = "Tide Cutter", Shape = "Katana", Hilt = "Disc", Pommel = "Ring", Blade = C(40, 220, 220), Edge = C(200, 255, 255), Guard = C(30, 60, 80), Material = "Neon", Aura = "Bubbles", Kill = { "Shrink", "Wave" }, KillName = "Riptide" },
+			{ Name = "Shark Tooth", Shape = "Jagged", Hilt = "Cross", Pommel = "Spike", Blade = C(120, 140, 165), Edge = C(230, 240, 250), Guard = C(50, 60, 75), Material = "Metal", Aura = "Bubbles", Kill = { "Explode", "Spikes" }, KillName = "Feeding Frenzy" },
+			{ Name = "Trident Edge", Shape = "Twin", Hilt = "Wings", Pommel = "Gem", Blade = C(60, 200, 255), Edge = C(180, 240, 255), Guard = C(200, 170, 60), Material = "Neon", Aura = "Bubbles", Kill = { "Sink", "Portal" }, KillName = "Whirlpool" },
+			{ Name = "Leviathan", Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(20, 70, 200), Edge = C(80, 240, 255), Guard = C(15, 40, 90), Material = "Neon", Aura = "Bubbles", Kill = { "Launch", "Wave", "Tornado" }, KillName = "Waterspout" },
 		} },
-	{ Id = "Inferno", ProductId = 0, Robux = 69, Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30), Effect = "Flame",
+	{ Id = "Inferno", ProductId = 0, Robux = 69, Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30),
 		Swords = {
-			{ "Dragon's Flame", C(200, 90, 50), C(60, 30, 20), "DragonFlame" },
-			{ "Red Energy", C(90, 80, 80), C(255, 120, 40), "RedEnergy" },
-			{ "Towering Inferno", C(255, 90, 20), C(40, 20, 15), "Inferno" },
-			{ "Dragon's Blaze", C(255, 170, 40), C(220, 40, 30), "DragonBlaze" },
-			{ "Fiery Justice", C(255, 60, 20), C(20, 10, 10), "FieryJustice" },
+			{ Name = "Cinder Blade", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(90, 40, 35), Edge = C(255, 110, 50), Guard = C(45, 30, 28), Material = "Metal", Aura = "None", Kill = { "Dissolve" }, KillName = "Burn Out" },
+			{ Name = "Lava Sword", Shape = "Flame", Hilt = "Curved", Pommel = "Gem", Blade = C(255, 110, 20), Edge = C(255, 220, 90), Guard = C(70, 30, 20), Material = "Neon", Aura = "Fire", Kill = { "Melt", "Pillar" }, KillName = "Meltdown" },
+			{ Name = "Hellfire Fang", Shape = "Jagged", Hilt = "Spiked", Pommel = "Spike", Blade = C(230, 30, 30), Edge = C(255, 170, 60), Guard = C(40, 15, 15), Material = "Neon", Aura = "Embers", Kill = { "Explode", "Ring" }, KillName = "Hell Burst" },
+			{ Name = "Phoenix Wing", Shape = "Flame", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 170, 40), Edge = C(255, 80, 30), Guard = C(255, 210, 90), Material = "Neon", Aura = "Fire", Kill = { "Ascend", "Fireworks" }, KillName = "Rebirth" },
+			{ Name = "Inferno King", Shape = "Greatblade", Hilt = "Wings", Pommel = "Gem", Blade = C(220, 20, 20), Edge = C(255, 200, 40), Guard = C(255, 190, 40), Material = "Neon", Aura = "Fire", Kill = { "Vaporise", "Meteor", "Pillar" }, KillName = "Meteor Strike" },
 		} },
-	{ Id = "Frost", ProductId = 0, Robux = 89, Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255), Effect = "Freeze",
+	{ Id = "Frost", ProductId = 0, Robux = 89, Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255),
 		Swords = {
-			{ "Seven Winters", C(200, 235, 255), C(150, 180, 200), "SevenWinters" },
-			{ "Winter Winds", C(240, 250, 255), C(80, 120, 170), "WinterWinds" },
-			{ "Ghostfire", C(120, 210, 255), C(230, 245, 255), "Ghostfire" },
-			{ "Winters Greatsword", C(170, 240, 255), C(40, 80, 140), "Greatsword" },
-			{ "Ice Slasher", C(110, 255, 255), C(255, 255, 255), "IceSlasher" },
+			{ Name = "Frost Bite", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(170, 210, 235), Edge = C(235, 250, 255), Guard = C(60, 80, 100), Material = "Metal", Aura = "None", Kill = { "Freeze" }, KillName = "Cold Snap" },
+			{ Name = "Icy Sword", Shape = "Katana", Hilt = "Disc", Pommel = "Gem", Blade = C(160, 230, 255), Edge = C(255, 255, 255), Guard = C(70, 110, 140), Material = "Glass", Aura = "Snow", Kill = { "Crystallise", "Ring" }, KillName = "Flash Freeze" },
+			{ Name = "Glacier Fang", Shape = "Crystal", Hilt = "Spiked", Pommel = "Spike", Blade = C(110, 210, 255), Edge = C(230, 250, 255), Guard = C(40, 80, 120), Material = "Neon", Aura = "Snow", Kill = { "Freeze", "Spikes" }, KillName = "Glacier" },
+			{ Name = "Blizzard", Shape = "Twin", Hilt = "Wings", Pommel = "Gem", Blade = C(240, 250, 255), Edge = C(120, 200, 255), Guard = C(80, 120, 170), Material = "Neon", Aura = "Snow", Kill = { "Spin", "Rain" }, KillName = "Whiteout" },
+			{ Name = "Absolute Zero", Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(90, 230, 255), Edge = C(255, 255, 255), Guard = C(30, 70, 110), Material = "ForceField", Aura = "Snow", Kill = { "Freeze", "Rain", "Nova" }, KillName = "Absolute Zero" },
 		} },
-	{ Id = "Shadow", ProductId = 0, Robux = 119, Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220), Effect = "BlackHole",
+	{ Id = "Shadow", ProductId = 0, Robux = 119, Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220),
 		Swords = {
-			{ "Darkness", C(90, 80, 110), C(40, 35, 50), "Darkness" },
-			{ "Shadow Sword", C(110, 50, 160), C(25, 20, 35), "Shadow" },
-			{ "Darkest Arts", C(60, 30, 90), C(170, 90, 255), "DarkestArts" },
-			{ "Darkheart", C(150, 60, 255), C(10, 5, 20), "Darkheart" },
-			{ "Eternal Abyss", C(20, 10, 30), C(255, 80, 230), "Abyss" },
+			{ Name = "Dusk Blade", Shape = "Long", Hilt = "Curved", Pommel = "Ball", Blade = C(60, 58, 70), Edge = C(130, 120, 150), Guard = C(30, 28, 36), Material = "Metal", Aura = "None", Kill = { "Sink" }, KillName = "Fade Away" },
+			{ Name = "Purple Plasma", Shape = "Energy", Hilt = "Disc", Pommel = "Gem", Blade = C(170, 60, 255), Edge = C(240, 200, 255), Guard = C(40, 25, 60), Material = "Neon", Aura = "Void", Kill = { "Shrink", "Ring" }, KillName = "Implode" },
+			{ Name = "Night Reaper", Shape = "Katana", Hilt = "Spiked", Pommel = "Spike", Blade = C(25, 22, 30), Edge = C(170, 80, 255), Guard = C(20, 18, 24), Material = "Metal", Aura = "Smoke", Kill = { "Dissolve", "Slash" }, KillName = "Reap" },
+			{ Name = "Void Sword", Shape = "Broad", Hilt = "Wings", Pommel = "Gem", Blade = C(15, 12, 20), Edge = C(140, 60, 255), Guard = C(30, 20, 45), Material = "Metal", Aura = "Void", Kill = { "Shrink", "Portal" }, KillName = "Void Pull" },
+			{ Name = "Abyssal Doom", Shape = "Jagged", Hilt = "Wings", Pommel = "Gem", Blade = C(30, 10, 50), Edge = C(200, 90, 255), Guard = C(15, 8, 25), Material = "ForceField", Aura = "Void", Kill = { "Shrink", "BlackHole", "Lightning" }, KillName = "Event Horizon" },
 		} },
-	{ Id = "Celestial", ProductId = 0, Robux = 149, Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255), Effect = "Stars",
+	{ Id = "Celestial", ProductId = 0, Robux = 149, Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255),
 		Swords = {
-			{ "Sword of Light", C(220, 220, 255), C(90, 90, 150), "Light" },
-			{ "Intergalactic", C(200, 210, 240), C(120, 130, 200), "Intergalactic" },
-			{ "Interplanetary", C(120, 180, 255), C(255, 255, 255), "Interplanetary" },
-			{ "Starlight", C(200, 90, 255), C(70, 120, 255), "Starlight" },
-			{ "Black Hole", C(255, 240, 120), C(90, 60, 255), "BlackHole" },
+			{ Name = "Moon Blade", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(200, 205, 225), Edge = C(255, 255, 255), Guard = C(90, 95, 120), Material = "Metal", Aura = "None", Kill = { "Ascend" }, KillName = "Moonlift" },
+			{ Name = "Comet Edge", Shape = "Saber", Hilt = "Curved", Pommel = "Ring", Blade = C(80, 150, 255), Edge = C(220, 240, 255), Guard = C(40, 50, 90), Material = "Neon", Aura = "Stars", Kill = { "Launch", "Ring" }, KillName = "Comet" },
+			{ Name = "Pink Lasers", Shape = "Energy", Hilt = "Disc", Pommel = "Gem", Blade = C(255, 60, 200), Edge = C(255, 210, 245), Guard = C(50, 25, 50), Material = "Neon", Aura = "Sparkles", Kill = { "Vaporise", "Slash" }, KillName = "Laser Cut" },
+			{ Name = "Galaxy Sword", Shape = "Crystal", Hilt = "Wings", Pommel = "Gem", Blade = C(110, 60, 255), Edge = C(255, 120, 230), Guard = C(30, 20, 70), Material = "ForceField", Aura = "Stars", Kill = { "Pixel", "Nova" }, KillName = "Supernova" },
+			{ Name = "Starfall", Shape = "Twin", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 255, 255), Edge = C(255, 215, 90), Guard = C(255, 200, 70), Material = "Neon", Aura = "Stars", Kill = { "Launch", "Rain", "Meteor" }, KillName = "Starfall" },
 		} },
-	{ Id = "Divine", ProductId = 0, Robux = 199, Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110), Effect = "Ascend",
+	{ Id = "Divine", ProductId = 0, Robux = 199, Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110),
 		Swords = {
-			{ "Glowing Hope", C(255, 250, 230), C(230, 200, 120), "GlowingHope" },
-			{ "Glorious Sword", C(255, 240, 200), C(255, 255, 255), "Glorious" },
-			{ "Sun Slayer", C(255, 225, 120), C(255, 250, 230), "SunSlayer" },
-			{ "Ghostwalker", C(255, 255, 255), C(255, 200, 60), "Ghostwalker" },
-			{ "Omega Rainbow", C(255, 245, 160), C(120, 220, 255), "OmegaRainbow" },
+			{ Name = "Gilded Blade", Shape = "Long", Hilt = "Cross", Pommel = "Gem", Blade = C(230, 185, 60), Edge = C(255, 235, 150), Guard = C(150, 110, 40), Material = "Metal", Aura = "None", Kill = { "Shatter" }, KillName = "Gold Rush" },
+			{ Name = "Halo Edge", Shape = "Saber", Hilt = "Disc", Pommel = "Gem", Blade = C(255, 255, 255), Edge = C(255, 230, 140), Guard = C(220, 200, 150), Material = "Neon", Aura = "Sparkles", Kill = { "Ascend", "Ring" }, KillName = "Halo" },
+			{ Name = "Sun Blade", Shape = "Flame", Hilt = "Spiked", Pommel = "Spike", Blade = C(255, 200, 40), Edge = C(255, 120, 30), Guard = C(200, 140, 40), Material = "Neon", Aura = "Fire", Kill = { "Vaporise", "Pillar" }, KillName = "Solar Flare" },
+			{ Name = "Archangel", Shape = "Broad", Hilt = "Wings", Pommel = "Gem", Blade = C(250, 250, 255), Edge = C(255, 210, 90), Guard = C(255, 215, 100), Material = "Metal", Aura = "Sparkles", Kill = { "Ascend", "Beam" }, KillName = "Judgement" },
+			{ Name = "Heaven's Wrath", Shape = "Runeblade", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 230, 120), Edge = C(255, 255, 255), Guard = C(255, 200, 60), Material = "Neon", Aura = "Rainbow", Kill = { "Vaporise", "Beam", "Fireworks" }, KillName = "Divine Wrath" },
 		} },
 }
 
@@ -265,48 +265,6 @@ Config.Crates = {
 -- These classic Roblox gear swords are loaded when the server starts (InsertService) and used as
 -- the 3D shape of our swords. "Name" must appear in the loaded tool's name, otherwise it's skipped.
 -- If one can't load, that sword falls back to the classic Roblox sword.
-Config.Gear = {
-	Wooden = 12145515,
-	Paper = 57229357,
-	Knight = 10831509,
-	Brigand = 10468915,
-	Fencing = 88146486,
-	Spring = 48159731,
-	Saw = 54694324,
-	Skull = 37821996,
-	Snakes = 149612243,
-	VenomsBite = 638089422,
-	SwordFish = 54130543,
-	Shark = 212500257,
-	Swordfish2 = 1241156683,
-	Seas = 155661985,
-	Tides = 241017568,
-	DragonFlame = 168140949,
-	RedEnergy = 68233678,
-	Inferno = 83704169,
-	DragonBlaze = 105351545,
-	FieryJustice = 99797381,
-	SevenWinters = 93136666,
-	WinterWinds = 42847923,
-	Ghostfire = 64220933,
-	Greatsword = 261439002,
-	IceSlasher = 568920951,
-	Darkness = 77443491,
-	Shadow = 103359953,
-	DarkestArts = 147143863,
-	Darkheart = 16895215,
-	Abyss = 532254782,
-	Light = 77443461,
-	Intergalactic = 170903610,
-	Interplanetary = 1033136271,
-	Starlight = 1981813154,
-	BlackHole = 1340206957,
-	GlowingHope = 431038614,
-	Glorious = 1760406591,
-	SunSlayer = 1829078563,
-	Ghostwalker = 37816777,
-	OmegaRainbow = 287426148,
-}
 
 -- Build the sword list from the crates -----------------------------------------------------------
 Config.Swords = {}
@@ -315,25 +273,16 @@ local function addSword(def)
 	Config.Swords[def.Id] = def
 	table.insert(Config.SwordList, def)
 end
-addSword({ Id = "Classic", Name = "Classic Sword", Rarity = "Common", Crate = nil, Blade = C(200, 205, 215), Guard = C(120, 85, 40), Effect = "Poof", Model = nil, Style = "Classic" })
+addSword({ Id = "Classic", Name = "Classic Sword", Rarity = "Common", Crate = nil, Blade = C(200, 205, 215), Edge = C(230, 232, 238), Guard = C(120, 85, 40), Shape = "Classic", Aura = "None", Kill = { "Poof" }, KillName = "Poof" })
 for _, crate in ipairs(Config.Crates) do
 	crate.Pool = {}
 	for i, s in ipairs(crate.Swords) do
 		local rarity = Config.RarityOrder[i]
-		local fx = if rarity == "Common" then "Poof" elseif rarity == "Uncommon" then "Sparks" elseif rarity == "Rare" then "Shatter" else crate.Effect
-		local model, style = s[4], "Real" -- every sword is its own real Roblox model
-		local def = {
-			Id = crate.Id .. "_" .. rarity,
-			Name = s[1],
-			Rarity = rarity,
-			Crate = crate.Id,
-			Blade = s[2],
-			Guard = s[3],
-			Effect = fx,
-			Big = rarity == "Godly", -- godly = the huge version of the effect
-			Model = model,
-			Style = style,
-		}
+		local def = table.clone(s)
+		def.Id = crate.Id .. "_" .. rarity
+		def.Rarity = rarity
+		def.Crate = crate.Id
+		def.Big = rarity == "Godly" -- godly effects are the big versions
 		addSword(def)
 		table.insert(crate.Pool, def.Id)
 	end
@@ -394,14 +343,15 @@ Config.LeaderboardRefresh = 60
 
 return Config
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">SwordModel</string><ProtectedString name="Source"><![CDATA[-- SwordModel (ModuleScript in ReplicatedStorage)
--- Builds the 3D look of any sword as a "Handle" part, used for the sword in your hand, the
--- floating swords on the crates and the 3D pictures in the menus.
---   * Swords with a Model use a real Roblox gear sword (templates in ReplicatedStorage.SwordModels,
---     loaded by GearLoader). Style "Real" keeps its textures; "Neon"/"Plastic" paint it the sword's colour.
---   * Everything else (and any model that didn't load) is the classic Roblox sword, tinted.
--- SwordModel.build returns (handle, grip) where grip is the Tool.Grip that holds it correctly.
-
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+-- Builds every sword from parts (no free models): an invisible "Handle" with the blade, guard,
+-- grip and pommel welded on, plus the sword's glow, trail and particle aura.
+-- Used for the sword in your hand, the floating swords on the crates and the menu pictures.
+--   Shape  : Long, Broad, Saber, Katana, Jagged, Twin, Crystal, Energy, Flame, Greatblade, Runeblade
+--            (Classic = the classic Roblox mesh)
+--   Hilt   : Cross, Curved, Wings, Spiked, Disc
+--   Pommel : Ball, Gem, Spike, Ring
+--   Aura   : None, Embers, Electric, Sparkles, Void, Leaves, Toxic, Bubbles, Fire, Snow, Smoke, Stars, Rainbow
+-- SwordModel.build returns (handle, grip). Handle space: the hand holds at z = -1.5, the blade points +Z.
 
 local Config = require(script.Parent:WaitForChild("SwordConfig"))
 
@@ -411,145 +361,502 @@ SwordModel.MESH = "rbxasset://fonts/sword.mesh"
 SwordModel.TEXTURE = "rbxasset://textures/SwordTexture.png"
 SwordModel.CLASSIC_GRIP = CFrame.new(0, 0, -1.5, 0, 0, 1, 1, 0, 0, 0, 1, 0)
 local CLASSIC_LUNGE = CFrame.new(0, 0, -1.5, 0, -1, 0, -1, 0, 0, 0, 0, -1)
--- the extra turn the classic lunge applies to the grip (works for any sword)
 SwordModel.LUNGE_TURN = SwordModel.CLASSIC_GRIP:Inverse() * CLASSIC_LUNGE
 
-local function tint(def)
-	if def.Id == "Classic" then
-		return Vector3.new(1, 1, 1)
-	end
-	local c = def.Blade
-	local m = math.max(c.R, c.G, c.B, 0.01)
-	return Vector3.new(c.R / m, c.G / m, c.B / m) * 1.15
-end
+local MATERIALS = {
+	Metal = Enum.Material.Metal,
+	Neon = Enum.Material.Neon,
+	Glass = Enum.Material.Glass,
+	ForceField = Enum.Material.ForceField,
+	Wood = Enum.Material.Wood,
+}
 
-local function classicHandle(def)
+local TEX = {
+	sparkle = "rbxasset://textures/particles/sparkles_main.dds",
+	fire = "rbxasset://textures/particles/fire_main.dds",
+	sparks = "rbxasset://textures/particles/fire_sparks_main.dds",
+	smoke = "rbxasset://textures/particles/smoke_main.dds",
+	glow = "rbxasset://textures/particles/forcefield_glow_main.dds",
+}
+
+local function classicHandle()
 	local handle = Instance.new("Part")
 	handle.Size = Vector3.new(1, 0.8, 4)
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.FileMesh
 	mesh.MeshId = SwordModel.MESH
 	mesh.TextureId = SwordModel.TEXTURE
-	mesh.VertexColor = tint(def)
 	mesh.Parent = handle
-	return handle, SwordModel.CLASSIC_GRIP
+	return handle
 end
 
-local function template(def)
-	if not def.Model then
-		return nil
+-- Builder: every piece is welded to the handle at an offset (kept in the Weld so place() can move it)
+local function newBuilder(handle, scale)
+	local b = {}
+	local function sc(cf)
+		return CFrame.new(cf.Position * scale) * cf.Rotation
 	end
-	local folder = ReplicatedStorage:FindFirstChild("SwordModels")
-	return folder and folder:FindFirstChild(def.Model)
+	function b.add(class, size, cf, color, material, transparency, shape)
+		local p = Instance.new(class)
+		if shape then
+			p.Shape = shape
+		end
+		p.Size = size * scale
+		p.Color = color
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.Transparency = transparency or 0
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.Massless = true
+		p.CastShadow = false
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.CFrame = handle.CFrame * sc(cf)
+		local w = Instance.new("Weld")
+		w.Part0 = handle
+		w.Part1 = p
+		w.C0 = sc(cf)
+		w.Parent = p
+		p.Parent = handle
+		return p
+	end
+	function b.box(size, cf, color, mat, tr)
+		return b.add("Part", size, cf, color, mat, tr)
+	end
+	function b.ball(d, cf, color, mat, tr)
+		return b.add("Part", Vector3.new(d, d, d), cf, color, mat, tr, Enum.PartType.Ball)
+	end
+	function b.cyl(len, d, cf, color, mat, tr) -- cylinder along the frame's X axis
+		return b.add("Part", Vector3.new(len, d, d), cf, color, mat, tr, Enum.PartType.Cylinder)
+	end
+	-- half of a pointed tip: a triangle in the blade plane (X = width, Z = length) in frame F
+	function b.half(F, zBase, w, L, t, side, x0, color, mat, tr)
+		local vX, vY, vZ = Vector3.new(0, side, 0), Vector3.new(side, 0, 0), Vector3.new(0, 0, -1)
+		local pos = Vector3.new(x0 + side * w / 4, 0, zBase + L / 2)
+		return b.add("WedgePart", Vector3.new(t, w / 2, L), F * CFrame.fromMatrix(pos, vX, vY, vZ), color, mat, tr)
+	end
+	function b.tip(F, zBase, w, L, t, color, mat, tr)
+		b.half(F, zBase, w, L, t, 1, 0, color, mat, tr)
+		b.half(F, zBase, w, L, t, -1, 0, color, mat, tr)
+	end
+	return b
 end
 
-local function paint(handle, def, neon)
-	for _, d in ipairs(handle:GetDescendants()) do
-		if d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Texture") then
-			d:Destroy()
-		elseif d:IsA("SpecialMesh") then
-			d.TextureId = ""
-			d.VertexColor = Vector3.new(1, 1, 1)
+local Z0 = -0.8 -- where the blade starts (just above the guard)
+
+-- Blades ---------------------------------------------------------------------------------------
+local Blades = {}
+
+local function fuller(b, F, len, color, mat, w)
+	b.box(Vector3.new(w or 0.09, 0.135, len), F * CFrame.new(0, 0, Z0 + len / 2 + 0.05), color, mat)
+end
+
+function Blades.Long(b, d, bm, em)
+	local F = CFrame.new()
+	b.box(Vector3.new(0.42, 0.12, 2.5), CFrame.new(0, 0, Z0 + 1.25), d.Blade, bm)
+	fuller(b, F, 2.3, d.Edge, em)
+	b.tip(F, Z0 + 2.5, 0.42, 0.62, 0.12, d.Blade, bm)
+	return 3.1
+end
+
+function Blades.Broad(b, d, bm, em)
+	local F = CFrame.new()
+	b.box(Vector3.new(0.74, 0.14, 2.4), CFrame.new(0, 0, Z0 + 1.2), d.Blade, bm)
+	b.box(Vector3.new(0.08, 0.155, 2.1), CFrame.new(0.16, 0, Z0 + 1.1), d.Edge, em)
+	b.box(Vector3.new(0.08, 0.155, 2.1), CFrame.new(-0.16, 0, Z0 + 1.1), d.Edge, em)
+	b.tip(F, Z0 + 2.4, 0.74, 0.7, 0.14, d.Blade, bm)
+	return 3.1
+end
+
+-- curved blades: segments along an arc bending toward +X
+local function curved(b, d, bm, em, segs, segLen, width, bend, edgeSide)
+	local F = CFrame.new(0, 0, Z0)
+	for i = 1, segs do
+		local mid = F * CFrame.new(0, 0, segLen / 2)
+		b.box(Vector3.new(width, 0.11, segLen + 0.04), mid, d.Blade, bm)
+		if edgeSide then
+			b.box(Vector3.new(0.06, 0.12, segLen + 0.04), mid * CFrame.new(width / 2, 0, 0), d.Edge, em)
+		else
+			b.box(Vector3.new(0.08, 0.125, segLen + 0.04), mid, d.Edge, em)
+		end
+		F = F * CFrame.new(0, 0, segLen) * CFrame.Angles(0, math.rad(bend), 0)
+	end
+	b.tip(F, 0, width, 0.55, 0.11, d.Blade, bm)
+	if edgeSide then
+		b.half(F, 0, 0.12, 0.5, 0.12, 1, width / 2 - 0.06, d.Edge, em)
+	end
+	return segs * segLen + 0.55
+end
+
+function Blades.Saber(b, d, bm, em)
+	return curved(b, d, bm, em, 6, 0.42, 0.36, 3.2, false)
+end
+
+function Blades.Katana(b, d, bm, em)
+	return curved(b, d, bm, em, 8, 0.36, 0.26, 1.7, true)
+end
+
+function Blades.Jagged(b, d, bm, em)
+	local F = CFrame.new()
+	b.box(Vector3.new(0.4, 0.12, 2.4), CFrame.new(0, 0, Z0 + 1.2), d.Blade, bm)
+	fuller(b, F, 2.1, d.Edge, em, 0.07)
+	for i = 0, 3 do
+		local z = Z0 + 0.35 + i * 0.52
+		b.half(F, z, 0.38, 0.42, 0.11, 1, 0.2, d.Edge, em)
+		b.half(F, z, 0.38, 0.42, 0.11, -1, -0.2, d.Edge, em)
+	end
+	b.tip(F, Z0 + 2.4, 0.4, 0.75, 0.12, d.Blade, bm)
+	return 3.15
+end
+
+function Blades.Twin(b, d, bm, em)
+	b.box(Vector3.new(0.5, 0.12, 1.5), CFrame.new(0, 0, Z0 + 0.75), d.Blade, bm)
+	fuller(b, CFrame.new(), 1.3, d.Edge, em)
+	for _, side in ipairs({ 1, -1 }) do
+		local F = CFrame.new(0.16 * side, 0, Z0 + 1.45) * CFrame.Angles(0, math.rad(5 * side), 0)
+		b.box(Vector3.new(0.17, 0.11, 1.2), F * CFrame.new(0, 0, 0.6), d.Blade, bm)
+		b.box(Vector3.new(0.05, 0.12, 1.1), F * CFrame.new(0, 0, 0.55), d.Edge, em)
+		b.tip(F, 1.2, 0.17, 0.45, 0.11, d.Blade, bm)
+	end
+	return 3.1
+end
+
+function Blades.Crystal(b, d, bm, em)
+	local F = CFrame.new()
+	b.box(Vector3.new(0.1, 0.1, 2.5), CFrame.new(0, 0, Z0 + 1.25), d.Edge, em)
+	local sizes = { 0.5, 0.56, 0.52, 0.47, 0.42, 0.36, 0.3 }
+	for i, s in ipairs(sizes) do
+		local z = Z0 + 0.25 + (i - 1) * 0.36
+		b.box(Vector3.new(s, 0.14, s), CFrame.new(0, 0, z) * CFrame.Angles(0, math.rad(45), 0), d.Blade, bm, if bm == Enum.Material.Glass then 0.15 else 0)
+	end
+	b.tip(F, Z0 + 2.4, 0.26, 0.6, 0.13, d.Blade, bm)
+	return 3.0
+end
+
+function Blades.Energy(b, d, bm, em)
+	local F = CFrame.new()
+	b.box(Vector3.new(0.14, 0.07, 2.6), CFrame.new(0, 0, Z0 + 1.3), d.Edge, Enum.Material.Neon)
+	b.tip(F, Z0 + 2.6, 0.14, 0.4, 0.07, d.Edge, Enum.Material.Neon)
+	local shell = if bm == Enum.Material.ForceField then 0 else 0.45
+	b.box(Vector3.new(0.34, 0.16, 2.6), CFrame.new(0, 0, Z0 + 1.3), d.Blade, bm, shell)
+	b.tip(F, Z0 + 2.6, 0.34, 0.55, 0.16, d.Blade, bm, shell)
+	-- emitter ring at the base of the blade
+	b.cyl(0.12, 0.42, CFrame.new(0, 0, Z0 + 0.02) * CFrame.Angles(0, math.rad(90), 0), d.Edge, Enum.Material.Neon)
+	return 3.15
+end
+
+function Blades.Flame(b, d, bm, em)
+	local F = CFrame.new(0, 0, Z0)
+	for i = 1, 6 do
+		local ang = if i % 2 == 0 then -9 else 9
+		local seg = F * CFrame.Angles(0, math.rad(ang), 0)
+		b.box(Vector3.new(0.4, 0.12, 0.46), seg * CFrame.new(0, 0, 0.23), d.Blade, bm)
+		b.box(Vector3.new(0.08, 0.13, 0.46), seg * CFrame.new(0, 0, 0.23), d.Edge, em)
+		F = F * CFrame.new(math.sin(math.rad(ang)) * 0.06, 0, 0.42)
+	end
+	b.tip(F, 0, 0.4, 0.62, 0.12, d.Blade, bm)
+	return 3.15
+end
+
+-- godly-only shapes
+function Blades.Greatblade(b, d, bm, em)
+	local F = CFrame.new()
+	b.box(Vector3.new(0.82, 0.15, 2.4), CFrame.new(0, 0, Z0 + 1.2), d.Blade, bm)
+	b.box(Vector3.new(0.16, 0.17, 2.5), CFrame.new(0, 0, Z0 + 1.25), d.Edge, Enum.Material.Neon)
+	for i = 0, 2 do
+		local z = Z0 + 0.5 + i * 0.62
+		b.half(F, z, 0.42, 0.5, 0.13, 1, 0.41, d.Edge, em)
+		b.half(F, z, 0.42, 0.5, 0.13, -1, -0.41, d.Edge, em)
+	end
+	b.tip(F, Z0 + 2.4, 0.82, 0.8, 0.15, d.Blade, bm)
+	b.tip(F, Z0 + 2.45, 0.16, 0.6, 0.17, d.Edge, Enum.Material.Neon)
+	return 3.2
+end
+
+function Blades.Runeblade(b, d, bm, em)
+	local F = CFrame.new()
+	b.box(Vector3.new(0.5, 0.13, 2.5), CFrame.new(0, 0, Z0 + 1.25), d.Blade, bm)
+	b.box(Vector3.new(0.12, 0.14, 2.6), CFrame.new(0, 0, Z0 + 1.3), d.Edge, Enum.Material.Neon)
+	for i = 0, 3 do -- glowing rune notches down the blade
+		b.box(Vector3.new(0.3, 0.145, 0.06), CFrame.new(0, 0, Z0 + 0.4 + i * 0.5), d.Edge, Enum.Material.Neon)
+	end
+	b.tip(F, Z0 + 2.5, 0.5, 0.7, 0.13, d.Blade, bm)
+	-- floating crystal shards beside the blade
+	for _, side in ipairs({ 1, -1 }) do
+		for i = 0, 1 do
+			b.box(Vector3.new(0.2, 0.1, 0.2), CFrame.new(0.5 * side, 0, Z0 + 0.9 + i * 0.9 + (if side > 0 then 0.3 else 0)) * CFrame.Angles(0, math.rad(45), 0), d.Edge, Enum.Material.Neon)
 		end
 	end
-	if handle:IsA("MeshPart") then
-		handle.TextureID = ""
-	end
-	handle.Color = def.Blade
-	handle.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
-	handle.Reflectance = 0
+	return 3.2
 end
 
-local function longestAxis(size)
-	if size.X >= size.Y and size.X >= size.Z then
-		return Vector3.new(1, 0, 0), size.X
-	elseif size.Y >= size.Z then
-		return Vector3.new(0, 1, 0), size.Y
+-- extra pieces every godly gets: a glowing halo around the blade and two floating shards by the tip
+local function godlyDecor(b, d, len)
+	b.cyl(0.07, 0.95, CFrame.new(0, 0, Z0 + len * 0.42) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(math.rad(20), 0, 0), d.Edge, Enum.Material.Neon, 0.1)
+	for _, side in ipairs({ 1, -1 }) do
+		b.box(Vector3.new(0.16, 0.08, 0.16), CFrame.new(0.42 * side, 0, Z0 + len * 0.78) * CFrame.Angles(0, math.rad(45), 0), d.Edge, Enum.Material.Neon)
 	end
-	return Vector3.new(0, 0, 1), size.Z
+end
+
+-- Hilts (guards) --------------------------------------------------------------------------------
+local Hilts = {}
+local GZ = -0.88
+
+function Hilts.Cross(b, d)
+	b.box(Vector3.new(1.2, 0.2, 0.22), CFrame.new(0, 0, GZ), d.Guard, Enum.Material.Metal)
+	b.ball(0.26, CFrame.new(0.6, 0, GZ), d.Guard, Enum.Material.Metal)
+	b.ball(0.26, CFrame.new(-0.6, 0, GZ), d.Guard, Enum.Material.Metal)
+end
+
+function Hilts.Curved(b, d)
+	b.box(Vector3.new(0.36, 0.22, 0.24), CFrame.new(0, 0, GZ), d.Guard, Enum.Material.Metal)
+	b.box(Vector3.new(0.62, 0.18, 0.18), CFrame.new(0.42, 0, GZ + 0.1) * CFrame.Angles(0, math.rad(-28), 0), d.Guard, Enum.Material.Metal)
+	b.box(Vector3.new(0.62, 0.18, 0.18), CFrame.new(-0.42, 0, GZ + 0.1) * CFrame.Angles(0, math.rad(28), 0), d.Guard, Enum.Material.Metal)
+end
+
+function Hilts.Wings(b, d, em)
+	-- two blades swept up towards the sword like wings
+	for _, side in ipairs({ 1, -1 }) do
+		local F = CFrame.new(0.14 * side, 0, GZ - 0.04) * CFrame.Angles(0, math.rad(58 * side), 0)
+		b.tip(F, 0, 0.34, 0.8, 0.15, d.Guard, Enum.Material.Metal)
+		b.half(F, 0.05, 0.12, 0.55, 0.16, 1, 0, d.Edge, em)
+	end
+	b.box(Vector3.new(0.42, 0.22, 0.3), CFrame.new(0, 0, GZ), d.Guard, Enum.Material.Metal)
+	b.ball(0.22, CFrame.new(0, 0.08, GZ), d.Edge, em)
+end
+
+function Hilts.Spiked(b, d)
+	b.box(Vector3.new(0.9, 0.2, 0.24), CFrame.new(0, 0, GZ), d.Guard, Enum.Material.Metal)
+	for _, side in ipairs({ 1, -1 }) do
+		b.tip(CFrame.new(0.45 * side, 0, GZ) * CFrame.Angles(0, math.rad(90 * side), 0), 0, 0.2, 0.36, 0.18, d.Guard, Enum.Material.Metal)
+	end
+	b.tip(CFrame.new(0, 0, GZ + 0.05), 0, 0.22, 0.32, 0.16, d.Guard, Enum.Material.Metal)
+end
+
+function Hilts.Disc(b, d, em)
+	b.cyl(0.14, 0.9, CFrame.new(0, 0, GZ) * CFrame.Angles(0, math.rad(90), 0), d.Guard, Enum.Material.Metal)
+	b.cyl(0.16, 0.5, CFrame.new(0, 0, GZ) * CFrame.Angles(0, math.rad(90), 0), d.Edge, em)
+end
+
+-- Pommels ---------------------------------------------------------------------------------------
+local Pommels = {}
+local PZ = -2.08
+
+function Pommels.Ball(b, d)
+	b.ball(0.32, CFrame.new(0, 0, PZ), d.Guard, Enum.Material.Metal)
+end
+
+function Pommels.Gem(b, d, em)
+	b.box(Vector3.new(0.22, 0.22, 0.12), CFrame.new(0, 0, PZ + 0.08), d.Guard, Enum.Material.Metal)
+	b.ball(0.28, CFrame.new(0, 0, PZ - 0.06), d.Edge, em)
+end
+
+function Pommels.Spike(b, d)
+	b.box(Vector3.new(0.24, 0.24, 0.12), CFrame.new(0, 0, PZ + 0.08), d.Guard, Enum.Material.Metal)
+	b.tip(CFrame.new(0, 0, PZ + 0.04) * CFrame.Angles(0, math.pi, 0), 0, 0.26, 0.34, 0.2, d.Guard, Enum.Material.Metal)
+end
+
+function Pommels.Ring(b, d, em)
+	b.cyl(0.08, 0.42, CFrame.new(0, 0, PZ - 0.08) * CFrame.Angles(0, 0, math.rad(90)), d.Guard, Enum.Material.Metal)
+	b.ball(0.18, CFrame.new(0, 0, PZ - 0.08), d.Edge, em)
+end
+
+-- Auras (particles along the blade) -----------------------------------------------------------
+local function seq(a, b2)
+	return NumberSequence.new({ NumberSequenceKeypoint.new(0, a), NumberSequenceKeypoint.new(1, b2) })
+end
+
+local AURAS = {
+	Embers = function(d)
+		return { Texture = TEX.sparks, Color = ColorSequence.new(d.Edge, d.Blade), Size = seq(0.18, 0), Speed = NumberRange.new(0.5, 1.5), Lifetime = NumberRange.new(0.6, 1), Acceleration = Vector3.new(0, 3, 0) }
+	end,
+	Electric = function(d)
+		return { Texture = TEX.sparks, Color = ColorSequence.new(d.Edge), Size = seq(0.3, 0.05), Speed = NumberRange.new(2, 4), Lifetime = NumberRange.new(0.12, 0.25), RotSpeed = NumberRange.new(-400, 400) }
+	end,
+	Sparkles = function(d)
+		return { Texture = TEX.sparkle, Color = ColorSequence.new(d.Blade, d.Edge), Size = seq(0.3, 0), Speed = NumberRange.new(0.2, 0.6), Lifetime = NumberRange.new(0.5, 0.9) }
+	end,
+	Void = function(d)
+		return { Texture = TEX.smoke, Color = ColorSequence.new(Color3.new(0, 0, 0), d.Edge), Size = seq(0.45, 0.1), Speed = NumberRange.new(0.2, 0.5), Lifetime = NumberRange.new(0.6, 1.1), Acceleration = Vector3.new(0, 1, 0), Transparency = seq(0.3, 1), LightEmission = 0.4 }
+	end,
+	Leaves = function(d)
+		return { Texture = TEX.sparkle, Color = ColorSequence.new(d.Edge, d.Blade), Size = seq(0.28, 0.1), Speed = NumberRange.new(0.3, 0.8), Lifetime = NumberRange.new(0.8, 1.4), Acceleration = Vector3.new(0, -1.5, 0), RotSpeed = NumberRange.new(-120, 120) }
+	end,
+	Toxic = function(d)
+		return { Texture = TEX.smoke, Color = ColorSequence.new(d.Blade, d.Edge), Size = seq(0.35, 0.6), Speed = NumberRange.new(0.3, 0.6), Lifetime = NumberRange.new(0.6, 1), Acceleration = Vector3.new(0, 1.5, 0), Transparency = seq(0.4, 1), LightEmission = 0.6 }
+	end,
+	Bubbles = function(d)
+		return { Texture = TEX.glow, Color = ColorSequence.new(d.Edge), Size = seq(0.18, 0.28), Speed = NumberRange.new(0.3, 0.8), Lifetime = NumberRange.new(0.7, 1.2), Acceleration = Vector3.new(0, 2, 0), Transparency = seq(0.3, 1) }
+	end,
+	Fire = function(d)
+		return { Texture = TEX.fire, Color = ColorSequence.new(d.Edge, d.Blade), Size = seq(0.5, 0), Speed = NumberRange.new(0.8, 1.6), Lifetime = NumberRange.new(0.35, 0.6), Acceleration = Vector3.new(0, 4, 0), RotSpeed = NumberRange.new(-90, 90) }
+	end,
+	Snow = function(_d)
+		return { Texture = TEX.sparkle, Color = ColorSequence.new(Color3.fromRGB(235, 248, 255)), Size = seq(0.22, 0.05), Speed = NumberRange.new(0.2, 0.5), Lifetime = NumberRange.new(1, 1.6), Acceleration = Vector3.new(0, -1, 0) }
+	end,
+	Smoke = function(d)
+		return { Texture = TEX.smoke, Color = ColorSequence.new(Color3.fromRGB(30, 28, 36), d.Edge), Size = seq(0.4, 0.8), Speed = NumberRange.new(0.2, 0.4), Lifetime = NumberRange.new(0.8, 1.3), Transparency = seq(0.5, 1), LightEmission = 0.1 }
+	end,
+	Stars = function(d)
+		return {
+			Texture = TEX.sparkle,
+			Color = ColorSequence.new(d.Edge, Color3.new(1, 1, 1)),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.4), NumberSequenceKeypoint.new(1, 0) }),
+			Speed = NumberRange.new(0.1, 0.3),
+			Lifetime = NumberRange.new(0.8, 1.4),
+		}
+	end,
+	Rainbow = function(_d)
+		return {
+			Texture = TEX.sparkle,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 70, 70)),
+				ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 220, 60)),
+				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(80, 255, 120)),
+				ColorSequenceKeypoint.new(0.75, Color3.fromRGB(80, 160, 255)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 90, 255)),
+			}),
+			Size = seq(0.35, 0),
+			Speed = NumberRange.new(0.3, 0.8),
+			Lifetime = NumberRange.new(0.7, 1.2),
+		}
+	end,
+}
+
+local function addAura(b, handle, d, order, len, scale)
+	local make = AURAS[d.Aura or "None"]
+	if not make or order < 2 then
+		return
+	end
+	local zone = b.box(Vector3.new(0.4, 0.12, len - 0.4), CFrame.new(0, 0, Z0 + (len - 0.4) / 2 + 0.2), Color3.new(), nil, 1)
+	zone.Name = "AuraZone"
+	local props = make(d)
+	local pe = Instance.new("ParticleEmitter")
+	pe.Name = "Aura"
+	pe.LightEmission = props.LightEmission or 1
+	pe.Rate = ({ 0, 5, 9, 15, 26 })[order]
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Transparency = props.Transparency or seq(0.1, 1)
+	pe.LockedToPart = false
+	for k, v in pairs(props) do
+		if k ~= "Transparency" and k ~= "LightEmission" then
+			if k == "Size" then
+				local kps = {}
+				for _, kp in ipairs(v.Keypoints) do
+					table.insert(kps, NumberSequenceKeypoint.new(kp.Time, kp.Value * scale))
+				end
+				v = NumberSequence.new(kps)
+			end
+			(pe :: any)[k] = v
+		end
+	end
+	pe.Parent = zone
+	if order == 5 then
+		-- godlies get a second, brighter layer of glints
+		local glint = Instance.new("ParticleEmitter")
+		glint.Name = "Glint"
+		glint.Texture = TEX.sparkle
+		glint.Color = ColorSequence.new(d.Edge, Color3.new(1, 1, 1))
+		glint.LightEmission = 1
+		glint.Rate = 10
+		glint.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.5 * scale), NumberSequenceKeypoint.new(1, 0) })
+		glint.Lifetime = NumberRange.new(0.4, 0.7)
+		glint.Speed = NumberRange.new(0, 0.2)
+		glint.Parent = zone
+	end
+	local _ = handle
 end
 
 function SwordModel.build(def, scale)
 	scale = scale or 1
-	local handle, grip
-	local tpl = template(def)
-	if tpl then
-		handle = tpl:Clone()
-		local gv = handle:FindFirstChild("Grip")
-		grip = if gv then gv.Value else SwordModel.CLASSIC_GRIP
-		if gv then
-			gv:Destroy()
-		end
-		if def.Style ~= "Real" then
-			paint(handle, def, def.Style == "Neon")
+	local order = Config.Rarities[def.Rarity].Order
+	local handle
+	local len = 3.1
+	if def.Shape == "Classic" or not def.Shape then
+		handle = classicHandle()
+		handle.Size *= scale
+		local m = handle:FindFirstChildOfClass("SpecialMesh")
+		if m then
+			m.Scale = Vector3.new(scale, scale, scale)
 		end
 	else
-		handle, grip = classicHandle(def)
+		handle = Instance.new("Part")
+		handle.Size = Vector3.new(1, 0.8, 4) * scale
+		handle.Transparency = 1
+		handle.CFrame = CFrame.new()
+		local b = newBuilder(handle, scale)
+		local bm = MATERIALS[def.Material] or Enum.Material.Metal
+		local em = if order >= 2 then Enum.Material.Neon else Enum.Material.Metal
+		local d = { Blade = def.Blade, Edge = def.Edge or def.Blade, Guard = def.Guard }
+		len = (Blades[def.Shape] or Blades.Long)(b, d, bm, em)
+		;(Hilts[def.Hilt] or Hilts.Cross)(b, d, em)
+		;(Pommels[def.Pommel] or Pommels.Ball)(b, d, em)
+		if order == 5 and def.Shape ~= "Runeblade" then
+			godlyDecor(b, d, len)
+		end
+		-- grip: wrapped handle
+		local wrap = def.Guard:Lerp(Color3.new(0, 0, 0), 0.55)
+		b.cyl(1.05, 0.22, CFrame.new(0, 0, -1.48) * CFrame.Angles(0, math.rad(90), 0), wrap, Enum.Material.Fabric)
+		for _, z in ipairs({ -1.15, -1.48, -1.81 }) do
+			b.cyl(0.06, 0.25, CFrame.new(0, 0, z) * CFrame.Angles(0, math.rad(90), 0), def.Guard, Enum.Material.Metal)
+		end
+		addAura(b, handle, def, order, len, scale)
+		if order >= 4 or def.Shape == "Energy" or bm == Enum.Material.Neon then
+			local light = Instance.new("PointLight")
+			light.Color = def.Edge or def.Blade
+			light.Range = (if order == 5 then 10 else 6) * scale
+			light.Brightness = if order == 5 then 1.6 else 0.9
+			light.Parent = handle
+		end
 	end
 	handle.Name = "Handle"
 	handle.CanCollide = false
 	handle.Massless = true
 	handle.CastShadow = false
-	if scale ~= 1 then
-		handle.Size *= scale
-		for _, d in ipairs(handle:GetDescendants()) do
-			if d:IsA("SpecialMesh") then
-				d.Scale *= scale
-			end
-		end
-	end
 
-	-- effects by rarity
-	local order = Config.Rarities[def.Rarity].Order
-	local axis, len = longestAxis(handle.Size)
+	-- swing trail along the blade (uncommon and up)
 	if order >= 2 then
 		local a0 = Instance.new("Attachment")
-		a0.Position = axis * (len * 0.1)
+		a0.Position = Vector3.new(0, 0, Z0 + 0.3) * scale
 		a0.Parent = handle
 		local a1 = Instance.new("Attachment")
-		a1.Position = axis * (len * 0.48)
+		a1.Position = Vector3.new(0, 0, Z0 + len) * scale
 		a1.Parent = handle
 		local trail = Instance.new("Trail")
 		trail.Attachment0 = a0
 		trail.Attachment1 = a1
-		trail.Lifetime = 0.08 + order * 0.04
-		trail.Color = ColorSequence.new(def.Blade, def.Guard)
-		trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, if order >= 4 then 0.2 else 0.55), NumberSequenceKeypoint.new(1, 1) })
+		trail.Lifetime = 0.1 + order * 0.04
+		trail.Color = ColorSequence.new(def.Edge or def.Blade, def.Blade)
+		trail.Transparency = seq(if order >= 4 then 0.15 else 0.5, 1)
 		trail.LightEmission = 1
 		trail.FaceCamera = true
 		trail.Parent = handle
 	end
-	if order >= 4 then
-		local light = Instance.new("PointLight")
-		light.Color = def.Blade
-		light.Range = (if order == 5 then 10 else 6) * scale
-		light.Brightness = if order == 5 then 1.5 else 0.8
-		light.Parent = handle
-	end
-	if order == 5 then
-		local pe = Instance.new("ParticleEmitter")
-		pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		pe.Color = ColorSequence.new(def.Blade, def.Guard)
-		pe.LightEmission = 1
-		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3 * scale), NumberSequenceKeypoint.new(1, 0) })
-		pe.Transparency = NumberSequence.new(0.1, 1)
-		pe.Lifetime = NumberRange.new(0.4, 0.8)
-		pe.Rate = 10
-		pe.Speed = NumberRange.new(0.3, 1)
-		pe.SpreadAngle = Vector2.new(180, 180)
-		pe.Parent = handle
-	end
-	return handle, grip
+	return handle, SwordModel.CLASSIC_GRIP
 end
 
--- CFrame that shows a built sword blade-up at `center` (the way it's held, turned upright)
+-- moves a built sword (handle + welded pieces) to `cf` without needing physics (menus, displays)
+function SwordModel.place(handle, cf)
+	handle.CFrame = cf
+	for _, p in ipairs(handle:GetChildren()) do
+		if p:IsA("BasePart") then
+			local w = p:FindFirstChildOfClass("Weld")
+			if w then
+				p.CFrame = cf * w.C0
+			end
+		end
+	end
+end
+
+-- CFrame that shows a built sword blade-up at `center`, centred on its middle
 function SwordModel.uprightCFrame(center, grip, tilt)
 	local rot = grip - grip.Position
-	return CFrame.new(center) * CFrame.Angles(0, 0, tilt or 0) * rot:Inverse()
+	return CFrame.new(center) * CFrame.Angles(0, 0, tilt or 0) * rot:Inverse() * CFrame.new(0, 0, -0.3)
 end
 
 return SwordModel
-]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000021"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000011"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
+]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000020"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000010"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
 -- Starts Vengeance: builds the lobby, makes the remotes, forces R6 and wires every module.
 
 local Players = game:GetService("Players")
@@ -567,7 +874,6 @@ local Crates = require(script:WaitForChild("Crates"))
 local Trading = require(script:WaitForChild("Trading"))
 local Leaderboards = require(script:WaitForChild("Leaderboards"))
 local AdminCommands = require(script:WaitForChild("AdminCommands"))
-local GearLoader = require(script:WaitForChild("GearLoader"))
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
@@ -600,11 +906,6 @@ local lobbyOk, lobbyErr = pcall(Lobby.build)
 if not lobbyOk then
 	warn("[GameServer] Lobby.build failed: " .. tostring(lobbyErr))
 end
--- load the real Roblox sword models, then swap them onto the crate displays
-task.spawn(function()
-	GearLoader.load(25)
-	Lobby.refreshDisplays()
-end)
 Trading.init(R)
 Leaderboards.start()
 Swords.onHit = function(attacker, _victim, damage, position)
@@ -1476,105 +1777,13 @@ game:BindToClose(function()
 end)
 
 return Data
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">GearLoader</string><ProtectedString name="Source"><![CDATA[-- GearLoader (ModuleScript under GameServer)
--- Loads the real Roblox gear swords listed in Config.Gear (they're made by Roblox, so any game can
--- load them) and keeps just their 3D handle as a template in ReplicatedStorage.SwordModels,
--- with the gear's own grip stored as a "Grip" CFrameValue. Scripts and sounds are thrown away.
--- A gear that fails to load is skipped (that sword falls back to the classic sword).
-
-local InsertService = game:GetService("InsertService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
-
-local GearLoader = {}
-
-local KEEP = { SpecialMesh = true, BlockMesh = true, CylinderMesh = true, SurfaceAppearance = true, Decal = true, Texture = true }
-
-local function clean(handle)
-	for _, d in ipairs(handle:GetDescendants()) do
-		if not KEEP[d.ClassName] and not d:IsA("Attachment") then
-			d:Destroy()
-		end
-	end
-	for _, d in ipairs(handle:GetDescendants()) do
-		if d:IsA("Attachment") then
-			d:Destroy()
-		end
-	end
-end
-
-local function loadOne(folder, key, id)
-	local ok, model = pcall(function()
-		return InsertService:LoadAsset(id)
-	end)
-	if not ok or not model then
-		warn("[GearLoader] couldn't load " .. key .. " (" .. tostring(id) .. "): " .. tostring(model))
-		return
-	end
-	local tool = model:FindFirstChildWhichIsA("Tool", true)
-	local handle = tool and tool:FindFirstChild("Handle")
-	if not tool or not handle or not handle:IsA("BasePart") then
-		warn("[GearLoader] " .. key .. " has no sword handle, skipping")
-		model:Destroy()
-		return
-	end
-	local size = handle.Size
-	if math.max(size.X, size.Y, size.Z) < 1.2 then
-		warn("[GearLoader] " .. key .. " (" .. tool.Name .. ") is too small to be a sword, skipping")
-		model:Destroy()
-		return
-	end
-	local tpl = handle:Clone()
-	clean(tpl)
-	tpl.Name = key
-	tpl.Anchored = false
-	tpl.CanCollide = false
-	tpl.Massless = true
-	tpl.CFrame = CFrame.new()
-	if tpl.Transparency > 0.9 then
-		tpl.Transparency = 0
-	end
-	local grip = Instance.new("CFrameValue")
-	grip.Name = "Grip"
-	grip.Value = tool.Grip
-	grip.Parent = tpl
-	tpl.Parent = folder
-	model:Destroy()
-end
-
--- loads everything in parallel; returns after all finish or `timeout` seconds
-function GearLoader.load(timeout)
-	local folder = ReplicatedStorage:FindFirstChild("SwordModels")
-	if folder then
-		folder:Destroy()
-	end
-	folder = Instance.new("Folder")
-	folder.Name = "SwordModels"
-	folder.Parent = ReplicatedStorage
-	local pending = 0
-	for key, g in pairs(Config.Gear) do
-		pending += 1
-		task.spawn(function()
-			pcall(loadOne, folder, key, g)
-			pending -= 1
-		end)
-	end
-	local t = os.clock()
-	while pending > 0 and os.clock() - t < (timeout or 25) do
-		task.wait(0.1)
-	end
-	local loaded = #folder:GetChildren()
-	print(string.format("[GearLoader] loaded %d of the real sword models", loaded))
-	folder:SetAttribute("Ready", true)
-end
-
-return GearLoader
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000009"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under GameServer)
--- Every sword has a kill effect, coloured with the sword's colours:
---   Common = Poof, Uncommon = Sparks, Rare = Shatter,
---   Legendary = its crate's theme (Lightning, Leaves, Splash, Flame, Freeze, BlackHole, Stars, Ascend),
---   Godly = a huge version of the theme with a shockwave and a sky beam.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under GameServer)
+-- Every sword has its own kill effect: def.Kill = { body, extra, extra... }.
+--   body  = what happens to the victim (Pixel, Dissolve, Shatter, Launch, Melt, Explode, Spin, Sink,
+--           Crystallise, Shrink, Freeze, Vaporise, Ascend, Poof)
+--   extra = what happens around them (Ring, Lightning, Fireworks, Tornado, Rain, Vines, Spikes, Pillar,
+--           Wave, Portal, Slash, Nova, Meteor, BlackHole, Beam)
+-- No two swords share the same combination. Godlies play everything twice as big.
 
 local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
@@ -1674,175 +1883,416 @@ local function hideBody(character)
 	end
 end
 
--- Effects -------------------------------------------------------------------------------
-local Fx = {}
+-- ghost copies of the victim's body parts (so effects can move them without physics)
+local function ghosts(character, color, material, transparency)
+	local list = {}
+	for _, p in ipairs(bodyParts(character)) do
+		local g = fxPart({ Size = p.Size, CFrame = p.CFrame, Color = color or p.Color, Material = material or Enum.Material.SmoothPlastic, Transparency = transparency or 0 })
+		table.insert(list, g)
+	end
+	hideBody(character)
+	return list
+end
 
-function Fx.Poof(pos, def)
-	burst(pos, 10, { Color3.fromRGB(220, 220, 220), def.Blade }, 1.2, 4, 3, 0.6, Enum.Material.SmoothPlastic)
+local function emitter(pos, props, duration)
+	local holder = fxPart({ Size = Vector3.new(3, 5, 3), Position = pos, Transparency = 1 })
+	local pe = Instance.new("ParticleEmitter")
+	pe.LightEmission = 1
+	pe.SpreadAngle = Vector2.new(180, 180)
+	for k, v in pairs(props) do
+		(pe :: any)[k] = v
+	end
+	pe.Parent = holder
+	pe:Emit(props.Burst or 30)
+	pe.Enabled = false
+	Debris:AddItem(holder, duration or 3)
+end
+
+-- Body effects ----------------------------------------------------------------------------------
+local Body = {}
+
+function Body.Poof(char, pos, d)
+	burst(pos, 10, { Color3.fromRGB(220, 220, 220), d.Blade }, 1.2, 4, 3, 0.6, Enum.Material.SmoothPlastic)
+	hideBody(char)
 	sound("rbxasset://sounds/snap.mp3", pos, 0.6)
 end
 
-function Fx.Sparks(pos, def)
-	burst(pos, 22, { def.Blade, def.Guard, Color3.new(1, 1, 1) }, 0.45, 9, 8, 0.8)
-	sound("rbxasset://sounds/electronicpingshort.wav", pos, 0.5, 1.4)
+function Body.Pixel(char, pos, d, s)
+	for _, p in ipairs(bodyParts(char)) do
+		for _ = 1, 4 do
+			local c = fxPart({ Size = Vector3.new(0.5, 0.5, 0.5) * s, CFrame = p.CFrame * CFrame.new(rnd(0.5), rnd(0.8), rnd(0.3)), Color = if math.random() < 0.5 then p.Color else d.Edge, Material = Enum.Material.SmoothPlastic })
+			tween(c, 0.9, { CFrame = c.CFrame + Vector3.new(rnd(4 * s), -2 + math.random() * 3, rnd(4 * s)), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			Debris:AddItem(c, 1)
+		end
+	end
+	hideBody(char)
+	sound("rbxasset://sounds/snap.mp3", pos, 0.8, 0.7)
 end
 
-function Fx.Shatter(pos, def, character)
-	for _, p in ipairs(bodyParts(character)) do
+function Body.Dissolve(char, pos, d, s)
+	for _, g in ipairs(ghosts(char, d.Edge, Enum.Material.Neon, 0.1)) do
+		tween(g, 1.1, { Transparency = 1, Size = g.Size * 0.6, CFrame = g.CFrame + Vector3.new(0, 1.5, 0) })
+		Debris:AddItem(g, 1.2)
+	end
+	emitter(pos, { Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(d.Edge, d.Blade), Size = NumberSequence.new(0.4 * s, 0), Speed = NumberRange.new(1, 3), Lifetime = NumberRange.new(0.8, 1.4), Acceleration = Vector3.new(0, 4, 0), Burst = math.floor(40 * s) })
+	sound("rbxasset://sounds/electronicpingshort.wav", pos, 0.6, 0.8)
+end
+
+function Body.Shatter(char, pos, d)
+	for _, p in ipairs(bodyParts(char)) do
 		for _ = 1, 3 do
-			local shard = fxPart({ Size = p.Size * 0.45, CFrame = p.CFrame, Color = def.Blade, Material = Enum.Material.Glass, Transparency = 0.2 })
+			local shard = fxPart({ Size = p.Size * 0.45, CFrame = p.CFrame, Color = d.Blade, Material = Enum.Material.Glass, Transparency = 0.2 })
 			tween(shard, 0.9, { CFrame = p.CFrame * CFrame.new(rnd(5), math.random() * 4, rnd(5)) * CFrame.Angles(rnd(3), rnd(3), rnd(3)), Transparency = 1 })
 			Debris:AddItem(shard, 1)
 		end
 	end
-	hideBody(character)
+	hideBody(char)
 	sound("rbxasset://sounds/glassbreak.wav", pos, 0.8)
 end
 
-function Fx.Lightning(pos, def, _character, scale)
-	for n = 1, if scale > 1 then 4 else 1 do
-		local top = pos + Vector3.new(rnd(6 * scale), 80, rnd(6 * scale))
-		local last = top
-		for i = 1, 9 do
-			local nextPos = top:Lerp(pos, i / 9) + (if i < 9 then Vector3.new(rnd(3), 0, rnd(3)) else Vector3.zero)
-			local seg = fxPart({ Size = Vector3.new(0.6 * scale, 0.6 * scale, (nextPos - last).Magnitude), CFrame = CFrame.lookAt((last + nextPos) / 2, nextPos), Color = if n % 2 == 0 then def.Guard else def.Blade })
-			tween(seg, 0.5, { Transparency = 1 })
-			Debris:AddItem(seg, 0.6)
-			last = nextPos
-		end
-		task.wait(0.07)
+function Body.Launch(char, pos, d, s)
+	for _, g in ipairs(ghosts(char, nil, nil, 0)) do
+		tween(g, 0.9, { CFrame = g.CFrame * CFrame.new(rnd(2), 60 * s, rnd(2)) * CFrame.Angles(rnd(6), rnd(6), rnd(6)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(g, 0.95)
 	end
-	local flash = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(2, 2, 2), Position = pos, Color = def.Blade, Transparency = 0.2 })
-	tween(flash, 0.4, { Size = Vector3.new(14, 14, 14) * scale, Transparency = 1 })
-	Debris:AddItem(flash, 0.5)
-	sound("rbxasset://sounds/electronicpingshort.wav", pos, 1, 0.6)
-end
-
-function Fx.Leaves(pos, def, character, scale)
-	burst(pos, math.floor(30 * scale), { def.Blade, def.Guard, Color3.fromRGB(60, 160, 50) }, 0.7, 10 * scale, 10 * scale, 1.4, Enum.Material.Grass)
-	for i = 1, math.floor(6 * scale) do
-		local a = i / (6 * scale) * math.pi * 2
-		local vine = fxPart({ Size = Vector3.new(0.5, 0.5, 0.5), CFrame = CFrame.new(pos + Vector3.new(math.cos(a) * 2, -2.5, math.sin(a) * 2)), Color = Color3.fromRGB(50, 130, 40), Material = Enum.Material.Grass })
-		tween(vine, 0.5, { Size = Vector3.new(0.6, 6 * scale, 0.6), CFrame = vine.CFrame * CFrame.new(0, 3 * scale, 0) })
-		task.delay(1, function()
-			tween(vine, 0.4, { Transparency = 1 })
-		end)
-		Debris:AddItem(vine, 1.5)
-	end
-	hideBody(character)
-	sound("rbxasset://sounds/action_jump.mp3", pos, 0.6, 0.7)
-end
-
-function Fx.Splash(pos, def, character, scale)
-	local water = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(3, 3, 3), Position = pos, Color = def.Blade, Material = Enum.Material.Glass, Transparency = 0.3 })
-	tween(water, 0.5, { Size = Vector3.new(12, 12, 12) * scale, Transparency = 1 })
-	Debris:AddItem(water, 0.6)
-	burst(pos, math.floor(30 * scale), { def.Blade, Color3.fromRGB(200, 240, 255) }, 0.6, 10 * scale, 14 * scale, 1.1, Enum.Material.Glass)
-	hideBody(character)
-	sound("rbxasset://sounds/impact_water.mp3", pos, 1)
-end
-
-function Fx.Flame(pos, def, character, scale)
-	local pillar = fxPart({ Size = Vector3.new(3, 1, 3) * scale, CFrame = CFrame.new(pos - Vector3.new(0, 3, 0)), Color = def.Blade })
-	tween(pillar, 0.35, { Size = Vector3.new(3 * scale, 30 * scale, 3 * scale), CFrame = CFrame.new(pos + Vector3.new(0, 12 * scale, 0)) })
-	task.delay(0.5, function()
-		tween(pillar, 0.5, { Transparency = 1, Size = Vector3.new(0.2, 30 * scale, 0.2) })
+	task.delay(0.9, function()
+		burst(pos + Vector3.new(0, 60 * s, 0), math.floor(26 * s), { d.Blade, d.Edge }, 1, 14 * s, 8, 0.9)
 	end)
-	Debris:AddItem(pillar, 1.1)
-	local fire = Instance.new("Fire")
-	fire.Size = 8 * scale
-	fire.Heat = 20
-	fire.Color = def.Blade
-	fire.SecondaryColor = def.Guard
-	fire.Parent = pillar
-	burst(pos, math.floor(18 * scale), { def.Blade, def.Guard }, 0.6, 6 * scale, 16 * scale, 1)
-	hideBody(character)
-	sound("rbxasset://sounds/Rocket shot.wav", pos, 0.8, 0.8)
+	sound("rbxasset://sounds/Rocket shot.wav", pos, 0.8, 1.2)
 end
 
-function Fx.Freeze(pos, def, character, scale)
-	local block = fxPart({ Size = Vector3.new(5, 7, 5), CFrame = CFrame.new(pos), Color = def.Blade, Material = Enum.Material.Ice, Transparency = 0.35, Anchored = true })
-	for _, p in ipairs(character:GetDescendants()) do
+function Body.Melt(char, pos, d, s)
+	local puddle = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 1, 1), CFrame = CFrame.new(pos - Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Blade, Material = Enum.Material.Neon, Transparency = 0.2 })
+	tween(puddle, 0.8, { Size = Vector3.new(0.15, 7 * s, 7 * s) })
+	for _, g in ipairs(ghosts(char, d.Blade, Enum.Material.Neon, 0)) do
+		tween(g, 0.8, { Size = Vector3.new(g.Size.X * 1.3, 0.1, g.Size.Z * 1.3), CFrame = CFrame.new(g.Position.X, pos.Y - 2.9, g.Position.Z), Transparency = 0.5 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(g, 0.85)
+	end
+	task.delay(1.2, function()
+		tween(puddle, 0.6, { Transparency = 1 })
+	end)
+	Debris:AddItem(puddle, 2)
+	sound("rbxasset://sounds/impact_water.mp3", pos, 0.6, 0.6)
+end
+
+function Body.Explode(char, pos, d, s)
+	local flash = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(2, 2, 2), Position = pos, Color = d.Edge, Transparency = 0.1 })
+	tween(flash, 0.35, { Size = Vector3.new(12, 12, 12) * s, Transparency = 1 })
+	Debris:AddItem(flash, 0.4)
+	for _, g in ipairs(ghosts(char)) do
+		local dir = (g.Position - pos + Vector3.new(rnd(1), 1, rnd(1))).Unit
+		tween(g, 0.9, { CFrame = (g.CFrame + dir * 14 * s) * CFrame.Angles(rnd(6), rnd(6), rnd(6)), Transparency = 1 })
+		Debris:AddItem(g, 0.95)
+	end
+	burst(pos, math.floor(20 * s), { d.Blade, d.Edge }, 0.7, 12 * s, 10 * s, 0.8)
+	sound("rbxasset://sounds/collide.wav", pos, 1, 0.8)
+end
+
+function Body.Spin(char, pos, d, s)
+	for i, g in ipairs(ghosts(char, d.Blade, Enum.Material.Neon, 0.2)) do
+		task.spawn(function()
+			local a0 = i
+			for step = 1, 24 do
+				local a = a0 + step * 0.45
+				local r = 1.5 + step * 0.12 * s
+				tween(g, 0.05, { CFrame = CFrame.new(pos + Vector3.new(math.cos(a) * r, step * 0.4 * s, math.sin(a) * r)) * CFrame.Angles(0, a, 0), Transparency = 0.2 + step / 30 })
+				task.wait(0.05)
+			end
+			g:Destroy()
+		end)
+	end
+	sound("rbxasset://sounds/swordlunge.wav", pos, 1, 0.8)
+end
+
+function Body.Sink(char, pos, d, s)
+	local hole = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 1, 1), CFrame = CFrame.new(pos - Vector3.new(0, 2.95, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
+	local rim = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.08, 1.4, 1.4), CFrame = hole.CFrame * CFrame.new(-0.02, 0, 0), Color = d.Edge })
+	tween(hole, 0.3, { Size = Vector3.new(0.1, 5 * s, 5 * s) })
+	tween(rim, 0.3, { Size = Vector3.new(0.08, 5.6 * s, 5.6 * s) })
+	for _, g in ipairs(ghosts(char)) do
+		tween(g, 1, { CFrame = g.CFrame - Vector3.new(0, 7, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(g, 1)
+	end
+	task.delay(1.1, function()
+		tween(hole, 0.3, { Size = Vector3.new(0.1, 0.1, 0.1) })
+		tween(rim, 0.3, { Size = Vector3.new(0.08, 0.1, 0.1), Transparency = 1 })
+	end)
+	Debris:AddItem(hole, 1.5)
+	Debris:AddItem(rim, 1.5)
+	sound("rbxasset://sounds/electronicpingshort.wav", pos, 0.7, 0.4)
+end
+
+function Body.Crystallise(char, pos, d, s)
+	local list = ghosts(char, d.Blade, Enum.Material.Glass, 0.15)
+	sound("rbxasset://sounds/electronicpingshort.wav", pos, 0.7, 1.6)
+	task.delay(0.7, function()
+		for _, g in ipairs(list) do
+			for _ = 1, 3 do
+				local shard = fxPart({ Size = g.Size * 0.4, CFrame = g.CFrame, Color = d.Edge, Material = Enum.Material.Glass, Transparency = 0.1 })
+				tween(shard, 0.8, { CFrame = g.CFrame * CFrame.new(rnd(4 * s), math.random() * 3, rnd(4 * s)) * CFrame.Angles(rnd(3), rnd(3), rnd(3)), Transparency = 1 })
+				Debris:AddItem(shard, 0.9)
+			end
+			g:Destroy()
+		end
+		sound("rbxasset://sounds/glassbreak.wav", pos, 1)
+	end)
+end
+
+function Body.Shrink(char, pos, d)
+	for _, g in ipairs(ghosts(char, d.Blade, Enum.Material.Neon, 0)) do
+		tween(g, 0.6, { CFrame = CFrame.new(pos), Size = Vector3.new(0.05, 0.05, 0.05) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		Debris:AddItem(g, 0.65)
+	end
+	task.delay(0.6, function()
+		local pop = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.4, 0.4, 0.4), Position = pos, Color = d.Edge })
+		tween(pop, 0.25, { Size = Vector3.new(3, 3, 3), Transparency = 1 })
+		Debris:AddItem(pop, 0.3)
+	end)
+	sound("rbxasset://sounds/electronicpingshort.wav", pos, 0.7, 0.6)
+end
+
+function Body.Freeze(char, pos, d, s)
+	local block = fxPart({ Size = Vector3.new(5, 7, 5), CFrame = CFrame.new(pos), Color = d.Blade, Material = Enum.Material.Ice, Transparency = 0.35 })
+	for _, p in ipairs(char:GetDescendants()) do
 		if p:IsA("BasePart") then
 			p.Anchored = true
 		end
 	end
-	task.delay(1.2, function()
-		burst(pos, math.floor(24 * scale), { def.Blade, Color3.new(1, 1, 1) }, 0.9, 9 * scale, 8 * scale, 0.9, Enum.Material.Ice)
+	task.delay(1.1, function()
+		burst(pos, math.floor(24 * s), { d.Blade, Color3.new(1, 1, 1) }, 0.9, 9 * s, 8 * s, 0.9, Enum.Material.Ice)
 		block:Destroy()
-		hideBody(character)
+		hideBody(char)
 		sound("rbxasset://sounds/glassbreak.wav", pos, 1, 0.8)
 	end)
 	Debris:AddItem(block, 1.3)
 end
 
-function Fx.BlackHole(pos, def, character, scale)
-	local hole = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(1, 1, 1), Position = pos, Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
-	local halo = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.4, 1.4, 1.4), Position = pos, Color = def.Guard, Transparency = 0.5 })
-	tween(hole, 0.4, { Size = Vector3.new(7, 7, 7) * scale })
-	tween(halo, 0.4, { Size = Vector3.new(9, 9, 9) * scale })
-	for _, p in ipairs(bodyParts(character)) do
-		local ghost = fxPart({ Size = p.Size, CFrame = p.CFrame, Color = def.Blade })
-		tween(ghost, 0.8, { CFrame = CFrame.new(pos), Size = Vector3.new(0.1, 0.1, 0.1) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		Debris:AddItem(ghost, 0.9)
+function Body.Vaporise(char, pos, d, s)
+	for _, g in ipairs(ghosts(char, Color3.new(1, 1, 1), Enum.Material.Neon, 0)) do
+		tween(g, 0.15, { Color = d.Edge, Size = g.Size * 1.15 })
+		task.delay(0.15, function()
+			tween(g, 0.35, { Transparency = 1, Size = g.Size * 0.2 })
+		end)
+		Debris:AddItem(g, 0.55)
 	end
-	hideBody(character)
-	task.delay(1, function()
-		tween(hole, 0.25, { Size = Vector3.new(0.1, 0.1, 0.1) })
-		tween(halo, 0.25, { Size = Vector3.new(0.1, 0.1, 0.1), Transparency = 1 })
-	end)
-	Debris:AddItem(hole, 1.3)
-	Debris:AddItem(halo, 1.3)
-	sound("rbxasset://sounds/electronicpingshort.wav", pos, 1, 0.3)
+	emitter(pos, { Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(60, 60, 60)), Size = NumberSequence.new(1 * s, 2.5 * s), Speed = NumberRange.new(1, 3), Lifetime = NumberRange.new(0.8, 1.2), Transparency = NumberSequence.new(0.4, 1), LightEmission = 0, Acceleration = Vector3.new(0, 3, 0), Burst = 14 })
+	sound("rbxasset://sounds/electronicpingshort.wav", pos, 1, 1.3)
 end
 
-function Fx.Stars(pos, def, character, scale)
-	for _ = 1, math.floor(14 * scale) do
-		local star = fxPart({ Size = Vector3.new(0.8, 0.8, 0.8), CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(45)), Color = if math.random() < 0.5 then def.Blade else def.Guard })
-		local target = pos + Vector3.new(rnd(12 * scale), 4 + math.random() * 14 * scale, rnd(12 * scale))
-		tween(star, 1.2, { Position = target, Orientation = Vector3.new(0, 360, 45), Transparency = 1 })
-		Debris:AddItem(star, 1.3)
+function Body.Ascend(char, pos, d, s)
+	for _, g in ipairs(ghosts(char, d.Blade, Enum.Material.Neon, 0.2)) do
+		tween(g, 2, { CFrame = g.CFrame + Vector3.new(0, 18 * s, 0), Transparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+		Debris:AddItem(g, 2.1)
 	end
-	local nova = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(1, 1, 1), Position = pos, Color = def.Guard, Transparency = 0.1 })
-	tween(nova, 0.6, { Size = Vector3.new(16, 16, 16) * scale, Transparency = 1 })
-	Debris:AddItem(nova, 0.7)
-	hideBody(character)
-	sound("rbxasset://sounds/electronicpingshort.wav", pos, 0.8, 1.8)
-end
-
-function Fx.Ascend(pos, def, character, scale)
-	for _, p in ipairs(bodyParts(character)) do
-		local ghost = fxPart({ Size = p.Size, CFrame = p.CFrame, Color = def.Blade, Transparency = 0.2 })
-		tween(ghost, 2, { CFrame = p.CFrame + Vector3.new(0, 18 * scale, 0), Transparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
-		Debris:AddItem(ghost, 2.1)
-	end
-	hideBody(character)
-	local halo = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 3, 3), CFrame = CFrame.new(pos + Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = def.Guard })
-	tween(halo, 2, { CFrame = halo.CFrame + Vector3.new(0, 18 * scale, 0), Transparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+	local halo = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 3, 3), CFrame = CFrame.new(pos + Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Guard })
+	tween(halo, 2, { CFrame = halo.CFrame + Vector3.new(0, 18 * s, 0), Transparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
 	Debris:AddItem(halo, 2.1)
-	beam(pos, def.Blade, 4 * scale, 1.6)
 	sound("rbxasset://sounds/electronicpingshort.wav", pos, 0.9, 0.9)
 end
 
-function KillFx.play(swordDef, character)
+-- Extra effects ---------------------------------------------------------------------------------
+local Extra = {}
+
+function Extra.Ring(pos, d, s)
+	ring(pos - Vector3.new(0, 2.5, 0), d.Edge, 12 * s, 0.6)
+	task.delay(0.12, ring, pos - Vector3.new(0, 2.5, 0), d.Blade, 9 * s, 0.6)
+end
+
+function Extra.Lightning(pos, d, s)
+	for n = 1, if s > 1 then 4 else 2 do
+		local top = pos + Vector3.new(rnd(6 * s), 80, rnd(6 * s))
+		local last = top
+		for i = 1, 9 do
+			local nextPos = top:Lerp(pos, i / 9) + (if i < 9 then Vector3.new(rnd(3), 0, rnd(3)) else Vector3.zero)
+			local seg = fxPart({ Size = Vector3.new(0.5 * s, 0.5 * s, (nextPos - last).Magnitude), CFrame = CFrame.lookAt((last + nextPos) / 2, nextPos), Color = if n % 2 == 0 then d.Blade else d.Edge })
+			tween(seg, 0.5, { Transparency = 1 })
+			Debris:AddItem(seg, 0.6)
+			last = nextPos
+		end
+		task.wait(0.08)
+	end
+	sound("rbxasset://sounds/electronicpingshort.wav", pos, 1, 0.5)
+end
+
+function Extra.Fireworks(pos, d, s)
+	for i = 1, math.floor(4 * s) do
+		local start = pos + Vector3.new(rnd(3), 0, rnd(3))
+		local top = start + Vector3.new(rnd(6), 14 + math.random() * 8, rnd(6))
+		local rocket = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), Position = start, Color = if i % 2 == 0 then d.Blade else d.Edge })
+		tween(rocket, 0.5, { Position = top })
+		Debris:AddItem(rocket, 0.5)
+		task.delay(0.5, function()
+			burst(top, 16, { d.Blade, d.Edge, Color3.new(1, 1, 1) }, 0.45, 10, 6, 0.9)
+			sound("rbxasset://sounds/snap.mp3", top, 0.5, 1.5)
+		end)
+		task.wait(0.15)
+	end
+end
+
+function Extra.Tornado(pos, d, s)
+	for i = 1, 10 do
+		local r = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, (1 + i * 0.5) * s, (1 + i * 0.5) * s), CFrame = CFrame.new(pos + Vector3.new(0, -2.5 + i * 1.3 * s, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = if i % 2 == 0 then d.Blade else d.Edge, Transparency = 0.6 })
+		tween(r, 1.4, { CFrame = r.CFrame * CFrame.Angles(math.rad(720), 0, 0), Transparency = 1 })
+		Debris:AddItem(r, 1.5)
+	end
+	sound("rbxasset://sounds/swordlunge.wav", pos, 1, 0.6)
+end
+
+function Extra.Rain(pos, d, s)
+	for _ = 1, math.floor(18 * s) do
+		local from = pos + Vector3.new(rnd(8 * s), 25 + math.random() * 10, rnd(8 * s))
+		local shard = fxPart({ Size = Vector3.new(0.2, 1.6, 0.2), CFrame = CFrame.new(from), Color = if math.random() < 0.5 then d.Blade else d.Edge })
+		tween(shard, 0.6 + math.random() * 0.4, { CFrame = CFrame.new(from.X, pos.Y - 2.5, from.Z), Transparency = 0.6 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(shard, 1.1)
+	end
+end
+
+function Extra.Vines(pos, d, s)
+	for i = 1, math.floor(7 * s) do
+		local a = i / (7 * s) * math.pi * 2
+		local vine = fxPart({ Size = Vector3.new(0.5, 0.5, 0.5), CFrame = CFrame.new(pos + Vector3.new(math.cos(a) * 2, -2.5, math.sin(a) * 2)) * CFrame.Angles(math.cos(a) * 0.3, 0, math.sin(a) * 0.3), Color = d.Edge, Material = Enum.Material.Grass })
+		tween(vine, 0.5, { Size = Vector3.new(0.6, 6 * s, 0.6), CFrame = vine.CFrame * CFrame.new(0, 3 * s, 0) })
+		task.delay(1.2, function()
+			tween(vine, 0.4, { Transparency = 1 })
+		end)
+		Debris:AddItem(vine, 1.7)
+	end
+end
+
+function Extra.Spikes(pos, d, s)
+	for i = 1, math.floor(8 * s) do
+		local a = i / (8 * s) * math.pi * 2
+		local base = pos + Vector3.new(math.cos(a) * 3 * s, -3, math.sin(a) * 3 * s)
+		local spike = fxPart({ Size = Vector3.new(0.8, 0.2, 0.8), CFrame = CFrame.new(base) * CFrame.Angles(math.cos(a) * 0.35, a, math.sin(a) * -0.35), Color = d.Blade, Material = Enum.Material.Glass, Transparency = 0.1 })
+		tween(spike, 0.2, { Size = Vector3.new(0.8, 5 * s, 0.8), CFrame = spike.CFrame * CFrame.new(0, 2.5 * s, 0) })
+		task.delay(1, function()
+			tween(spike, 0.4, { Transparency = 1 })
+		end)
+		Debris:AddItem(spike, 1.5)
+	end
+	sound("rbxasset://sounds/glassbreak.wav", pos, 0.6, 1.4)
+end
+
+function Extra.Pillar(pos, d, s)
+	local pillar = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, 3 * s, 3 * s), CFrame = CFrame.new(pos - Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Edge, Transparency = 0.1 })
+	tween(pillar, 0.3, { Size = Vector3.new(40 * s, 3 * s, 3 * s), CFrame = CFrame.new(pos + Vector3.new(0, 17 * s, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
+	task.delay(0.5, function()
+		tween(pillar, 0.5, { Transparency = 1, Size = Vector3.new(40 * s, 0.2, 0.2) })
+	end)
+	Debris:AddItem(pillar, 1.1)
+	sound("rbxasset://sounds/Rocket shot.wav", pos, 0.7, 0.7)
+end
+
+function Extra.Wave(pos, d, s)
+	local water = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(3, 3, 3), Position = pos, Color = d.Blade, Material = Enum.Material.Glass, Transparency = 0.3 })
+	tween(water, 0.5, { Size = Vector3.new(12, 12, 12) * s, Transparency = 1 })
+	Debris:AddItem(water, 0.6)
+	burst(pos, math.floor(24 * s), { d.Blade, Color3.fromRGB(210, 245, 255) }, 0.6, 10 * s, 12 * s, 1, Enum.Material.Glass)
+	sound("rbxasset://sounds/impact_water.mp3", pos, 1)
+end
+
+function Extra.Portal(pos, d, s)
+	local disc = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 0.5, 0.5), CFrame = CFrame.new(pos - Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Edge, Transparency = 0.2 })
+	local core = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.12, 0.3, 0.3), CFrame = disc.CFrame, Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
+	tween(disc, 0.4, { Size = Vector3.new(0.1, 9 * s, 9 * s), CFrame = disc.CFrame * CFrame.Angles(math.rad(180), 0, 0) })
+	tween(core, 0.4, { Size = Vector3.new(0.12, 7 * s, 7 * s) })
+	task.delay(1.2, function()
+		tween(disc, 0.35, { Size = Vector3.new(0.1, 0.1, 0.1), Transparency = 1 })
+		tween(core, 0.35, { Size = Vector3.new(0.12, 0.1, 0.1) })
+	end)
+	Debris:AddItem(disc, 1.7)
+	Debris:AddItem(core, 1.7)
+end
+
+function Extra.Slash(pos, d, s)
+	for i, ang in ipairs({ 45, -45 }) do
+		task.delay((i - 1) * 0.1, function()
+			local sl = fxPart({ Size = Vector3.new(0.15, 0.4, 0.1), CFrame = CFrame.new(pos) * CFrame.Angles(0, math.rad(30), math.rad(ang)), Color = d.Edge })
+			tween(sl, 0.15, { Size = Vector3.new(0.15, 12 * s, 0.5) })
+			task.delay(0.25, function()
+				tween(sl, 0.3, { Transparency = 1, Size = Vector3.new(0.05, 14 * s, 0.1) })
+			end)
+			Debris:AddItem(sl, 0.7)
+			sound("rbxasset://sounds/swordslash.wav", pos, 0.8, 1.2)
+		end)
+	end
+end
+
+function Extra.Nova(pos, d, s)
+	local nova = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(1, 1, 1), Position = pos, Color = d.Edge, Transparency = 0.1 })
+	tween(nova, 0.6, { Size = Vector3.new(16, 16, 16) * s, Transparency = 1 })
+	Debris:AddItem(nova, 0.7)
+	emitter(pos, { Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(d.Edge, Color3.new(1, 1, 1)), Size = NumberSequence.new(0.6 * s, 0), Speed = NumberRange.new(8, 14), Lifetime = NumberRange.new(0.5, 0.9), Burst = math.floor(40 * s) })
+end
+
+function Extra.Meteor(pos, d, s)
+	local from = pos + Vector3.new(30, 60, 20)
+	local rock = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(3, 3, 3) * s, Position = from, Color = d.Blade })
+	local fire = Instance.new("Fire")
+	fire.Size = 6 * s
+	fire.Color = d.Edge
+	fire.SecondaryColor = d.Blade
+	fire.Parent = rock
+	tween(rock, 0.45, { Position = pos }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.45, function()
+		rock:Destroy()
+		local boom = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(3, 3, 3), Position = pos, Color = d.Edge, Transparency = 0.1 })
+		tween(boom, 0.4, { Size = Vector3.new(18, 18, 18) * s, Transparency = 1 })
+		Debris:AddItem(boom, 0.5)
+		ring(pos - Vector3.new(0, 2.5, 0), d.Blade, 16 * s, 0.7)
+		burst(pos, math.floor(20 * s), { d.Blade, d.Edge, Color3.fromRGB(60, 50, 45) }, 0.9, 14 * s, 10 * s, 1, Enum.Material.Slate)
+		sound("rbxasset://sounds/collide.wav", pos, 1, 0.5)
+	end)
+end
+
+function Extra.BlackHole(pos, d, s)
+	local hole = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(1, 1, 1), Position = pos + Vector3.new(0, 2, 0), Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
+	local halo = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.4, 1.4, 1.4), Position = hole.Position, Color = d.Edge, Transparency = 0.5 })
+	tween(hole, 0.4, { Size = Vector3.new(7, 7, 7) * s })
+	tween(halo, 0.4, { Size = Vector3.new(9, 9, 9) * s })
+	task.delay(1.2, function()
+		tween(hole, 0.25, { Size = Vector3.new(0.1, 0.1, 0.1) })
+		tween(halo, 0.25, { Size = Vector3.new(0.1, 0.1, 0.1), Transparency = 1 })
+	end)
+	Debris:AddItem(hole, 1.5)
+	Debris:AddItem(halo, 1.5)
+	sound("rbxasset://sounds/electronicpingshort.wav", pos, 1, 0.3)
+end
+
+function Extra.Beam(pos, d, s)
+	beam(pos, d.Edge, 5 * s, 1.4)
+	task.delay(0.1, beam, pos, d.Blade, 3 * s, 1.2)
+end
+
+function KillFx.play(def, character)
 	local root = character and (character:FindFirstChild("HumanoidRootPart") or character:FindFirstChild("Torso"))
 	if not root then
 		return
 	end
 	local pos = root.Position
-	local f = Fx[swordDef.Effect] or Fx.Poof
-	local scale = if swordDef.Big then 2 else 1
-	task.spawn(f, pos, swordDef, character, scale)
-	if swordDef.Big then
-		ring(pos - Vector3.new(0, 2.5, 0), swordDef.Guard, 30, 0.8)
-		task.delay(0.15, ring, pos - Vector3.new(0, 2.5, 0), swordDef.Blade, 22, 0.7)
-		beam(pos, swordDef.Guard, 6, 1.2)
-		sound("rbxasset://sounds/collide.wav", pos, 1, 0.5)
+	local kill = def.Kill or { "Poof" }
+	local d = { Blade = def.Blade, Edge = def.Edge or def.Blade, Guard = def.Guard or def.Blade }
+	local s = if def.Big then 2 else 1
+	task.spawn(function()
+		local ok, err = pcall(Body[kill[1]] or Body.Poof, character, pos, d, s)
+		if not ok then
+			warn("[KillFx] " .. tostring(err))
+			hideBody(character)
+		end
+	end)
+	for i = 2, #kill do
+		local f = Extra[kill[i]]
+		if f then
+			task.spawn(f, pos, d, s)
+		end
 	end
 end
 
+KillFx.Bodies = Body
+KillFx.Extras = Extra
+
 return KillFx
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Leaderboards (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000009"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Leaderboards (ModuleScript under GameServer)
 -- Fills the three lobby boards (top WINS, TIME, KILLS) from OrderedDataStores every minute.
 
 local Players = game:GetService("Players")
@@ -1906,9 +2356,10 @@ function Leaderboards.start()
 end
 
 return Leaderboards
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- Lobby (ModuleScript under GameServer)
--- A dark floating platform with a practice mat in the middle, 4 crate chests on each side (the
--- crate's best sword turning above), and three leaderboards. An invisible wall keeps everyone inside.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- Lobby (ModuleScript under GameServer)
+-- A dark floating platform with a practice mat in the middle, 4 crate stations on each side (a
+-- glowing stage with the crate's swords floating behind it), and three leaderboards.
+-- An invisible wall keeps everyone inside.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -2072,112 +2523,87 @@ local function makeDisplay(entry)
 	holder:SetAttribute("Bob", true)
 	holder.Parent = folder
 	local handle, grip = SwordModel.build(entry.def, entry.scale)
+	for _, p in ipairs(handle:GetDescendants()) do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+		end
+	end
 	handle.Anchored = true
 	handle.CanQuery = false
-	handle.CFrame = SwordModel.uprightCFrame(entry.center, grip, math.rad(15))
+	SwordModel.place(handle, SwordModel.uprightCFrame(entry.center, grip, math.rad(entry.tilt or 12)))
 	handle.Parent = holder
 	holder.PrimaryPart = handle
 	entry.model = holder
 end
 
-local function bigSword(def, center, scale)
-	local entry = { def = def, center = center, scale = scale }
+local function bigSword(def, center, scale, tilt)
+	local entry = { def = def, center = center, scale = scale, tilt = tilt }
 	table.insert(displays, entry)
 	makeDisplay(entry)
 end
 
--- call after GearLoader has loaded the real sword models
+-- rebuilds the floating swords (e.g. after changing sword designs)
 function Lobby.refreshDisplays()
 	for _, entry in ipairs(displays) do
 		pcall(makeDisplay, entry)
 	end
 end
 
--- a small floating card: crate name and price
-local function crateCard(parent, crate)
+-- Crate station: a glowing stage in the crate's colour with its 5 swords floating in an arc behind
+-- it (the godly in the middle, biggest). Walking onto the stage opens the crate card on screen.
+local CollectionService = game:GetService("CollectionService")
+
+local function pedestal(pos, crate)
+	local col = crate.Color
+	local inward = Vector3.new(if pos.X > 0 then -1 else 1, 0, 0) -- towards the middle of the lobby
+	local side = Vector3.new(0, 0, if pos.X > 0 then 1 else -1)
+	local flat = CFrame.Angles(0, 0, math.rad(90))
+	local stage = part({ Name = crate.Id .. "Stage", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.4, 15, 15), CFrame = CFrame.new(pos + Vector3.new(0, 0.7, 0)) * flat, Color = col:Lerp(Color3.new(0, 0, 0), 0.35), Material = Enum.Material.SmoothPlastic })
+	part({ Name = "StageTop", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 13.6, 13.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.42, 0)) * flat, Color = col:Lerp(Color3.new(0, 0, 0), 0.15), Material = Enum.Material.Glass, Transparency = 0.2 })
+	part({ Name = "Rim", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.18, 15.3, 15.3), CFrame = CFrame.new(pos + Vector3.new(0, 1.35, 0)) * flat, Color = col, Material = Enum.Material.Neon })
+	part({ Name = "BaseGlow", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 17, 17), CFrame = CFrame.new(pos + Vector3.new(0, 0.03, 0)) * flat, Color = col, Material = Enum.Material.Neon, Transparency = 0.7 })
+	stage:SetAttribute("CrateId", crate.Id)
+	CollectionService:AddTag(stage, "CrateStation")
+	local light = Instance.new("PointLight")
+	light.Color = col
+	light.Range = 18
+	light.Brightness = 1.5
+	light.Parent = stage
+
+	-- swords in an arc behind the stage: Common, Uncommon, Godly (middle), Rare, Legendary
+	local order = { "Common", "Uncommon", "Godly", "Rare", "Legendary" }
+	local angles = { -64, -32, 0, 32, 64 }
+	local heights = { 6.5, 8, 10.5, 8, 6.5 }
+	for i, rarity in ipairs(order) do
+		local def = Config.getSword(crate.Id .. "_" .. rarity)
+		local a = math.rad(angles[i])
+		local back = -inward * math.cos(a) + side * math.sin(a)
+		local center = pos + back * 5.2 + Vector3.new(0, heights[i], 0)
+		bigSword(def, center, if rarity == "Godly" then 1.6 else 1.15, angles[i] * -0.35)
+	end
+
+	-- name above the arc
+	local anchor = part({ Name = "Label", Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(pos - inward * 5 + Vector3.new(0, 15.5, 0)), Transparency = 1, CanCollide = false })
+	anchor.CanQuery = false
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.new(7, 0, 1.9, 0)
-	bb.StudsOffset = Vector3.new(0, 4.2, 0)
-	bb.MaxDistance = 80
+	bb.Size = UDim2.new(12, 0, 2.4, 0)
+	bb.MaxDistance = 90
 	bb.LightInfluence = 0
-	bb.Parent = parent
-	local card = Instance.new("Frame")
-	card.BorderSizePixel = 0
-	card.Size = UDim2.fromScale(1, 1)
-	card.BackgroundColor3 = Color3.fromRGB(17, 18, 22)
-	card.BackgroundTransparency = 0.15
-	card.Parent = bb
-	local cc = Instance.new("UICorner")
-	cc.CornerRadius = UDim.new(0.18, 0)
-	cc.Parent = card
-	local bar = Instance.new("Frame")
-	bar.BorderSizePixel = 0
-	bar.BackgroundColor3 = crate.Color
-	bar.Size = UDim2.new(0.035, 0, 0.6, 0)
-	bar.Position = UDim2.new(0.05, 0, 0.2, 0)
-	bar.Parent = card
-	local bc = Instance.new("UICorner")
-	bc.CornerRadius = UDim.new(1, 0)
-	bc.Parent = bar
+	bb.Parent = anchor
 	local function line(t, y, h, color, font)
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency = 1
-		l.Size = UDim2.new(0.8, 0, h, 0)
-		l.Position = UDim2.new(0.13, 0, y, 0)
+		l.Size = UDim2.new(1, 0, h, 0)
+		l.Position = UDim2.new(0, 0, y, 0)
 		l.Text = t
 		l.TextScaled = true
-		l.TextXAlignment = Enum.TextXAlignment.Left
 		l.Font = font
 		l.TextColor3 = color
-		l.Parent = card
+		l.TextStrokeTransparency = 0.6
+		l.Parent = bb
 	end
-	line(crate.Name, 0.14, 0.42, Color3.fromRGB(238, 239, 242), Enum.Font.BuilderSansExtraBold)
-	line(string.format("%d coins", crate.Price), 0.56, 0.3, Color3.fromRGB(242, 192, 78), Enum.Font.BuilderSansBold)
-	return bb
-end
-
--- a wooden chest with iron bands, a rounded lid and a gem lock in the crate's colour
-local function chest(pos, color)
-	local wood = Color3.fromRGB(110, 72, 42)
-	local iron = Color3.fromRGB(58, 60, 66)
-	local body = part({ Name = "Chest", Size = Vector3.new(5, 2.8, 3.4), CFrame = CFrame.new(pos + Vector3.new(0, 1.4, 0)), Color = wood, Material = Enum.Material.WoodPlanks })
-	local lid = part({ Name = "Lid", Shape = Enum.PartType.Cylinder, Size = Vector3.new(5, 3.4, 3.4), CFrame = body.CFrame * CFrame.new(0, 1.4, 0), Color = wood, Material = Enum.Material.WoodPlanks })
-	local _ = lid
-	for _, x in ipairs({ -1.9, 1.9 }) do
-		part({ Name = "Band", Size = Vector3.new(0.4, 2.9, 3.5), CFrame = body.CFrame * CFrame.new(x, 0, 0), Color = iron, Material = Enum.Material.Metal })
-		part({ Name = "LidBand", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, 3.55, 3.55), CFrame = body.CFrame * CFrame.new(x, 1.4, 0), Color = iron, Material = Enum.Material.Metal })
-	end
-	part({ Name = "Rim", Size = Vector3.new(5.05, 0.3, 3.5), CFrame = body.CFrame * CFrame.new(0, 1.35, 0), Color = iron, Material = Enum.Material.Metal })
-	part({ Name = "LockPlate", Size = Vector3.new(1, 1.2, 0.2), CFrame = body.CFrame * CFrame.new(0, 0.9, 1.75), Color = iron, Material = Enum.Material.Metal })
-	local gem = part({ Name = "Gem", Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), CFrame = body.CFrame * CFrame.new(0, 0.95, 1.86), Color = color, Material = Enum.Material.Neon })
-	local l = Instance.new("PointLight")
-	l.Color = color
-	l.Range = 8
-	l.Brightness = 1
-	l.Parent = gem
-	return body
-end
-
-local function pedestal(pos, crate)
-	local godly = Config.getSword(crate.Id .. "_Godly")
-	local stone = Color3.fromRGB(46, 48, 56)
-	part({ Name = "Plinth", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, 8.5, 8.5), CFrame = CFrame.new(pos + Vector3.new(0, 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = stone, Material = Enum.Material.Slate })
-	part({ Name = "PlinthTop", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 7.6, 7.6), CFrame = CFrame.new(pos + Vector3.new(0, 1.05, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(60, 63, 72), Material = Enum.Material.Slate })
-	part({ Name = "Inlay", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 8.6, 8.6), CFrame = CFrame.new(pos + Vector3.new(0, 0.85, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = crate.Color, Material = Enum.Material.Neon, Transparency = 0.2 })
-	local top = pos + Vector3.new(0, 1.15, 0)
-	local body = chest(top, crate.Color)
-	-- the crate's best sword, slowly turning above the chest
-	bigSword(godly, top + Vector3.new(0, 9, 0), 1.4)
-	crateCard(body, crate)
-
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Open"
-	prompt.ObjectText = crate.Name
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = 12
-	prompt.RequiresLineOfSight = false
-	prompt:SetAttribute("CrateId", crate.Id)
-	prompt.Parent = body
+	line(crate.Name, 0, 0.6, Color3.new(1, 1, 1), Enum.Font.BuilderSansExtraBold)
+	line(string.format("%d coins", crate.Price), 0.6, 0.4, Color3.fromRGB(242, 192, 78), Enum.Font.BuilderSansBold)
 end
 
 function Lobby.build()
@@ -2290,7 +2716,7 @@ function Lobby.build()
 end
 
 return Lobby
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Maps</string><ProtectedString name="Source"><![CDATA[-- Maps (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Maps</string><ProtectedString name="Source"><![CDATA[-- Maps (ModuleScript under GameServer)
 -- Six big maps built from real Roblox terrain (grass, sand, water, rock, snow, lava rock) plus
 -- detailed props, created when a round starts and wiped when it ends:
 -- Beach, Castle, Volcano, Snowy Peaks, Sky City, Jungle Temple. All are daytime and bright.
@@ -3183,7 +3609,7 @@ function Maps.resetLighting()
 end
 
 return Maps
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Passes</string><ProtectedString name="Source"><![CDATA[-- Passes (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Passes</string><ProtectedString name="Source"><![CDATA[-- Passes (ModuleScript under GameServer)
 -- Game pass ownership, mirrored to attributes ("Pass_VIP" = true) so the client can read it.
 -- Admins own every pass.
 
@@ -3291,7 +3717,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Passes
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
 -- The game loop:  Waiting (not enough players) -> Voting (mode + map) -> "X Starting In"
 --   -> teleport to the map -> 10 s Grace Period (no damage, grab coins) -> Fighting -> winner -> back to lobby.
 -- Modes: Forced To Fight (FFA + a storm that 1-taps you), Teams (Red/Blue), FFA, Duos (teams of 2).
@@ -4054,7 +4480,7 @@ end
 
 local _ = Debris
 return Round
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
 -- Builds the sword Tool and runs classic Roblox sword combat on the server:
 -- click = slash (10), click twice fast = lunge (30, small hop, blade points forward).
 -- Every sword fights the same; only the look and kill effect change.
@@ -4316,7 +4742,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Swords
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000010"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
 -- Send a trade request from a player's profile -> they accept -> both add swords ->
 -- both press READY -> 3 second countdown -> swords swap. Any change resets READY.
 -- Only works in the lobby. The Classic Sword can't be traded.
@@ -4509,7 +4935,7 @@ function Trading.init(remotes)
 end
 
 return Trading
-]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000023"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000022"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000001C"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000022"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000021"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000001B"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
 -- HUD: round status, INVENTORY / CRATES / SHOP buttons, money, player list, kill feed,
 -- voting, announcements, damage numbers, spectating, the mobile LUNGE button,
 -- spinning crate swords and coins, teammate outlines and VIP / ADMIN chat tags.
@@ -4589,7 +5015,7 @@ end)
 
 -- Windows ---------------------------------------------------------------------------------------
 local inventory = Inventory.build(root, remotes)
-local crates = CrateUi.build(root, remotes, toast)
+CrateUi.build(root, remotes, toast)
 local shop = Shop.build(root)
 VotePanel.build(root, remotes, GameState)
 PlayerList.build(root, remotes)
@@ -4618,7 +5044,7 @@ end)
 iconButton(topBar, 2, function(b)
 	Glyphs.crate(b, 22, Ui.Colors.Text)
 end, function()
-	Ui.toggle(crates)
+	CrateUi.browse()
 end)
 iconButton(topBar, 3, function(b)
 	Glyphs.bag(b, 22, Ui.Colors.Text)
@@ -5030,7 +5456,7 @@ end
 task.delay(2, function()
 	toast("Welcome to " .. Config.GameName .. "! Open crates with coins and win rounds.", Ui.Colors.Gold)
 end)
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
 -- Only shown to admins. The server checks every command again.
 
 local Players = game:GetService("Players")
@@ -5124,15 +5550,19 @@ function AdminPanel.build(gui, remotes)
 end
 
 return AdminPanel
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
--- The CRATES window (also opened from the chests in the lobby): the 5 swords inside with their
--- real 3D pictures and chances, BUY 1 / BUY 3, a spinning reel for one and a reveal for three.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
+-- Walk onto a crate's stage in the lobby and its card appears: the 5 swords inside with their
+-- pictures and chances (Legendary and Godly show "???" until you own them), and two round buttons:
+-- BUY 3 (Robux, key Q) and BUY 1 (coins, key E). SHOW/HIDE folds the card away.
+-- The crate button in the top bar opens the same card anywhere, with arrows to flip through crates.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
-local ProximityPromptService = game:GetService("ProximityPromptService")
 local MarketplaceService = game:GetService("MarketplaceService")
+local CollectionService = game:GetService("CollectionService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -5141,8 +5571,13 @@ local Icons = require(script.Parent:WaitForChild("Icons"))
 local CrateUi = {}
 
 local player = Players.LocalPlayer
-local BLUE = Color3.fromRGB(58, 98, 210)
-local RED = Ui.Colors.Green -- Robux buttons are green
+local RED = Color3.fromRGB(232, 64, 64)
+local BLUE = Color3.fromRGB(60, 120, 245)
+
+local function commas(n)
+	local s = tostring(n)
+	return (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
 
 local function chance(r)
 	local c = Config.Rarities[r].Chance
@@ -5167,105 +5602,181 @@ local function randomRarity()
 	return "Common"
 end
 
-local function pill(parent, text, color, pos, size)
-	local p = Ui.make("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = pos,
-		Size = size,
-		BackgroundColor3 = color,
-		Text = text,
-		Font = Enum.Font.BuilderSansBold,
-		TextColor3 = Color3.new(1, 1, 1),
-		Parent = parent,
-	})
-	Ui.corner(p, 20)
-	Ui.pad(p, 2)
-	return p
+local function owned()
+	local set = {}
+	local ok, list = pcall(function()
+		return HttpService:JSONDecode(player:GetAttribute("Inventory") or "[]")
+	end)
+	if ok then
+		for _, it in ipairs(list) do
+			set[it.s] = true
+		end
+	end
+	return set
 end
 
-local function bigButton(parent, label, price, color, pos, onClick)
-	local b = Ui.button(parent, "", color, { Size = UDim2.new(0, 170, 0, 54), Position = pos, AnchorPoint = Vector2.new(0.5, 0) }, onClick)
-	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 8)
-	Ui.text(b, label, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 5), Font = Enum.Font.BuilderSansExtraBold })
-	Ui.text(b, price, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 30), Font = Enum.Font.BuilderSansBold, TextColor3 = Color3.fromRGB(225, 228, 235) })
-	return b
+-- a big round button with a label above and the price below
+local function roundButton(parent, label, key, color, xOffset, onClick)
+	local holder = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, xOffset, 0, 0), Size = UDim2.new(0, 120, 0, 136), Parent = parent })
+	Ui.text(holder, label, {
+		Size = UDim2.new(1, 0, 0, 30),
+		Font = Ui.Fonts.Heavy,
+		TextColor3 = color,
+		TextStrokeTransparency = 0,
+		TextStrokeColor3 = Color3.fromRGB(16, 16, 22),
+	})
+	local b = Ui.button(holder, "", color, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 30), Size = UDim2.new(0, 82, 0, 82) }, onClick)
+	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+	Ui.make("UIStroke", { Color = color:Lerp(Color3.new(0, 0, 0), 0.55), Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
+	Ui.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190)), Parent = b })
+	local keyText = Ui.text(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 44, 0, 44), Font = Ui.Fonts.Heavy, TextColor3 = color:Lerp(Color3.new(0, 0, 0), 0.45) })
+	local price = Ui.text(holder, "", {
+		Size = UDim2.new(1, 20, 0, 24),
+		Position = UDim2.new(0, -10, 0, 112),
+		Font = Ui.Fonts.Heavy,
+		TextStrokeTransparency = 0,
+		TextStrokeColor3 = Color3.fromRGB(16, 16, 22),
+	})
+	return holder, price, keyText
 end
 
 function CrateUi.build(gui, remotes, notify)
-	local frame, body = Ui.window(gui, "CRATES", UDim2.new(0, 740, 0, 430))
-	local list = Ui.make("ScrollingFrame", { BackgroundTransparency = 1, Size = UDim2.new(0, 190, 1, 0), ScrollBarThickness = 3, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body })
-	Ui.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
-	local right = Ui.make("Frame", { BackgroundColor3 = Ui.Colors.Panel2, Position = UDim2.new(0, 200, 0, 0), Size = UDim2.new(1, -200, 1, 0), Parent = body })
-	Ui.corner(right, 10)
-	local content = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = right })
-
 	local current = Config.Crates[1]
-	local crateButtons = {}
+	local mode = nil -- nil, "near" or "browse"
 	local busy = false
+	local cardShown = true
 
-	-- result overlay
-	local overlay = Ui.make("Frame", { Visible = false, BackgroundColor3 = Color3.fromRGB(16, 20, 42), Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = right })
-	Ui.corner(overlay, 10)
-	local stage = Ui.make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.new(1, -20, 0, 130), Position = UDim2.new(0, 10, 0, 50), ZIndex = 21, Parent = overlay })
-	local resultTitle = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 196), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 22 })
-	local resultSub = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 0, 230), Font = Enum.Font.BuilderSansBold, ZIndex = 22 })
-	local marker = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), Size = UDim2.new(0, 3, 0, 142), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 25, Visible = false, Parent = overlay })
-	local againButton = Ui.button(overlay, "OPEN MORE", BLUE, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, -90, 1, -16), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 24, Visible = false })
-	local backButton = Ui.button(overlay, "DONE", Ui.Colors.Panel2, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0, 160, 0, 42), Position = UDim2.new(0.5, 90, 1, -16), Font = Enum.Font.BuilderSansExtraBold, ZIndex = 24, Visible = false })
-	againButton.Activated:Connect(function()
+	local root = Ui.make("Frame", { Name = "CrateStation", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = gui })
+
+	-- the card ---------------------------------------------------------------------------------
+	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 92), Size = UDim2.new(0, 480, 0, 262), BackgroundColor3 = Color3.fromRGB(20, 22, 34), BackgroundTransparency = 0.06, Parent = root })
+	Ui.corner(card, 18)
+	local cardStroke = Ui.make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = card })
+	local cardGrad = Ui.make("UIGradient", { Rotation = 90, Parent = card })
+	local title = Ui.text(card, "", { Size = UDim2.new(1, -110, 0, 22), Position = UDim2.new(0, 18, 0, 12), TextXAlignment = Enum.TextXAlignment.Left, Font = Ui.Fonts.Heavy })
+	local grid = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 10, 0, 40), Size = UDim2.new(1, -20, 1, -48), Parent = card })
+	Ui.make("UIGridLayout", { CellSize = UDim2.new(0, 146, 0, 104), CellPadding = UDim2.new(0, 6, 0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
+
+	-- browse mode controls (top bar button): arrows + close
+	local prevB = Ui.button(card, "<", Ui.Colors.Panel2, { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -104, 0, 9), TextScaled = false, TextSize = 18, Font = Ui.Fonts.Heavy })
+	local nextB = Ui.button(card, ">", Ui.Colors.Panel2, { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -72, 0, 9), TextScaled = false, TextSize = 18, Font = Ui.Fonts.Heavy })
+	local closeB = Ui.button(card, "", Ui.Colors.Panel2, { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -38, 0, 9) })
+	Ui.cross(closeB, 12, Ui.Colors.Dim)
+
+	-- buttons ----------------------------------------------------------------------------------
+	local buttons = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 362), Size = UDim2.new(0, 300, 0, 140), Parent = root })
+	local keyboard = UserInputService.KeyboardEnabled
+	local buy3, buy3Price = roundButton(buttons, "BUY 3", if keyboard then "Q" else "3", RED, -72, function()
+		CrateUi.buy3()
+	end)
+	local buy1, buy1Price = roundButton(buttons, "BUY 1", if keyboard then "E" else "1", BLUE, 72, function()
+		CrateUi.buy1()
+	end)
+	local _ = buy3
+	local _2 = buy1
+
+	local toggle = Ui.button(root, "HIDE", Ui.Colors.Panel, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.5, 0), Size = UDim2.new(0, 96, 0, 38), BackgroundTransparency = 0.1, TextScaled = false, TextSize = 18, Font = Ui.Fonts.Heavy }, function()
+		cardShown = not cardShown
+		card.Visible = cardShown
+		CrateUi.refreshToggle()
+	end)
+	Ui.stroke(toggle)
+	function CrateUi.refreshToggle()
+		toggle.Text = if cardShown then "HIDE" else "SHOW"
+	end
+
+	-- result overlay -----------------------------------------------------------------------------
+	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 560, 0, 300), BackgroundColor3 = Color3.fromRGB(20, 22, 34), Visible = false, ZIndex = 30, Parent = gui })
+	Ui.corner(overlay, 18)
+	local overlayStroke = Ui.make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = overlay })
+	local stage = Ui.make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.new(1, -20, 0, 140), Position = UDim2.new(0, 10, 0, 22), ZIndex = 31, Parent = overlay })
+	local marker = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.new(0, 3, 0, 156), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 35, Visible = false, Parent = overlay })
+	local resultTitle = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 176), Font = Ui.Fonts.Heavy, ZIndex = 32 })
+	local resultSub = Ui.text(overlay, "", { Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 0, 208), Font = Ui.Fonts.Bold, ZIndex = 32 })
+	local doneB = Ui.button(overlay, "Nice", Ui.Colors.Panel3, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.new(0, 150, 0, 40), TextScaled = false, TextSize = 18, Font = Ui.Fonts.Heavy, ZIndex = 33, Visible = false }, function()
 		overlay.Visible = false
 	end)
-	backButton.Activated:Connect(function()
-		overlay.Visible = false
-	end)
 
-	local function lift(t)
-		t.ZIndex = 22
+	local function lift(t, z)
+		t.ZIndex = z
 		for _, d in ipairs(t:GetDescendants()) do
 			if d:IsA("GuiObject") then
-				d.ZIndex = 23
+				d.ZIndex = z + 1
 			end
 		end
 	end
 
+	-- render the card for the current crate ------------------------------------------------------
 	local function render()
-		for _, c in ipairs(content:GetChildren()) do
-			c:Destroy()
+		for _, c in ipairs(grid:GetChildren()) do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
 		end
-		for id, b in pairs(crateButtons) do
-			b.BackgroundColor3 = if id == current.Id then Color3.fromRGB(52, 62, 120) else Ui.Colors.Panel2
-		end
-		Ui.text(content, string.upper(current.Name), { Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 12), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Left })
-		local row = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 170), Position = UDim2.new(0, 10, 0, 50), Parent = content })
-		Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), Parent = row })
+		local col = current.Color
+		cardStroke.Color = col
+		overlayStroke.Color = col
+		cardGrad.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 210))
+		title.Text = current.Name
+		title.TextColor3 = col:Lerp(Color3.new(1, 1, 1), 0.4)
+		local have = owned()
 		for i, id in ipairs(current.Pool) do
 			local def = Config.getSword(id)
 			local rc = Config.Rarities[def.Rarity].Color
-			local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 92, 1, 0), LayoutOrder = i, Parent = row })
-			Ui.text(cell, def.Name, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 0), Font = Enum.Font.BuilderSansBold })
-			Icons.sword(cell, def, UDim2.new(0, 90, 0, 104), UDim2.new(0, 1, 0, 20))
-			pill(cell, chance(def.Rarity), rc:Lerp(Color3.new(0, 0, 0), 0.25), UDim2.new(0.5, 0, 0, 130), UDim2.new(0, 64, 0, 18))
-			Ui.text(cell, def.Rarity, { Size = UDim2.new(1, 0, 0, 13), Position = UDim2.new(0, 0, 0, 152), Font = Enum.Font.BuilderSansBold, TextColor3 = rc })
-		end
-		bigButton(content, "BUY 1", "$" .. current.Price, BLUE, UDim2.new(0.5, -95, 1, -76), function()
-			CrateUi.open(current)
-		end)
-		bigButton(content, "BUY 3", if current.ProductId ~= 0 then ("R$ " .. current.Robux) else "coming soon", RED, UDim2.new(0.5, 95, 1, -76), function()
-			if current.ProductId ~= 0 then
-				MarketplaceService:PromptProductPurchase(player, current.ProductId)
-			else
-				notify("Robux BUY 3 is coming soon", Ui.Colors.Dim)
+			local hidden = (def.Rarity == "Godly" or def.Rarity == "Legendary") and not have[id]
+			local cell = Ui.make("Frame", { BackgroundTransparency = 1, LayoutOrder = i, Parent = grid })
+			Ui.text(cell, if hidden then "???" else def.Name, { Size = UDim2.new(1, 0, 0, 16), Font = Ui.Fonts.Heavy, TextStrokeTransparency = 0.3 })
+			local tile = Icons.sword(cell, def, UDim2.new(0, 120, 0, 64), UDim2.new(0.5, -60, 0, 16), hidden)
+			tile.BackgroundTransparency = 1
+			local st = tile:FindFirstChildOfClass("UIStroke")
+			if st then
+				st:Destroy()
 			end
-		end)
+			local pill = Ui.make("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 82), Size = UDim2.new(0, 58, 0, 18), BackgroundColor3 = rc:Lerp(Color3.new(0, 0, 0), 0.3), Text = chance(def.Rarity), TextScaled = false, TextSize = 12, Font = Ui.Fonts.Heavy, TextColor3 = Color3.new(1, 1, 1), Parent = cell })
+			Ui.corner(pill, 9)
+		end
+		buy1Price.Text = commas(current.Price) .. " coins"
+		buy1Price.TextColor3 = Ui.Colors.Gold
+		buy3Price.Text = if current.ProductId ~= 0 then ("R$ " .. current.Robux) else "soon"
+		buy3Price.TextColor3 = Color3.new(1, 1, 1)
+		local browse = mode == "browse"
+		prevB.Visible, nextB.Visible, closeB.Visible = browse, browse, browse
 	end
 
-	function CrateUi.show(crateId)
-		current = Config.getCrate(crateId) or current
-		overlay.Visible = false
+	local function setMode(m, crate)
+		mode = m
+		if crate then
+			current = crate
+		end
+		root.Visible = m ~= nil
+		if m then
+			cardShown = true
+			card.Visible = true
+			CrateUi.refreshToggle()
+			render()
+		end
+	end
+
+	local function step(dir)
+		for i, c in ipairs(Config.Crates) do
+			if c == current then
+				current = Config.Crates[(i - 1 + dir) % #Config.Crates + 1]
+				break
+			end
+		end
 		render()
-		Ui.open(frame)
 	end
+	prevB.Activated:Connect(function()
+		step(-1)
+	end)
+	nextB.Activated:Connect(function()
+		step(1)
+	end)
+	closeB.Activated:Connect(function()
+		setMode(nil)
+	end)
 
+	-- opening ----------------------------------------------------------------------------------
 	local function showResult(results)
 		local names = {}
 		local best = results[1]
@@ -5278,12 +5789,12 @@ function CrateUi.build(gui, remotes, notify)
 		end
 		local bd = Config.getSword(best.sword)
 		local rc = Config.Rarities[bd.Rarity].Color
-		resultTitle.Text = if #results == 1 then ("You got " .. bd.Name .. "!") else ("You got " .. table.concat(names, ", "))
+		resultTitle.Text = if #results == 1 then bd.Name else table.concat(names, "  ·  ")
 		resultTitle.TextColor3 = if #results == 1 then rc else Color3.new(1, 1, 1)
-		resultSub.Text = if #results == 1 then string.upper(bd.Rarity) else ("Best: " .. bd.Name .. " (" .. bd.Rarity .. ")")
+		resultSub.Text = if #results == 1 then (bd.Rarity .. "  ·  " .. (bd.KillName or "")) else ("Best: " .. bd.Name .. " (" .. bd.Rarity .. ")")
 		resultSub.TextColor3 = rc
-		againButton.Visible = true
-		backButton.Visible = true
+		doneB.Visible = true
+		render()
 	end
 
 	local function reveal(crate, res)
@@ -5291,37 +5802,34 @@ function CrateUi.build(gui, remotes, notify)
 		for _, c in ipairs(stage:GetChildren()) do
 			c:Destroy()
 		end
+		overlayStroke.Color = crate.Color
 		resultTitle.Text = ""
 		resultSub.Text = ""
-		againButton.Visible = false
-		backButton.Visible = false
+		doneB.Visible = false
 		overlay.Visible = true
-
 		if #res.results == 1 then
-			-- spinning reel
 			marker.Visible = true
 			local result = Config.getSword(res.results[1].sword)
-			local CELL, COUNT, WIN = 104, 30, 25
-			local reel = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, COUNT * CELL, 1, 0), ZIndex = 21, Parent = stage })
+			local CELL, COUNT, WIN = 112, 30, 25
+			local reel = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, COUNT * CELL, 1, 0), ZIndex = 31, Parent = stage })
 			for i = 1, COUNT do
 				local def = if i == WIN then result else Config.getSword(crate.Id .. "_" .. randomRarity())
-				local t = Icons.sword(reel, def, UDim2.new(0, CELL - 10, 0, 120), UDim2.new(0, (i - 1) * CELL + 5, 0, 5))
-				lift(t)
+				local t = Icons.sword(reel, def, UDim2.new(0, CELL - 10, 0, 130), UDim2.new(0, (i - 1) * CELL + 5, 0, 5))
+				lift(t, 32)
 			end
-			local stageWidth = 740 - 28 - 200 - 20
-			local target = -((WIN - 1) * CELL + CELL / 2 - stageWidth / 2) + math.random(-30, 30)
+			local width = 540
+			local target = -((WIN - 1) * CELL + CELL / 2 - width / 2) + math.random(-30, 30)
 			local tw = TweenService:Create(reel, TweenInfo.new(4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = UDim2.new(0, target, 0, 0) })
 			tw:Play()
 			tw.Completed:Wait()
 		else
-			-- reveal three
 			marker.Visible = false
-			local holder = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 21, Parent = stage })
+			local holder = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 31, Parent = stage })
 			Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 16), Parent = holder })
 			for _, r in ipairs(res.results) do
-				local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 110, 1, 0), ZIndex = 21, Parent = holder })
-				local t = Icons.sword(cell, Config.getSword(r.sword), UDim2.new(0, 110, 0, 126), UDim2.new(0, 0, 0, 2))
-				lift(t)
+				local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 130, 1, 0), ZIndex = 31, Parent = holder })
+				local t = Icons.sword(cell, Config.getSword(r.sword), UDim2.new(0, 130, 0, 134), UDim2.new(0, 0, 0, 2))
+				lift(t, 32)
 				local sc = Ui.make("UIScale", { Scale = 0.2, Parent = t })
 				TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 				task.wait(0.45)
@@ -5331,11 +5839,12 @@ function CrateUi.build(gui, remotes, notify)
 		busy = false
 	end
 
-	function CrateUi.open(crate)
-		if busy then
+	function CrateUi.buy1()
+		if busy or not mode then
 			return
 		end
 		busy = true
+		local crate = current
 		local ok, res = pcall(function()
 			return remotes.OpenCrate:InvokeServer(crate.Id)
 		end)
@@ -5347,45 +5856,81 @@ function CrateUi.build(gui, remotes, notify)
 		reveal(crate, res)
 	end
 
+	function CrateUi.buy3()
+		if busy or not mode then
+			return
+		end
+		if current.ProductId ~= 0 then
+			MarketplaceService:PromptProductPurchase(player, current.ProductId)
+		else
+			notify("BUY 3 with Robux is coming soon", Ui.Colors.Dim)
+		end
+	end
+
+	function CrateUi.browse()
+		if mode == "browse" then
+			setMode(nil)
+		else
+			setMode("browse", current)
+		end
+	end
+
 	-- BUY 3 bought with Robux: the server sends the 3 swords
 	remotes.CrateResult.OnClientEvent:Connect(function(crateId, results)
 		local crate = Config.getCrate(crateId)
-		if not crate then
+		if crate then
+			task.spawn(reveal, crate, { ok = true, results = results })
+		end
+	end)
+
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or not root.Visible then
 			return
 		end
-		current = crate
-		render()
-		Ui.open(frame)
-		task.spawn(reveal, crate, { ok = true, results = results })
-	end)
-
-	for i, crate in ipairs(Config.Crates) do
-		local b = Ui.button(list, "", Ui.Colors.Panel2, { Size = UDim2.new(1, -4, 0, 46), LayoutOrder = i }, function()
-			if not busy then
-				current = crate
-				overlay.Visible = false
-				render()
-			end
-		end)
-		local dot = Ui.make("Frame", { Size = UDim2.new(0, 8, 0, 8), Position = UDim2.new(0, 12, 0.5, -4), BackgroundColor3 = crate.Color, Parent = b })
-		Ui.corner(dot, 4)
-		Ui.text(b, crate.Name, { Size = UDim2.new(1, -36, 0, 18), Position = UDim2.new(0, 28, 0, 6), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.BuilderSansBold })
-		Ui.text(b, "$" .. crate.Price, { Size = UDim2.new(1, -36, 0, 14), Position = UDim2.new(0, 28, 0, 26), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 230, 140), Font = Enum.Font.BuilderSansMedium })
-		crateButtons[crate.Id] = b
-	end
-	render()
-
-	ProximityPromptService.PromptTriggered:Connect(function(prompt)
-		local id = prompt:GetAttribute("CrateId")
-		if id then
-			CrateUi.show(id)
+		if input.KeyCode == Enum.KeyCode.Q then
+			CrateUi.buy3()
+		elseif input.KeyCode == Enum.KeyCode.E then
+			CrateUi.buy1()
 		end
 	end)
-	return frame
+
+	player.AttributeChanged:Connect(function(name)
+		if root.Visible and (name == "Inventory" or name == "Pass_Lucky") then
+			render()
+		end
+	end)
+
+	-- show the card while standing on a crate's stage
+	task.spawn(function()
+		while true do
+			task.wait(0.15)
+			if mode ~= "browse" then
+				local char = player.Character
+				local hrp = char and char:FindFirstChild("HumanoidRootPart")
+				local found = nil
+				if hrp then
+					for _, s in ipairs(CollectionService:GetTagged("CrateStation")) do
+						local off = hrp.Position - s.Position
+						if Vector2.new(off.X, off.Z).Magnitude < 8.5 and math.abs(off.Y) < 7 then
+							found = Config.getCrate(s:GetAttribute("CrateId"))
+							break
+						end
+					end
+				end
+				if found and (mode ~= "near" or found ~= current) then
+					setMode("near", found)
+				elseif not found and mode == "near" then
+					setMode(nil)
+				end
+			end
+		end
+	end)
+
+	return root
 end
 
 return CrateUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
 -- Simple white icons drawn with frames, so the buttons look clean on every device (no emojis).
 -- Each function draws into a square container and returns it.
 
@@ -5514,7 +6059,7 @@ function Glyphs.crown(parent, size, color)
 end
 
 return Glyphs
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
 -- Sword cards drawn with frames (cheap on phones): a tilted sword in its colours on a rarity tile.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -5526,7 +6071,7 @@ local SwordModel = require(ReplicatedStorage:WaitForChild("SwordModel"))
 local Icons = {}
 
 -- a real 3D picture of the sword (a ViewportFrame showing the actual model), on a clean tile
-function Icons.sword(parent, def, size, pos)
+function Icons.sword(parent, def, size, pos, hidden)
 	local rarity = Config.Rarities[def.Rarity]
 	local tile = Ui.make("Frame", {
 		Size = size or UDim2.new(0, 70, 0, 70),
@@ -5555,18 +6100,26 @@ function Icons.sword(parent, def, size, pos)
 			end
 		end
 		handle.Anchored = true
-		handle.CFrame = SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45))
+		for _, p in ipairs(handle:GetDescendants()) do
+			if p:IsA("BasePart") then
+				p.Anchored = true
+			end
+		end
+		SwordModel.place(handle, SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45)))
 		handle.Parent = vp
-		local extent = handle.Size.Magnitude
+		local extent = 4.6
 		local cam = Instance.new("Camera")
 		cam.FieldOfView = 30
 		local dist = (extent / 2) / math.tan(math.rad(15)) * 1.05
-		cam.CFrame = CFrame.lookAt(handle.Position + Vector3.new(0, 0, dist), handle.Position)
+		cam.CFrame = CFrame.lookAt(Vector3.new(0, 0, dist), Vector3.zero)
 		cam.Parent = vp
 		vp.CurrentCamera = cam
 	end)
 	if not ok then
 		vp:Destroy()
+	elseif hidden then
+		vp.ImageColor3 = Color3.new(0, 0, 0) -- silhouette for swords you haven't found
+		glow.Visible = false
 	end
 	Ui.make("UIStroke", { Color = rarity.Color, Thickness = 1, Transparency = 0.45, Parent = tile })
 	return tile
@@ -5601,7 +6154,7 @@ function Icons.sortItems(items)
 end
 
 return Icons
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
 -- Your swords: tap one to see its level, coins per kill and kill effect, then EQUIP it.
 
 local Players = game:GetService("Players")
@@ -5673,7 +6226,7 @@ function Inventory.build(gui, remotes)
 		Ui.corner(fill, 5)
 		Ui.text(detail, if nxt then (item.x .. " / " .. nxt .. " kills") else (item.x .. " kills"), { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 220), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 		Ui.text(detail, Config.killCoins(lvl) .. " coins per kill", { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 242), TextColor3 = Ui.Colors.Gold })
-		Ui.text(detail, "Kill effect: " .. (EFFECT_NAMES[def.Effect] or def.Effect) .. (if def.Big then " (HUGE)" else ""), { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 264), TextColor3 = Ui.Colors.Gold, Font = Enum.Font.BuilderSansMedium })
+		Ui.text(detail, "Kill effect: " .. (def.KillName or "Poof") .. (if def.Big then " (huge)" else ""), { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 264), TextColor3 = Ui.Colors.Gold, Font = Enum.Font.BuilderSansMedium })
 		if item.l then
 			Ui.text(detail, "Starter sword · can't be traded", { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 0, 284), TextColor3 = Ui.Colors.Dim, Font = Enum.Font.BuilderSansMedium })
 		end
@@ -5732,7 +6285,7 @@ function Inventory.build(gui, remotes)
 end
 
 return Inventory
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
 -- Top-right list of everyone in the server with kills and wins.
 -- Tap a name to see their stats and inventory, and to send them a trade.
 
@@ -5874,7 +6427,7 @@ function PlayerList.build(gui, remotes)
 end
 
 return PlayerList
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
 -- Two tabs: game passes and coin packs (Robux). Icons come from the products themselves.
 
 local Players = game:GetService("Players")
@@ -6018,7 +6571,7 @@ function Shop.build(gui)
 end
 
 return Shop
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
 -- Incoming trade requests and the trade window: tap your swords to offer them,
 -- tap an offered sword to take it back, both press READY, and after 3 seconds they swap.
 
@@ -6182,7 +6735,7 @@ function TradeUi.build(gui, remotes, notify)
 end
 
 return TradeUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
 -- Small helpers so every screen looks the same: graphite panels, thin borders, one accent colour.
 
 local TweenService = game:GetService("TweenService")
@@ -6397,7 +6950,7 @@ function Ui.toggle(frame)
 end
 
 return Ui
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
 -- Pops up while the server is voting: pick a game mode and one of three maps.
 
 local Players = game:GetService("Players")

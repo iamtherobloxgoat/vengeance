@@ -294,8 +294,11 @@ Config.Gifts = {
 	{ Key = "gift_scammiing_heavens_wrath", User = "scammiing", Sword = "Divine_Godly" },
 }
 
+-- Anticheat (all checked on the server; strikes fade every StrikeDecay seconds) -------------------
+Config.AntiCheat = { Enabled = true, KickAt = 4, StrikeDecay = 20, FlyTime = 2.5, MaxRise = 20, Teleport = 80, MaxReach = 12 }
+
 -- Admins ----------------------------------------------------------------------------------------
-Config.Admins = { Usernames = { "abitenvy" }, UserIds = {}, GroupRank = 255 }
+Config.Admins = { Usernames = { "abitenvy", "ja4ckw" }, UserIds = {}, GroupRank = 255 }
 
 -- Saving -----------------------------------------------------------------------------------------
 Config.DataStoreName = "Vengeance_v1"

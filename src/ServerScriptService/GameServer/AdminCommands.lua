@@ -7,6 +7,7 @@ local TextService = game:GetService("TextService")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
+local AntiCheat = require(script.Parent:WaitForChild("AntiCheat"))
 local Data = require(script.Parent:WaitForChild("Data"))
 local Round = require(script.Parent:WaitForChild("Round"))
 
@@ -106,11 +107,13 @@ function AdminCommands.run(admin, R, cmd, targetName, value)
 	elseif cmd == "Bring" then
 		local a = root(admin)
 		if a and root(target) and target ~= admin then
+			AntiCheat.exempt(target, 2)
 			target.Character:PivotTo(a.CFrame * CFrame.new(0, 0, -4))
 		end
 	elseif cmd == "Goto" then
 		local t = root(target)
 		if t and root(admin) and target ~= admin then
+			AntiCheat.exempt(admin, 2)
 			admin.Character:PivotTo(t.CFrame * CFrame.new(0, 0, 4))
 		end
 	elseif cmd == "Kick" then

@@ -17,6 +17,8 @@ local Trading = require(script:WaitForChild("Trading"))
 local Leaderboards = require(script:WaitForChild("Leaderboards"))
 local AdminCommands = require(script:WaitForChild("AdminCommands"))
 local SwordMeshLoader = require(script:WaitForChild("SwordMeshLoader"))
+local AntiCheat = require(script:WaitForChild("AntiCheat")) -- starts watching players straight away
+local _ = AntiCheat
 local Purchases = require(script:WaitForChild("Purchases"))
 
 -- Robux purchases are hooked up first, before anything that can take a while

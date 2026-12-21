@@ -13,6 +13,7 @@ local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Data = require(script.Parent:WaitForChild("Data"))
+local AntiCheat = require(script.Parent:WaitForChild("AntiCheat"))
 local Passes = require(script.Parent:WaitForChild("Passes"))
 local Swords = require(script.Parent:WaitForChild("Swords"))
 local KillFx = require(script.Parent:WaitForChild("KillFx"))
@@ -136,6 +137,7 @@ function Round.onCharacter(player, character)
 	end
 	local cf = alive[player] and spawnFor[player]
 	if cf then
+		AntiCheat.exempt(player, 3)
 		character:PivotTo(cf)
 		-- make sure the teleport stuck (retry a few times if the body is still far from the spawn)
 		task.spawn(function()
@@ -146,6 +148,7 @@ function Round.onCharacter(player, character)
 					return
 				end
 				if (r.Position - cf.Position).Magnitude > 150 then
+					AntiCheat.exempt(player, 2)
 					character:PivotTo(cf)
 				else
 					return
@@ -158,6 +161,7 @@ function Round.onCharacter(player, character)
 		end
 	else
 		local spawns = Lobby.Spawns
+		AntiCheat.exempt(player, 3)
 		character:PivotTo(if #spawns > 0 then spawns[rng:NextInteger(1, #spawns)] else CFrame.new(0, 10, 100))
 	end
 end

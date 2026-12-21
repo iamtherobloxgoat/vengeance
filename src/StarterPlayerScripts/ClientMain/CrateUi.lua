@@ -108,10 +108,9 @@ function CrateUi.build(gui, remotes, notify)
 
 	-- the card: coloured header with the crate name, a row of sword tiles, two wide buttons -------
 	local CARD_W, CARD_H = 452, 252
-	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 96), Size = UDim2.new(0, CARD_W, 0, CARD_H), BackgroundColor3 = Color3.fromRGB(22, 26, 52), BackgroundTransparency = 0.06, Parent = root })
+	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 96), Size = UDim2.new(0, CARD_W, 0, CARD_H), BackgroundColor3 = Color3.fromRGB(30, 32, 46), BackgroundTransparency = 0, Parent = root })
 	Ui.corner(card, 16)
-	local border = Ui.make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1), Parent = card })
-	local borderGrad = Ui.make("UIGradient", { Rotation = 45, Parent = border })
+	Ui.make("UIStroke", { Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = OUTLINE, Parent = card })
 	-- shrink to fit short phone screens
 	local fit = Ui.make("UIScale", { Scale = 1, Parent = card })
 	local function refit()
@@ -155,8 +154,7 @@ function CrateUi.build(gui, remotes, notify)
 		Ui.corner(base, 12)
 		local b = Ui.button(holder, "", color, { Size = UDim2.new(1, 0, 1, -6), ZIndex = 2 }, onClick)
 		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
-		Ui.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(205, 205, 205)), Parent = b })
-		Ui.make("UIStroke", { Color = Color3.fromRGB(14, 14, 24), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
+		Ui.make("UIStroke", { Color = OUTLINE, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
 		b.MouseButton1Down:Connect(function()
 			b.Position = UDim2.new(0, 0, 0, 4)
 		end)
@@ -173,9 +171,9 @@ function CrateUi.build(gui, remotes, notify)
 			left = 42
 		end
 		chunky(b, label, { Position = UDim2.new(0, left, 0, 9), Size = UDim2.new(0, 84, 0, 28), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.new(1, 1, 1), ZIndex = 3, Stroke = 2 })
-		local chip = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.new(0, 78, 0, 30), BackgroundColor3 = Color3.fromRGB(14, 16, 32), BackgroundTransparency = 0.35, ZIndex = 3, Parent = b })
+		local chip = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.new(0, 78, 0, 30), BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.35), ZIndex = 3, Parent = b })
 		Ui.corner(chip, 9)
-		local price = chunky(chip, "", { Size = UDim2.new(1, -8, 1, -8), Position = UDim2.new(0, 4, 0, 4), Font = ROUND, TextColor3 = Color3.fromRGB(255, 226, 92), ZIndex = 4, Stroke = 1.5 })
+		local price = chunky(chip, "", { Size = UDim2.new(1, -8, 1, -8), Position = UDim2.new(0, 4, 0, 4), TextColor3 = Color3.fromRGB(255, 226, 92), ZIndex = 4, Stroke = 2 })
 		return holder, price
 	end
 	local _, buy1Price = wideButton("OPEN 1", "E", Color3.fromRGB(46, 120, 245), 10, function()
@@ -215,9 +213,6 @@ function CrateUi.build(gui, remotes, notify)
 			end
 		end
 		local col = current.Color
-		-- border in the crate's colour (the top crates get a shimmering two-tone border)
-		local second = if current.Id == "Divine" then Color3.fromRGB(255, 120, 220) elseif current.Id == "Celestial" then Color3.fromRGB(80, 230, 255) elseif current.Id == "Shadow" then Color3.fromRGB(255, 80, 200) else col:Lerp(Color3.new(1, 1, 1), 0.35)
-		borderGrad.Color = ColorSequence.new(col, second)
 		header.BackgroundColor3 = col:Lerp(Color3.new(0, 0, 0), 0.12)
 		headerFill.BackgroundColor3 = col:Lerp(Color3.new(0, 0, 0), 0.12)
 		headerLine.BackgroundColor3 = col:Lerp(Color3.new(0, 0, 0), 0.45)
@@ -226,13 +221,13 @@ function CrateUi.build(gui, remotes, notify)
 			local def = Config.getSword(id)
 			local rc = Config.Rarities[def.Rarity].Color
 			local hidden = (def.Rarity == "Godly" or def.Rarity == "Legendary") and not have[id]
-			local cell = Ui.make("Frame", { BackgroundColor3 = Color3.fromRGB(16, 19, 40), Size = UDim2.new(0, 79, 0, 124), LayoutOrder = i, Parent = grid })
+			local cell = Ui.make("Frame", { BackgroundColor3 = rc:Lerp(Color3.fromRGB(20, 20, 30), 0.6), Size = UDim2.new(0, 79, 0, 124), LayoutOrder = i, Parent = grid })
 			Ui.corner(cell, 10)
-			Ui.make("UIStroke", { Color = rc, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = cell })
-			-- rarity glow rising from the bottom of the tile
-			local glow = Ui.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rc, Parent = cell })
-			Ui.corner(glow, 10)
-			Ui.make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.9), NumberSequenceKeypoint.new(1, 0.45) }), Parent = glow })
+			Ui.make("UIStroke", { Color = OUTLINE, Thickness = 2.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = cell })
+			-- solid rarity strip along the bottom of the tile
+			local strip = Ui.make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 24), BackgroundColor3 = rc, BorderSizePixel = 0, Parent = cell })
+			Ui.corner(strip, 10)
+			Ui.make("Frame", { Size = UDim2.new(1, 0, 0, 10), BackgroundColor3 = rc, BorderSizePixel = 0, Parent = strip })
 			local tile = Icons.sword(cell, def, UDim2.new(0, 66, 0, 66), UDim2.new(0.5, -33, 0, 8), hidden)
 			tile.BackgroundTransparency = 1
 			tile.ZIndex = 2
@@ -242,10 +237,10 @@ function CrateUi.build(gui, remotes, notify)
 				end
 			end
 			chunky(cell, if hidden then "???" else def.Name, { Size = UDim2.new(1, -8, 0, 15), Position = UDim2.new(0, 4, 0, 76), Font = ROUND, TextColor3 = Color3.new(1, 1, 1), ZIndex = 3, Stroke = 1.5 })
-			chunky(cell, string.upper(def.Rarity), { Size = UDim2.new(1, -8, 0, 11), Position = UDim2.new(0, 4, 0, 92), Font = ROUND, TextColor3 = rc:Lerp(Color3.new(1, 1, 1), 0.25), ZIndex = 3, Stroke = 1 })
-			local pill = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Size = UDim2.new(0, 46, 0, 15), BackgroundColor3 = Color3.fromRGB(10, 12, 26), BackgroundTransparency = 0.25, ZIndex = 3, Parent = cell })
+			chunky(cell, string.upper(def.Rarity), { Size = UDim2.new(1, -8, 0, 11), Position = UDim2.new(0, 4, 0, 88), Font = ROUND, TextColor3 = rc:Lerp(Color3.new(1, 1, 1), 0.35), ZIndex = 3, Stroke = 1.5 })
+			local pill = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0, 50, 0, 18), BackgroundTransparency = 1, ZIndex = 3, Parent = cell })
 			Ui.corner(pill, 6)
-			chunky(pill, chance(def.Rarity), { Size = UDim2.new(1, -6, 1, -3), Position = UDim2.new(0, 3, 0, 1), Font = ROUND, TextColor3 = Color3.new(1, 1, 1), ZIndex = 4, Stroke = 1 })
+			chunky(pill, chance(def.Rarity), { Size = UDim2.fromScale(1, 1), TextColor3 = Color3.new(1, 1, 1), ZIndex = 4, Stroke = 2 })
 		end
 		buy1Price.Text = "$" .. commas(current.Price)
 		buy3Price.Text = if current.ProductId ~= 0 then ("R$" .. current.Robux) else "SOON"

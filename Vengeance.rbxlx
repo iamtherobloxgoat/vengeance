@@ -1962,8 +1962,9 @@ local function floorText(pos, size, lines)
 	p.CanQuery = false
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Top
-	sg.CanvasSize = Vector2.new(size.X * 40, size.Y * 40)
+	sg.CanvasSize = Vector2.new(size.X * 50, size.Y * 50)
 	sg.LightInfluence = 0
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	sg.Parent = p
 	local y = 0
 	for _, l in ipairs(lines) do
@@ -1975,7 +1976,8 @@ local function floorText(pos, size, lines)
 		t.Font = Enum.Font.BuilderSansExtraBold
 		t.TextScaled = true
 		t.TextColor3 = l.color
-		t.TextTransparency = 0.15
+		t.TextTransparency = 0.1
+		t.TextStrokeTransparency = 0.6
 		t.Parent = sg
 		y += l.h
 	end
@@ -2220,9 +2222,8 @@ function Lobby.build()
 		for _, e in ipairs({ { 0, hz, m.Size.X + 0.8, 0.8 }, { 0, -hz, m.Size.X + 0.8, 0.8 }, { hx, 0, 0.8, m.Size.Z }, { -hx, 0, 0.8, m.Size.Z } }) do
 			part({ Name = "MatEdge", Size = Vector3.new(e[3], 0.25, e[4]), CFrame = m.CFrame * CFrame.new(e[1], 0.03, e[2]), Color = red, Material = Enum.Material.Neon })
 		end
-		floorText(m.CFrame.Position + Vector3.new(0, 0.12, hz - 4), Vector2.new(24, 5), {
-			{ text = "PRACTICE", h = 0.65, color = Color3.new(1, 1, 1) },
-			{ text = "step on to fight while you wait", h = 0.35, color = Color3.fromRGB(255, 160, 170) },
+		floorText(m.CFrame.Position + Vector3.new(0, 0.35, 0), Vector2.new(20, 9), {
+			{ text = "FFA", h = 1, color = Color3.new(1, 1, 1) },
 		})
 	end)
 

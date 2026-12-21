@@ -735,6 +735,11 @@ local function runRound()
 		end
 		local title = if mode.Id == "Teams" then (string.upper(winnerSquad) .. " TEAM WINS!") else (table.concat(names, " & ") .. " WON!")
 		R.Big:FireAllClients(title, Color3.fromRGB(255, 210, 60), mode.Name .. " on " .. mapName)
+		local ids = {}
+		for _, p in ipairs(winners) do
+			table.insert(ids, p.UserId)
+		end
+		R.Victory:FireAllClients(ids, Config.Round.EndDelay)
 		status(title, "Back to the lobby soon", Config.Round.EndDelay)
 	else
 		R.Big:FireAllClients("NO WINNER", Color3.new(1, 1, 1), "Time's up")

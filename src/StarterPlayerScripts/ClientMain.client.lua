@@ -45,7 +45,11 @@ end)
 -- sword kill effects play on this device
 task.spawn(function()
 	local ok, err = pcall(function()
-		require(script:WaitForChild("KillFx")).init(folder:WaitForChild("KillFx"))
+		local KillFx = require(script:WaitForChild("KillFx"))
+		KillFx.init(folder:WaitForChild("KillFx"))
+		folder:WaitForChild("Victory").OnClientEvent:Connect(function(ids, duration)
+			KillFx.victory(ids, duration)
+		end)
 	end)
 	if not ok then
 		warn("[KillFx] " .. tostring(err))

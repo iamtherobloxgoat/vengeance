@@ -99,6 +99,10 @@
   "assetId": "100986510575638",
   "hash": "0a3b6f182a164a34f48c21f6234b0e9c716cbd6c9f689e37e8d7e5ff381fa27d"
  },
+ "Limis_Katana": {
+  "assetId": "134091302968066",
+  "hash": "ad3fd4084c5552f363ed746dca03086f87bf9524a7024923335cd7c0057d62a4"
+ },
  "Ocean_Common": {
   "assetId": "83612004554376",
   "hash": "c5e1256e5b9ad40f99e6237bfdb621d11c25c66f5c9e7ccae2dd61f645abc631"
@@ -166,6 +170,14 @@
  "fx/bubble": {
   "assetId": "126834725375414",
   "hash": "52b1c8736898d7588daf023cd23b6cdad414d24f4f4a25c8185ced5e3c30634d"
+ },
+ "fx/butterfly": {
+  "assetId": "100232946668663",
+  "hash": "1cffd563b4364d0cf110531cfd657897e34d1d20727e6c2569c7782d42477475"
+ },
+ "fx/crescent": {
+  "assetId": "90722624505343",
+  "hash": "59252edf4a22e72b62ce5aa3b34df92aa62c6006c578e2d434b47b4be23250b1"
  },
  "fx/flame": {
   "assetId": "106648538023596",

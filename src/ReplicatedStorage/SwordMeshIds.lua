@@ -26,6 +26,7 @@ return {
 	["Inferno_Legendary"] = 129743573219461,
 	["Inferno_Rare"] = 129451307712653,
 	["Inferno_Uncommon"] = 100986510575638,
+	["Limis_Katana"] = 134091302968066,
 	["Ocean_Common"] = 83612004554376,
 	["Ocean_Godly"] = 116969045871813,
 	["Ocean_Legendary"] = 83198062792051,

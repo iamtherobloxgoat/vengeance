@@ -78,7 +78,12 @@ end)
 
 -- Windows ---------------------------------------------------------------------------------------
 local inventory = Inventory.build(root, remotes)
-CrateUi.build(root, remotes, toast)
+do
+	local ok, err = pcall(CrateUi.build, root, remotes, toast)
+	if not ok then
+		warn("[HUD] crate panel failed: " .. tostring(err))
+	end
+end
 local shop = Shop.build(root)
 VotePanel.build(root, remotes, GameState)
 PlayerList.build(root, remotes)

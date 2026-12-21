@@ -67,10 +67,19 @@ local OUTLINE = Color3.fromRGB(14, 14, 24)
 
 -- chunky outlined text (the cartoon game look)
 local function chunky(parent, text, props)
-	local t = Ui.text(parent, text, props)
+	local stroke = props.Stroke or 2.5
+	local clean = {}
+	for k, v in pairs(props) do
+		if k ~= "Stroke" then
+			clean[k] = v
+		end
+	end
+	local t = Ui.text(parent, text, clean)
 	t.Font = props.Font or CHUNKY
 	t.TextStrokeTransparency = 1
-	Ui.make("UIStroke", { Color = OUTLINE, Thickness = props.Stroke or 2.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, Parent = t })
+	if stroke > 0 then
+		Ui.make("UIStroke", { Color = OUTLINE, Thickness = stroke, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, Parent = t })
+	end
 	return t
 end
 
@@ -89,7 +98,7 @@ local function roundButton(parent, label, key, color, xOffset, onClick)
 	local shine = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.62, 0.42), Size = UDim2.new(0, 6, 0, 110), Rotation = 40, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.35, ZIndex = 4, Parent = b })
 	Ui.corner(shine, 3)
 	b.ClipsDescendants = true
-	chunky(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 50, 0, 50), TextColor3 = color:Lerp(Color3.new(0, 0, 0), 0.35), ZIndex = 5, Stroke = 0 }):FindFirstChildOfClass("UIStroke"):Destroy()
+	chunky(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 50, 0, 50), TextColor3 = color:Lerp(Color3.new(0, 0, 0), 0.35), ZIndex = 5, Stroke = 0 })
 	chunky(holder, label, { Size = UDim2.new(1, 0, 0, 30), TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.1), ZIndex = 6, Stroke = 3 })
 	local price = chunky(holder, "", { Size = UDim2.new(1, 20, 0, 28), Position = UDim2.new(0, -10, 0, 118), TextColor3 = Color3.new(1, 1, 1), ZIndex = 6, Stroke = 3 })
 	return holder, price

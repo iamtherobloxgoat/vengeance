@@ -195,6 +195,10 @@
   "assetId": "101993918379238",
   "hash": "56998a890e18fb79d232d7f10f8692bd23c8a1df8b762d1d378f13b48e02d09b"
  },
+ "fx/halftone": {
+  "assetId": "71995709724047",
+  "hash": "638c1a313d851c02fee63665e7e8a8324aae6afbb4e5b6ccd0b52a3e149421bb"
+ },
  "fx/leaf": {
   "assetId": "107515310743843",
   "hash": "a7e01b27b238ed6339d73db4472dfb8ab503190208fdafa47fe53e0bc6cb3000"
@@ -206,6 +210,10 @@
  "fx/petal": {
   "assetId": "92663769407833",
   "hash": "4fa98c2659948ede97d87e31264198dba591d38d2c38118cdf776eac166ec1e3"
+ },
+ "fx/rays": {
+  "assetId": "106453210752424",
+  "hash": "81e946fd16c6c9baffc8370acb1a96da547eed4b42ecb0cbaf6a077fdda95bbc"
  },
  "fx/ringthin": {
   "assetId": "97545308595569",

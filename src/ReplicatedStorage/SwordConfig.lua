@@ -31,6 +31,7 @@ Config.Round = {
 	VoteTime = 20,
 	Announce = 4, -- "Mode selected X on map Y"
 	Grace = 6, -- no damage for the first 6 seconds
+	EndDelay = 10, -- seconds on the map after someone wins, before everyone goes back to the lobby
 	GraceSpeed = 30, -- everyone runs fast during the grace period
 	RoundTime = 240,
 	MapCoins = 45, -- coins scattered on the map each round
@@ -230,6 +231,7 @@ addSword({
 	Trail = true,
 	Kill = { "Envy" },
 	KillName = "Green-Eyed Monster",
+	DamageMult = 2, -- double damage
 	ComicWord = "ENVY!",
 })
 

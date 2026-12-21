@@ -1793,7 +1793,7 @@ R.Limis = function(char, pos, d, s, def)
 end
 
 -- EXCLUSIVE: ENVY - "Green-Eyed Monster" -----------------------------------------------------------
--- the world goes dark green, green lightning crackles, a giant eye tears open in the sky and stares
+-- the world goes dark green, green lightning crackles, a giant eye opens high up to the side and stares
 -- them down, chains of green energy lift them into the air, the eye charges and fires a laser through
 -- them, crushes them into a black orb, swallows it and blinks shut, then the ground erupts.
 R.Envy = function(char, pos, d, s, def)
@@ -1850,9 +1850,11 @@ R.Envy = function(char, pos, d, s, def)
 
 	-- 2. the eye tears open in the sky
 	local camPos = if cam then cam.CFrame.Position else pos + Vector3.new(0, 10, 30)
-	local away = Vector3.new(pos.X - camPos.X, 0, pos.Z - camPos.Z)
-	away = if away.Magnitude < 0.1 then Vector3.new(0, 0, -1) else away.Unit
-	local eyePos = pos + away * 14 + Vector3.new(0, 30, 0)
+	-- off to the side and high up, so you see it side-on
+	local look = Vector3.new(pos.X - camPos.X, 0, pos.Z - camPos.Z)
+	look = if look.Magnitude < 0.1 then Vector3.new(0, 0, -1) else look.Unit
+	local side = Vector3.new(-look.Z, 0, look.X)
+	local eyePos = pos + side * 26 + look * 6 + Vector3.new(0, 26, 0)
 	local R0 = 11 -- eye radius
 	local function face(p, target)
 		return CFrame.lookAt(p, target) * CFrame.Angles(0, math.rad(90), 0) -- cylinder axis (X) towards target
@@ -1862,19 +1864,13 @@ R.Envy = function(char, pos, d, s, def)
 	local sclera = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, R0 * 2, R0 * 2), CFrame = eyeCf, Color = Color3.fromRGB(230, 240, 225), Material = Enum.Material.SmoothPlastic })
 	local iris = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.7, R0 * 1.1, R0 * 1.1), CFrame = eyeCf * CFrame.new(0.1, 0, 0), Color = green })
 	local pupil = part({ Size = Vector3.new(0.8, R0 * 0.95, R0 * 0.22), CFrame = eyeCf * CFrame.new(0.2, 0, 0), Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
-	-- eyelids: two dark slabs that start closed and slide apart
-	local lidTop = part({ Size = Vector3.new(1.2, R0 * 1.1, R0 * 2.6), Color = dark, Material = Enum.Material.SmoothPlastic })
-	local lidBot = part({ Size = Vector3.new(1.2, R0 * 1.1, R0 * 2.6), Color = dark, Material = Enum.Material.SmoothPlastic })
-	local eyeParts = { rim, sclera, iris, pupil, lidTop, lidBot }
+	local eyeParts = { rim, sclera, iris, pupil }
+	local full = {}
 	for _, p in ipairs(eyeParts) do
+		full[p] = p.Size
+		p.Size = Vector3.new(p.Size.X, 0.05, 0.05)
 		p.Transparency = 1
 	end
-	local function lids(open)
-		local gap = R0 * 0.55 + open * R0 * 0.6
-		lidTop.CFrame = eyeCf * CFrame.new(0.5, gap, 0)
-		lidBot.CFrame = eyeCf * CFrame.new(0.5, -gap, 0)
-	end
-	lids(0)
 	local veins = emit(eyePos, 0, { Texture = Tex.get("bolt"), Color = ColorSequence.new(green), Size = nsk({ { 0, 3 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), Lifetime = NumberRange.new(0.15, 0.3) })
 	veins.Shape = Enum.ParticleEmitterShape.Disc
 	veins.Rate = 30
@@ -1883,11 +1879,9 @@ R.Envy = function(char, pos, d, s, def)
 		flash(eyePos, green, 18, 0.4)
 		for _, p in ipairs(eyeParts) do
 			p.Transparency = if p == rim then 0.2 else 0
+			tween(p, 0.45, { Size = full[p] }, Enum.EasingStyle.Back)
 		end
 		shake(pos, 0.9, 0.5)
-		animate(0.45, function(t)
-			lids(1 - (1 - t) ^ 3)
-		end)
 	end)
 	light(eyePos, green, 60, 6, 5)
 
@@ -1972,18 +1966,14 @@ R.Envy = function(char, pos, d, s, def)
 					Debris:AddItem(orb, 0.5)
 				end)
 				task.delay(0.8, function()
-					-- the eye blinks shut and fades
-					animate(0.2, function(t)
-						lids(1 - t)
-					end, function()
-						veins.Enabled = false
-						Debris:AddItem(veins.Parent :: Instance, 1)
-						flash(eyePos, green, 20, 0.4)
-						for _, p in ipairs(eyeParts) do
-							tween(p, 0.5, { Transparency = 1 })
-							Debris:AddItem(p, 0.55)
-						end
-					end)
+					-- the eye snaps shut and fades
+					veins.Enabled = false
+					Debris:AddItem(veins.Parent :: Instance, 1)
+					flash(eyePos, green, 20, 0.4)
+					for _, p in ipairs(eyeParts) do
+						tween(p, 0.25, { Size = Vector3.new(p.Size.X, 0.05, 0.05), Transparency = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+						Debris:AddItem(p, 0.3)
+					end
 					-- 6. the ground erupts
 					task.delay(0.15, function()
 						if cc then

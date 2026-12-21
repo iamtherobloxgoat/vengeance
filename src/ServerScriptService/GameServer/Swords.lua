@@ -217,6 +217,11 @@ function Swords.damage(attacker, victimHum, amount, swordId)
 	if victimChar:FindFirstChildOfClass("ForceField") or victimHum:GetAttribute("God") then
 		return
 	end
+	-- some swords hit harder (e.g. ENVY does double damage)
+	local def = swordId and Config.Swords[swordId]
+	if def and def.DamageMult then
+		amount *= def.DamageMult
+	end
 	victimHum:SetAttribute("LastHitBy", attacker.UserId)
 	victimHum:SetAttribute("LastHitSword", swordId)
 	victimHum:SetAttribute("LastHitTime", os.clock())

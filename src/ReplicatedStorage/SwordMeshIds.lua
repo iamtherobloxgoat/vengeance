@@ -11,6 +11,7 @@ return {
 	["Divine_Legendary"] = 90185314943964,
 	["Divine_Rare"] = 71393001286552,
 	["Divine_Uncommon"] = 126480505664186,
+	["Envy"] = 87610898992868,
 	["Forest_Common"] = 131226492984721,
 	["Forest_Godly"] = 104039458549911,
 	["Forest_Legendary"] = 109468263051820,

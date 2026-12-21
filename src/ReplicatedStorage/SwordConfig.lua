@@ -90,6 +90,8 @@ Config.Rarities = {
 	Rare = { Order = 3, Color = Color3.fromRGB(60, 140, 255), Chance = 14.5 },
 	Legendary = { Order = 4, Color = Color3.fromRGB(255, 170, 30), Chance = 6 },
 	Godly = { Order = 5, Color = Color3.fromRGB(255, 60, 200), Chance = 1.5 },
+	-- one-of-a-kind swords: never in crates, only given out by the owner (admin panel > Give sword)
+	Exclusive = { Order = 6, Color = Color3.fromRGB(176, 92, 255), Chance = 0 },
 }
 Config.RarityOrder = { "Common", "Uncommon", "Rare", "Legendary", "Godly" }
 
@@ -191,6 +193,25 @@ for _, crate in ipairs(Config.Crates) do
 		table.insert(crate.Pool, def.Id)
 	end
 end
+
+-- Exclusive swords (not in any crate) ---------------------------------------------------------------
+addSword({
+	Id = "Limis_Katana",
+	Name = "Limis Katana",
+	Rarity = "Exclusive",
+	Crate = nil,
+	Exclusive = true,
+	Big = true,
+	Blade = C(118, 38, 214),
+	Edge = C(222, 150, 255),
+	Guard = C(66, 22, 120),
+	Shape = "Katana",
+	Material = "Metal",
+	Aura = "Butterflies",
+	Trail = true,
+	Kill = { "Limis" },
+	KillName = "Violet Requiem",
+})
 
 function Config.getSword(id)
 	return Config.Swords[id] or Config.Swords.Classic

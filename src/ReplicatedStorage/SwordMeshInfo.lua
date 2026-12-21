@@ -334,6 +334,15 @@ return {
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
 		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
 	},
+	["Limis_Katana"] = {
+		Blade = { c = Vector3.new(0.1532, 0.0, 1.1025), s = Vector3.new(0.5063, 0.084, 3.9051) },
+		Edge = { c = Vector3.new(0.2013, 0.0, 0.9805), s = Vector3.new(0.3486, 0.0696, 3.3529) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8031), s = Vector3.new(0.8, 0.18, 0.3263) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
 	["Divine_Godly"] = {
 		Blade = { c = Vector3.new(0.0, 0.0, 1.0), s = Vector3.new(0.32, 0.1, 3.7) },
 		Edge = { c = Vector3.new(0.0, 0.0, 0.704), s = Vector3.new(0.0512, 0.1145, 2.812) },

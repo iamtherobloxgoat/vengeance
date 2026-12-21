@@ -242,6 +242,53 @@ def rune(name):
     save(s, name, blur=1, glow=6)
 
 
+def butterfly(name):
+    s, c = surface()
+    c.translate(C, C)
+    for side in (-1, 1):
+        c.save()
+        c.scale(side, 1)
+        # upper wing
+        c.move_to(4, -6)
+        c.curve_to(40, -110, 120, -100, 110, -40)
+        c.curve_to(104, -6, 50, 4, 4, 0)
+        c.fill()
+        # lower wing
+        c.move_to(4, 4)
+        c.curve_to(70, 10, 96, 50, 70, 86)
+        c.curve_to(48, 112, 14, 70, 4, 14)
+        c.fill()
+        # cut-out spots so it reads as wings
+        c.set_operator(cairo.OPERATOR_CLEAR)
+        c.arc(72, -58, 14, 0, 2 * math.pi)
+        c.fill()
+        c.arc(52, 52, 9, 0, 2 * math.pi)
+        c.fill()
+        c.set_operator(cairo.OPERATOR_OVER)
+        c.restore()
+    c.set_line_width(9)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.move_to(0, -30)
+    c.line_to(0, 60)
+    c.stroke()
+    c.set_line_width(3)
+    for side in (-1, 1):
+        c.move_to(0, -30)
+        c.curve_to(side * 10, -60, side * 22, -80, side * 30, -88)
+        c.stroke()
+    save(s, name, blur=1.2, glow=6)
+
+
+def crescent(name):
+    s, c = surface()
+    c.arc(C, C, 104, 0, 2 * math.pi)
+    c.fill()
+    c.set_operator(cairo.OPERATOR_CLEAR)
+    c.arc(C + 42, C - 26, 92, 0, 2 * math.pi)
+    c.fill()
+    save(s, name, blur=1.5, glow=10)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     radial("glow", 0.0, 2.2)
@@ -262,6 +309,8 @@ def main():
     smoke("smoke")
     bubble("bubble")
     rune("rune")
+    butterfly("butterfly")
+    crescent("crescent")
     print("wrote", len(os.listdir(OUT)), "textures to", OUT)
 
 

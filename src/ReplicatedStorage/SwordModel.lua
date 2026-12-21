@@ -91,6 +91,10 @@ local function seq(a, b2)
 end
 
 local AURAS = {
+	-- purple butterflies fluttering off the blade (Limis Katana)
+	Butterflies = function(d)
+		return { Texture = Tex.get("butterfly"), Color = ColorSequence.new(d.Edge, d.Blade), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.15, 0.55), NumberSequenceKeypoint.new(0.85, 0.5), NumberSequenceKeypoint.new(1, 0) }), Speed = NumberRange.new(0.6, 1.4), Lifetime = NumberRange.new(1.4, 2.2), Acceleration = Vector3.new(0, 1.2, 0), RotSpeed = NumberRange.new(-60, 60), Rotation = NumberRange.new(-30, 30), Transparency = seq(0, 1), LightEmission = 0.7 }
+	end,
 	Embers = function(d)
 		return { Texture = TEX.sparks, Color = ColorSequence.new(d.Edge, d.Blade), Size = seq(0.18, 0), Speed = NumberRange.new(0.5, 1.5), Lifetime = NumberRange.new(0.6, 1), Acceleration = Vector3.new(0, 3, 0) }
 	end,
@@ -158,7 +162,7 @@ local function addAura(b, handle, d, order, len, scale)
 	local pe = Instance.new("ParticleEmitter")
 	pe.Name = "Aura"
 	pe.LightEmission = props.LightEmission or 1
-	pe.Rate = ({ 0, 5, 9, 15, 26 })[order]
+	pe.Rate = ({ 0, 5, 9, 15, 26, 34 })[order] or 26
 	pe.SpreadAngle = Vector2.new(180, 180)
 	pe.Transparency = props.Transparency or seq(0.1, 1)
 	pe.LockedToPart = false
@@ -175,7 +179,7 @@ local function addAura(b, handle, d, order, len, scale)
 		end
 	end
 	pe.Parent = zone
-	if order == 5 then
+	if order >= 5 then
 		-- godlies get a second, brighter layer of glints
 		local glint = Instance.new("ParticleEmitter")
 		glint.Name = "Glint"
@@ -401,8 +405,8 @@ function SwordModel.build(def, scale)
 	if order >= 3 then
 		local light = Instance.new("PointLight")
 		light.Color = edge
-		light.Range = (if order == 5 then 9 else 6) * scale
-		light.Brightness = if order == 5 then 1.3 else 0.8
+		light.Range = (if order >= 5 then 9 else 6) * scale
+		light.Brightness = if order >= 5 then 1.3 else 0.8
 		light.Parent = handle
 		-- soft coloured glow around the blade (rare and up), bigger for higher rarities
 		if Tex.custom("glow") then
@@ -412,7 +416,7 @@ function SwordModel.build(def, scale)
 		at.Parent = handle
 		local bb = Instance.new("BillboardGui")
 		bb.Name = "Glow"
-		local gs = ({ 0, 0, 4.5, 6, 8 })[order] * scale
+		local gs = (({ 0, 0, 4.5, 6, 8, 10 })[order] or 8) * scale
 		bb.Size = UDim2.fromScale(gs, gs)
 		bb.LightInfluence = 0
 		bb.Brightness = 1.4
@@ -424,7 +428,7 @@ function SwordModel.build(def, scale)
 		img.Size = UDim2.fromScale(1, 1)
 		img.Image = Tex.get("glow")
 		img.ImageColor3 = edge
-		img.ImageTransparency = if order == 5 then 0.15 else 0.35
+		img.ImageTransparency = if order >= 5 then 0.15 else 0.35
 		img.Parent = bb
 		end
 	end

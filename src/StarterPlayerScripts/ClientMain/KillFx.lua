@@ -1622,6 +1622,176 @@ R.OrbitalStrike = function(char, pos, d, s)
 	end)
 end
 
+-- EXCLUSIVE: Limis Katana - "Violet Requiem" ---------------------------------------------------
+-- time stops (the world turns lilac), three rune circles lock them in place, eight ghost katanas
+-- appear in the air and fire into them one by one, then a giant Limis Katana slashes straight
+-- through, a crescent moon flashes and everything bursts into purple butterflies and petals.
+local function spectral(handle, color)
+	for _, x in ipairs(handle:GetDescendants()) do
+		if x:IsA("BasePart") and x.Name ~= "Handle" and x.Transparency < 1 then
+			x.Material = Enum.Material.Neon
+			x.Color = if x.Name == "Edge" or x.Name == "Gem" then WHITE else color
+			x.Transparency = 0.15
+		end
+	end
+end
+
+R.Limis = function(char, pos, d, s, def)
+	local base = ground(pos)
+	local purple, lav = d.Blade, d.Edge
+	local cam = workspace.CurrentCamera
+	local Lighting = game:GetService("Lighting")
+	-- 1. time stops
+	local cc
+	if cam and (cam.CFrame.Position - pos).Magnitude < 170 then
+		local old = Lighting:FindFirstChild("LimisTint")
+		if old then
+			old:Destroy()
+		end
+		cc = Instance.new("ColorCorrectionEffect")
+		cc.Name = "LimisTint"
+		cc.Parent = Lighting
+		tween(cc, 0.35, { TintColor = Color3.fromRGB(226, 196, 255), Saturation = -0.55, Contrast = 0.18 })
+	end
+	local list = Body.Ghosts(char, purple, Enum.Material.Glass)
+	for _, g in ipairs(list) do
+		g.Transparency = 0.3
+	end
+	for k, h in ipairs({ 0.15, 3.2, 6.4 }) do
+		local size = if k == 1 then 15 else 8
+		emit(CFrame.new(base + Vector3.new(0, h, 0)), 1, {
+			Texture = Tex.get("rune"),
+			Color = ColorSequence.new(if k == 2 then lav else purple),
+			Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
+			EmissionDirection = Enum.NormalId.Top,
+			SpreadAngle = Vector2.new(0, 0),
+			Speed = NumberRange.new(0.01),
+			Size = nsk({ { 0, 0 }, { 0.1, size }, { 0.88, size }, { 1, 0 } }),
+			RotSpeed = NumberRange.new(if k == 2 then -160 else 140),
+			Transparency = nsk({ { 0, 0.05 }, { 0.85, 0.15 }, { 1, 1 } }),
+			Lifetime = NumberRange.new(2.9),
+		})
+	end
+	light(base + Vector3.new(0, 4, 0), lav, 45, 5, 3.6)
+	-- butterflies drawn in from all around
+	local holder = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(22, 22, 22), Position = pos, Transparency = 1 })
+	local swirl = Instance.new("ParticleEmitter")
+	swirl.Texture = Tex.get("butterfly")
+	swirl.Color = ColorSequence.new(lav, purple)
+	swirl.LightEmission = 0.8
+	swirl.LightInfluence = 0
+	swirl.Shape = Enum.ParticleEmitterShape.Sphere
+	swirl.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
+	swirl.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	swirl.Speed = NumberRange.new(5, 8)
+	swirl.Rate = 45
+	swirl.Size = nsk({ { 0, 0 }, { 0.2, 0.9 }, { 1, 0.4 } })
+	swirl.RotSpeed = NumberRange.new(-90, 90)
+	swirl.Lifetime = NumberRange.new(1.2, 1.6)
+	swirl.Parent = holder
+	task.delay(2.1, function()
+		swirl.Enabled = false
+	end)
+	Debris:AddItem(holder, 4)
+	shake(pos, 0.4, 0.5)
+
+	-- 2. eight ghost katanas appear in a ring and fire one after another
+	task.delay(0.6, function()
+		local blades = {}
+		for i = 1, 8 do
+			local a = i / 8 * math.pi * 2
+			local p = pos + Vector3.new(math.cos(a) * 10, 5.5 + (i % 2) * 2.5, math.sin(a) * 10)
+			local ok, h = pcall(SwordModel.build, def, 1.1)
+			if ok and h then
+				strip(h)
+				spectral(h, if i % 2 == 0 then lav else purple)
+				local dir = (pos - p).Unit
+				SwordModel.place(h, CFrame.lookAt(p, p - dir))
+				table.insert(blades, { h = h, p = p, dir = dir })
+				task.delay(i * 0.04, flash, p, lav, 2.5, 0.2)
+			end
+		end
+		for i, b in ipairs(blades) do
+			task.delay(0.55 + i * 0.09, function()
+				local stop = pos - b.dir * 2.4
+				animate(0.13, function(t)
+					local q = b.p:Lerp(stop, t * t)
+					SwordModel.place(b.h, CFrame.lookAt(q, q - b.dir))
+				end, function()
+					sparks(pos, { lav, WHITE }, 10, 28, 0.5, 5)
+					emit(pos, 6, { Texture = Tex.get("shard"), Color = ColorSequence.new(lav, WHITE), Speed = NumberRange.new(8, 16), Drag = 4, Size = nsk({ { 0, 0.5 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), Lifetime = NumberRange.new(0.3, 0.6) })
+					shake(pos, 0.25, 0.12)
+				end)
+			end)
+		end
+		task.delay(1.95, function()
+			for _, b in ipairs(blades) do
+				fadeModel(b.h, 0.3)
+			end
+		end)
+	end)
+
+	-- 3. a giant Limis Katana slashes straight through
+	task.delay(2.05, function()
+		local ok, big = pcall(SwordModel.build, def, 5)
+		if not ok or not big then
+			return
+		end
+		strip(big)
+		spectral(big, purple)
+		local camPos = if cam then cam.CFrame.Position else pos + Vector3.new(0, 10, 30)
+		local f = Vector3.new(camPos.X - pos.X, 0, camPos.Z - pos.Z)
+		f = if f.Magnitude < 0.1 then Vector3.new(0, 0, 1) else f.Unit
+		local frame = CFrame.lookAt(pos, pos + f) -- -Z towards the camera, X to the right, Y up
+		local hilt = pos + frame.RightVector * -7 + Vector3.new(0, 8, 0)
+		local function at(ang)
+			local w = frame:VectorToWorldSpace(Vector3.new(math.cos(ang), math.sin(ang), 0))
+			return CFrame.lookAt(hilt, hilt - w, f)
+		end
+		SwordModel.place(big, at(math.rad(40)))
+		flash(hilt, lav, 6, 0.25)
+		animate(0.3, function(t)
+			SwordModel.place(big, at(math.rad(40 - 135 * (t ^ 0.55))))
+		end, function()
+			-- the cut
+			for _, g in ipairs(list) do
+				g:Destroy()
+			end
+			if cc then
+				cc.Brightness = 0.45
+				tween(cc, 1.4, { TintColor = Color3.new(1, 1, 1), Saturation = 0, Contrast = 0, Brightness = 0 })
+				Debris:AddItem(cc, 1.5)
+			end
+			for k, rot in ipairs({ -38, 52 }) do
+				task.delay((k - 1) * 0.06, function()
+					emit(pos + Vector3.new(0, 1, 0), 1, { Texture = Tex.get("slash"), Color = ColorSequence.new(WHITE, lav), Size = nsk({ { 0, 8 }, { 0.35, 24 }, { 1, 26 } }), Rotation = NumberRange.new(rot), Transparency = nsk({ { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } }), Lifetime = NumberRange.new(0.55), ZOffset = 3 })
+				end)
+			end
+			emit(pos + Vector3.new(0, 9, 0), 1, { Texture = Tex.get("crescent"), Color = ColorSequence.new(WHITE, lav), Size = nsk({ { 0, 3 }, { 0.15, 13 }, { 0.8, 14 }, { 1, 16 } }), Rotation = NumberRange.new(-20), RotSpeed = NumberRange.new(8), Transparency = nsk({ { 0, 0 }, { 0.75, 0.1 }, { 1, 1 } }), Lifetime = NumberRange.new(2.8) })
+			Body.Shatter(char, pos, { Blade = purple, Edge = lav }, s, Enum.Material.Neon)
+			Body.Cubes(char, pos, { Blade = purple, Edge = lav }, s)
+			bigBoom(pos, lav, purple, 1.8)
+			skyBeam(pos, purple, 8, 1.3)
+			for k = 0, 3 do
+				task.delay(k * 0.15, shock, base + Vector3.new(0, 0.25, 0), if k % 2 == 0 then lav else WHITE, 10 + k * 6, 0.9)
+			end
+			-- butterfly and petal storm that lingers
+			emit(pos + Vector3.new(0, 2, 0), 140, { Texture = Tex.get("butterfly"), Color = ColorSequence.new(lav, purple), LightEmission = 0.8, Speed = NumberRange.new(10, 24), Drag = 2.2, Acceleration = Vector3.new(0, 2.5, 0), Size = nsk({ { 0, 0.4 }, { 0.2, 1.1 }, { 0.85, 0.9 }, { 1, 0 } }), Rotation = NumberRange.new(-40, 40), RotSpeed = NumberRange.new(-80, 80), Transparency = nsk({ { 0, 0 }, { 0.85, 0.05 }, { 1, 1 } }), Lifetime = NumberRange.new(3.5, 5) })
+			emit(pos + Vector3.new(0, 2, 0), 90, { Texture = Tex.get("petal"), Color = ColorSequence.new(Color3.fromRGB(235, 190, 255), purple), LightEmission = 0.4, Speed = NumberRange.new(12, 26), Drag = 2, Acceleration = Vector3.new(0, -3, 0), Size = nsk({ { 0, 0.8 }, { 1, 0.4 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-200, 200), Lifetime = NumberRange.new(3, 4.5) })
+			emit(base + Vector3.new(0, 0.2, 0), 1, { Texture = Tex.get("rune"), Color = ColorSequence.new(lav), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(0, 0), Speed = NumberRange.new(0.01), Size = nsk({ { 0, 20 }, { 1, 24 } }), RotSpeed = NumberRange.new(30), Transparency = nsk({ { 0, 0.2 }, { 0.8, 0.4 }, { 1, 1 } }), Lifetime = NumberRange.new(4.5) })
+			lingerSmoke(base + Vector3.new(0, 1, 0), purple, 3.5, 3)
+			shake(pos, 2.2, 0.9)
+			-- the giant blade drops into the ground and fades
+			local endCf = at(math.rad(-95))
+			animate(0.25, function(t)
+				SwordModel.place(big, endCf + Vector3.new(0, -t * 3, 0))
+			end, function()
+				task.delay(2.2, fadeModel, big, 0.8)
+			end)
+		end)
+	end)
+end
+
 R.Poof = function(char, pos, d, s)
 	smoke(pos, Color3.fromRGB(235, 235, 240), 14, 2.5, 1)
 	flash(pos, WHITE, 3, 0.2)
@@ -1631,7 +1801,7 @@ end
 
 -- comic word for legendary and godly kills
 local WORDS = { "BOOM!", "WOW!", "POW!", "K.O.!", "WHAM!", "SLICED!", "BYE!", "OOF!" }
-local function comic(pos, color, big)
+local function comic(pos, color, big, word)
 	local a = Instance.new("Attachment")
 	a.CFrame = CFrame.new(pos + Vector3.new(rnd(1.5), 4, rnd(1.5)))
 	a.Parent = workspace.Terrain
@@ -1648,7 +1818,7 @@ local function comic(pos, color, big)
 	lbl.Size = UDim2.fromScale(0.1, 0.1)
 	lbl.BackgroundTransparency = 1
 	lbl.Font = Enum.Font.LuckiestGuy
-	lbl.Text = WORDS[math.random(#WORDS)]
+	lbl.Text = word or WORDS[math.random(#WORDS)]
 	lbl.TextScaled = true
 	lbl.TextColor3 = WHITE
 	lbl.Rotation = rnd(14)
@@ -1709,8 +1879,10 @@ function KillFx.play(swordId, character, pos, killerId)
 		end
 	end)
 	local order = Config.Rarities[def.Rarity] and Config.Rarities[def.Rarity].Order or 1
-	if order >= 4 then
-		task.delay(if order == 5 then 1.6 else 0.9, comic, pos, d.Edge, order == 5)
+	if order >= 6 then
+		task.delay(2.45, comic, pos + Vector3.new(0, 3, 0), d.Edge, true, def.Name == "Limis Katana" and "LIMIS!" or "EXCLUSIVE!")
+	elseif order >= 4 then
+		task.delay(if order >= 5 then 1.6 else 0.9, comic, pos, d.Edge, order >= 5)
 	end
 end
 

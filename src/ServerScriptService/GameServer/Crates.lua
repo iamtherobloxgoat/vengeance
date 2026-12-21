@@ -35,6 +35,8 @@ local function rollRarity(lucky)
 	return "Common"
 end
 
+local ChatAnnounce = require(script.Parent:WaitForChild("ChatAnnounce"))
+
 local function roll(player, crate, count)
 	local lucky = Passes.has(player, "Lucky")
 	local results = {}
@@ -47,6 +49,13 @@ local function roll(player, crate, count)
 	end
 	if good then
 		task.spawn(Data.save, player)
+	end
+	-- tell everyone in chat about Godly pulls (after the opener has seen it themselves)
+	for _, r in ipairs(results) do
+		local def = Config.getSword(r.sword)
+		if def.Rarity == "Godly" then
+			task.delay(2.9, ChatAnnounce.say, player.DisplayName .. " unboxed " .. def.Name .. " (GODLY) from the " .. crate.Name .. "!", Config.Rarities.Godly.Color)
+		end
 	end
 	return results
 end
@@ -80,11 +89,13 @@ function Crates.init(R, Purchases)
 			if pack.ProductId ~= 0 and pack.ProductId == productId then
 				Data.addCoins(player, pack.Coins)
 				R.CoinsBought:FireClient(player, pack.Coins)
+				ChatAnnounce.say(player.DisplayName .. " bought " .. ChatAnnounce.commas(pack.Coins) .. " coins!", Color3.fromRGB(255, 205, 60))
 				return true
 			end
 		end
 		for _, c in ipairs(Config.Crates) do
 			if c.ProductId ~= 0 and c.ProductId == productId then
+				ChatAnnounce.say(player.DisplayName .. " bought 3x " .. c.Name .. "!", c.Color)
 				local results = roll(player, c, 3)
 				R.CrateResult:FireClient(player, c.Id, results)
 				return true

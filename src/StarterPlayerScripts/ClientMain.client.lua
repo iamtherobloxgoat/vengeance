@@ -27,7 +27,7 @@ local AdminPanel = require(script:WaitForChild("AdminPanel"))
 local player = Players.LocalPlayer
 local folder = ReplicatedStorage:WaitForChild("Remotes")
 local remotes = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult", "CoinsBought", "Settings" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult", "CoinsBought", "Settings", "ChatAnnounce" }) do
 	remotes[name] = folder:WaitForChild(name)
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")
@@ -530,6 +530,21 @@ task.spawn(function()
 				end
 			end
 		end
+	end
+end)
+
+-- server announcements in chat (donations, purchases, Godly unboxes) ---------------------------------------------
+remotes.ChatAnnounce.OnClientEvent:Connect(function(text, color)
+	local line = '<font color="' .. (color or "#ffffff") .. '"><b>' .. text .. "</b></font>"
+	local ok = pcall(function()
+		local channels = TextChatService:WaitForChild("TextChannels", 5)
+		local general = channels and channels:WaitForChild("RBXGeneral", 5)
+		general:DisplaySystemMessage(line)
+	end)
+	if not ok then
+		pcall(function()
+			game:GetService("StarterGui"):SetCore("ChatMakeSystemMessage", { Text = text, Color = Color3.fromHex(color or "#ffffff"), Font = Enum.Font.BuilderSansBold })
+		end)
 	end
 end)
 

@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX00000026"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX00000027"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX00000025"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX00000027"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX00000028"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX00000026"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
 -- Covers the screen while the game loads and until your own avatar has spawned,
 -- so you never see the default body or a half-built lobby.
 
@@ -97,7 +97,7 @@ TweenService:Create(ring, TweenInfo.new(0.5), { Transparency = 1 }):Play()
 task.wait(0.55)
 spin:Disconnect()
 gui:Destroy()
-]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX00000028"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">FxTextureIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/upload_swords.py: the Decal ID of each effect texture (store/fx).
+]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX00000029"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">FxTextureIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/upload_swords.py: the Decal ID of each effect texture (store/fx).
 -- The server turns these into image IDs at start-up (SwordMeshLoader).
 return {
 	["bolt"] = 105863410709113,
@@ -1341,7 +1341,7 @@ function SwordModel.uprightCFrame(center, grip, tilt, def)
 end
 
 return SwordModel
-]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000029"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000016"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
+]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX0000002A"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000017"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
 -- Starts Vengeance: builds the lobby, makes the remotes, forces R6 and wires every module.
 
 local Players = game:GetService("Players")
@@ -1364,6 +1364,7 @@ local Purchases = require(script:WaitForChild("Purchases"))
 
 -- Robux purchases are hooked up first, before anything that can take a while
 Purchases.init()
+local ChatAnnounce = require(script:WaitForChild("ChatAnnounce"))
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
@@ -1376,7 +1377,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx", "Settings" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx", "Settings", "ChatAnnounce" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
@@ -1508,6 +1509,7 @@ end)
 R.OpenCrate.OnServerInvoke = function(player, crateId)
 	return Crates.open(player, crateId)
 end
+ChatAnnounce.init(R)
 Crates.init(R, Purchases)
 Purchases.initDonations(R)
 Purchases.ready()
@@ -1830,7 +1832,35 @@ function AdminCommands.run(admin, R, cmd, targetName, value)
 end
 
 return AdminCommands
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Crates</string><ProtectedString name="Source"><![CDATA[-- Crates (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">ChatAnnounce</string><ProtectedString name="Source"><![CDATA[-- ChatAnnounce (ModuleScript under GameServer)
+-- Puts a system message in everyone's chat: donations, Robux purchases and Godly unboxes.
+
+local ChatAnnounce = {}
+
+local remote
+
+function ChatAnnounce.init(R)
+	remote = R.ChatAnnounce
+end
+
+local function hex(c)
+	return string.format("#%02x%02x%02x", math.floor(c.R * 255), math.floor(c.G * 255), math.floor(c.B * 255))
+end
+
+-- text can use the player's name etc.; color tints the whole line
+function ChatAnnounce.say(text, color)
+	if remote then
+		remote:FireAllClients(text, hex(color or Color3.fromRGB(255, 255, 255)))
+	end
+end
+
+function ChatAnnounce.commas(n)
+	local s = tostring(math.floor(n))
+	return (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
+
+return ChatAnnounce
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Crates</string><ProtectedString name="Source"><![CDATA[-- Crates (ModuleScript under GameServer)
 -- Opening a crate: pay its price, roll a rarity (Lucky pass = 2x Godly, 1.5x Legendary), get that sword.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1867,6 +1897,8 @@ local function rollRarity(lucky)
 	return "Common"
 end
 
+local ChatAnnounce = require(script.Parent:WaitForChild("ChatAnnounce"))
+
 local function roll(player, crate, count)
 	local lucky = Passes.has(player, "Lucky")
 	local results = {}
@@ -1879,6 +1911,13 @@ local function roll(player, crate, count)
 	end
 	if good then
 		task.spawn(Data.save, player)
+	end
+	-- tell everyone in chat about Godly pulls (after the opener has seen it themselves)
+	for _, r in ipairs(results) do
+		local def = Config.getSword(r.sword)
+		if def.Rarity == "Godly" then
+			task.delay(2.9, ChatAnnounce.say, player.DisplayName .. " unboxed " .. def.Name .. " (GODLY) from the " .. crate.Name .. "!", Config.Rarities.Godly.Color)
+		end
 	end
 	return results
 end
@@ -1912,11 +1951,13 @@ function Crates.init(R, Purchases)
 			if pack.ProductId ~= 0 and pack.ProductId == productId then
 				Data.addCoins(player, pack.Coins)
 				R.CoinsBought:FireClient(player, pack.Coins)
+				ChatAnnounce.say(player.DisplayName .. " bought " .. ChatAnnounce.commas(pack.Coins) .. " coins!", Color3.fromRGB(255, 205, 60))
 				return true
 			end
 		end
 		for _, c in ipairs(Config.Crates) do
 			if c.ProductId ~= 0 and c.ProductId == productId then
+				ChatAnnounce.say(player.DisplayName .. " bought 3x " .. c.Name .. "!", c.Color)
 				local results = roll(player, c, 3)
 				R.CrateResult:FireClient(player, c.Id, results)
 				return true
@@ -1927,7 +1968,7 @@ function Crates.init(R, Purchases)
 end
 
 return Crates
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data (ModuleScript under GameServer)
 -- Saves coins, the sword inventory (every sword has its own level), equipped sword,
 -- kills, wins and time played. Mirrors everything to player attributes for the UI:
 --   Coins, Kills, Wins, Time, Equipped (item id), Inventory (JSON list of {u, s, x, l})
@@ -2295,7 +2336,7 @@ game:BindToClose(function()
 end)
 
 return Data
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under GameServer)
 -- Tells every player to play the killer's sword effect on the victim. The effects themselves run
 -- on each player's device (StarterPlayerScripts/ClientMain/KillFx) so they're smooth.
 -- Each sword has def.Kill = { body, extra, extra... } (see the client module for the list).
@@ -2317,7 +2358,7 @@ function KillFx.play(def, character, killer)
 end
 
 return KillFx
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Leaderboards (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Leaderboards (ModuleScript under GameServer)
 -- Fills the lobby boards (top WINS, TIME, KILLS and MOST DONATED) from OrderedDataStores every minute.
 
 local Players = game:GetService("Players")
@@ -2385,7 +2426,7 @@ function Leaderboards.start()
 end
 
 return Leaderboards
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- Lobby (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- Lobby (ModuleScript under GameServer)
 -- A dark floating platform with a practice mat in the middle, 4 crate stations on each side (a
 -- glowing stage with the crate's swords floating behind it), and three leaderboards.
 -- An invisible wall keeps everyone inside.
@@ -2756,7 +2797,7 @@ function Lobby.build()
 end
 
 return Lobby
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Maps</string><ProtectedString name="Source"><![CDATA[-- Maps (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000010"><Properties><string name="Name">Maps</string><ProtectedString name="Source"><![CDATA[-- Maps (ModuleScript under GameServer)
 -- Nine maps in a classic Roblox style: a flat baseplate you fight on, simple bright parts, and a
 -- huge landmark behind the arena walls that you can look at but not go into.
 --   Castle        : castle courtyard inside giant walls, massive keep behind
@@ -3850,7 +3891,7 @@ function Maps.resetLighting()
 end
 
 return Maps
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000010"><Properties><string name="Name">Passes</string><ProtectedString name="Source"><![CDATA[-- Passes (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">Passes</string><ProtectedString name="Source"><![CDATA[-- Passes (ModuleScript under GameServer)
 -- Game pass ownership, mirrored to attributes ("Pass_VIP" = true) so the client can read it.
 -- Admins own every pass.
 
@@ -3861,6 +3902,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
+local ChatAnnounce = require(script.Parent:WaitForChild("ChatAnnounce"))
 
 local Passes = {}
 
@@ -3949,6 +3991,7 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	for key, pass in pairs(Config.Passes) do
 		if pass.Id ~= 0 and pass.Id == passId then
 			give(player, key)
+			ChatAnnounce.say(player.DisplayName .. " bought the " .. pass.Name .. " pass!", Color3.fromRGB(255, 205, 60))
 		end
 	end
 end)
@@ -3958,7 +4001,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Passes
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">Purchases</string><ProtectedString name="Source"><![CDATA[-- Purchases (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">Purchases</string><ProtectedString name="Source"><![CDATA[-- Purchases (ModuleScript under GameServer)
 -- The one place Robux developer products are handled (coin packs, 3x crates, donations).
 -- It's hooked up the moment the server starts, so a purchase is never left "pending"
 -- (a pending purchase stops the player buying that same item again).
@@ -3969,6 +4012,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Data = require(script.Parent:WaitForChild("Data"))
+local ChatAnnounce = require(script.Parent:WaitForChild("ChatAnnounce"))
 
 local Purchases = {}
 
@@ -4041,6 +4085,7 @@ function Purchases.initDonations(R)
 				Data.addDonation(player, don.Robux)
 				R.Notify:FireClient(player, "Thank you for donating R$ " .. don.Robux .. "!", Color3.fromRGB(255, 120, 200))
 				R.Announce:FireAllClients(player.DisplayName .. " just donated R$ " .. don.Robux .. "!")
+				ChatAnnounce.say(player.DisplayName .. " donated R$ " .. ChatAnnounce.commas(don.Robux) .. "! Thank you!", Color3.fromRGB(255, 120, 200))
 				return true
 			end
 		end
@@ -4068,7 +4113,7 @@ function Purchases.initDonations(R)
 end
 
 return Purchases
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
 -- The game loop:  Waiting (not enough players) -> Voting (mode + map) -> "X Starting In"
 --   -> teleport to the map -> 10 s Grace Period (no damage, grab coins) -> Fighting -> winner -> back to lobby.
 -- Modes: Forced To Fight (FFA + a storm that 1-taps you), Teams (Red/Blue), FFA, Duos (teams of 2).
@@ -4904,7 +4949,7 @@ end
 
 local _ = Debris
 return Round
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">SwordMeshLoader</string><ProtectedString name="Source"><![CDATA[-- SwordMeshLoader (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">SwordMeshLoader</string><ProtectedString name="Source"><![CDATA[-- SwordMeshLoader (ModuleScript under GameServer)
 -- Loads the uploaded 3D sword models (ids in SwordMeshIds) when the server starts, lines each
 -- part up with the hand using SwordMeshInfo (where every part should sit), and keeps them in
 -- ReplicatedStorage.SwordMeshes/<SwordId> so SwordModel can clone them on the server and clients.
@@ -5118,7 +5163,7 @@ function Loader.load(timeout)
 end
 
 return Loader
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
 -- Builds the sword Tool and runs classic Roblox sword combat on the server:
 -- click = slash (10), click twice fast = lunge (30, small hop, blade points forward).
 -- Every sword fights the same; only the look and kill effect change.
@@ -5401,7 +5446,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Swords
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
 -- Send a trade request from a player's profile -> they accept -> both add swords ->
 -- both press READY -> 3 second countdown -> swords swap. Any change resets READY.
 -- Only works in the lobby. The Classic Sword can't be traded.
@@ -5594,7 +5639,7 @@ function Trading.init(remotes)
 end
 
 return Trading
-]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX0000002B"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX0000002A"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX00000024"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX0000002C"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX0000002B"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX00000025"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
 -- HUD: round status, INVENTORY / CRATES / SHOP buttons, money, player list, kill feed,
 -- voting, announcements, damage numbers, spectating, the mobile LUNGE button,
 -- spinning crate swords and coins, teammate outlines and VIP / ADMIN chat tags.
@@ -5623,7 +5668,7 @@ local AdminPanel = require(script:WaitForChild("AdminPanel"))
 local player = Players.LocalPlayer
 local folder = ReplicatedStorage:WaitForChild("Remotes")
 local remotes = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult", "CoinsBought", "Settings" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "OpenCrate", "GetProfile", "CrateResult", "CoinsBought", "Settings", "ChatAnnounce" }) do
 	remotes[name] = folder:WaitForChild(name)
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")
@@ -6129,6 +6174,21 @@ task.spawn(function()
 	end
 end)
 
+-- server announcements in chat (donations, purchases, Godly unboxes) ---------------------------------------------
+remotes.ChatAnnounce.OnClientEvent:Connect(function(text, color)
+	local line = '<font color="' .. (color or "#ffffff") .. '"><b>' .. text .. "</b></font>"
+	local ok = pcall(function()
+		local channels = TextChatService:WaitForChild("TextChannels", 5)
+		local general = channels and channels:WaitForChild("RBXGeneral", 5)
+		general:DisplaySystemMessage(line)
+	end)
+	if not ok then
+		pcall(function()
+			game:GetService("StarterGui"):SetCore("ChatMakeSystemMessage", { Text = text, Color = Color3.fromHex(color or "#ffffff"), Font = Enum.Font.BuilderSansBold })
+		end)
+	end
+end)
+
 -- VIP / ADMIN chat tags -------------------------------------------------------------------------------------------------
 TextChatService.OnIncomingMessage = function(message)
 	local props = Instance.new("TextChatMessageProperties")
@@ -6150,7 +6210,7 @@ end
 task.delay(2, function()
 	toast("Welcome to " .. Config.GameName .. "! Open crates with coins and win rounds.", Ui.Colors.Gold)
 end)
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
 -- Only shown to admins. The server checks every command again.
 
 local Players = game:GetService("Players")
@@ -6244,7 +6304,7 @@ function AdminPanel.build(gui, remotes)
 end
 
 return AdminPanel
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
 -- Walk onto a crate's stage in the lobby and its card appears: the 5 swords inside with their
 -- pictures and chances (Legendary and Godly show "???" until you own them), and two buttons:
 -- Open 1 (coins, key E) and Open 3 (Robux, key Q). Opening shakes the screen and pops up your
@@ -6672,7 +6732,7 @@ function CrateUi.build(gui, remotes, notify)
 end
 
 return CrateUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">DonateBoard</string><ProtectedString name="Source"><![CDATA[-- DonateBoard (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">DonateBoard</string><ProtectedString name="Source"><![CDATA[-- DonateBoard (ModuleScript under ClientMain)
 -- The lobby's DONATE board: a grid of Robux amounts you can tap to donate. The board part is built by
 -- the server (Lobby); the buttons live here so they can be pressed (a SurfaceGui in PlayerGui).
 
@@ -6788,7 +6848,7 @@ function DonateBoard.build()
 end
 
 return DonateBoard
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
 -- Simple white icons drawn with frames, so the buttons look clean on every device (no emojis).
 -- Each function draws into a square container and returns it.
 
@@ -6917,7 +6977,7 @@ function Glyphs.crown(parent, size, color)
 end
 
 return Glyphs
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001C"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
 -- Sword cards drawn with frames (cheap on phones): a tilted sword in its colours on a rarity tile.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -7014,7 +7074,7 @@ function Icons.sortItems(items)
 end
 
 return Icons
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001C"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001D"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
 -- Your swords: tap one to see its level, coins per kill and kill effect, then EQUIP it.
 
 local Players = game:GetService("Players")
@@ -7145,7 +7205,7 @@ function Inventory.build(gui, remotes)
 end
 
 return Inventory
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001D"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001E"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under ClientMain)
 -- Plays sword kill effects on this device (smooth, nothing sent back to the server).
 -- Every sword has its own kill: def.Kill = { "RecipeName" } in SwordConfig (see RECIPES at the
 -- bottom). Godlies summon something (an angel archer, a giant sword, a demon hand...), legendaries
@@ -9040,7 +9100,7 @@ end
 KillFx.Recipes = R
 
 return KillFx
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001E"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001F"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
 -- Top-right list of everyone in the server with kills and wins.
 -- Tap a name to see their stats and inventory, and to send them a trade.
 
@@ -9182,7 +9242,7 @@ function PlayerList.build(gui, remotes)
 end
 
 return PlayerList
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001F"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000020"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings (ModuleScript under ClientMain)
 -- The gear button in the top bar: AFK, screen shake, kill effects, sword auras, damage numbers and
 -- game volume. Saved with your profile (the server keeps them as Set_<name> attributes on you).
 
@@ -9360,7 +9420,7 @@ function Settings.build(gui, remotes, toast)
 end
 
 return Settings
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000020"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000021"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
 -- Two tabs: game passes and coin packs (Robux). Icons come from the products themselves.
 
 local Players = game:GetService("Players")
@@ -9504,7 +9564,7 @@ function Shop.build(gui)
 end
 
 return Shop
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000021"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000022"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
 -- Incoming trade requests and the trade window: tap your swords to offer them,
 -- tap an offered sword to take it back, both press READY, and after 3 seconds they swap.
 
@@ -9668,7 +9728,7 @@ function TradeUi.build(gui, remotes, notify)
 end
 
 return TradeUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000022"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000023"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
 -- Small helpers so every screen looks the same: graphite panels, thin borders, one accent colour.
 
 local TweenService = game:GetService("TweenService")
@@ -9883,7 +9943,7 @@ function Ui.toggle(frame)
 end
 
 return Ui
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000023"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000024"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
 -- Pops up while the server is voting: pick a game mode and one of three maps.
 
 local Players = game:GetService("Players")

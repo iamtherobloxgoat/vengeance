@@ -21,6 +21,7 @@ local Purchases = require(script:WaitForChild("Purchases"))
 
 -- Robux purchases are hooked up first, before anything that can take a while
 Purchases.init()
+local ChatAnnounce = require(script:WaitForChild("ChatAnnounce"))
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
@@ -33,7 +34,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx", "Settings" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx", "Settings", "ChatAnnounce" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
@@ -165,6 +166,7 @@ end)
 R.OpenCrate.OnServerInvoke = function(player, crateId)
 	return Crates.open(player, crateId)
 end
+ChatAnnounce.init(R)
 Crates.init(R, Purchases)
 Purchases.initDonations(R)
 Purchases.ready()

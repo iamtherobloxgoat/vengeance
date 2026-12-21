@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Data = require(script.Parent:WaitForChild("Data"))
+local ChatAnnounce = require(script.Parent:WaitForChild("ChatAnnounce"))
 
 local Purchases = {}
 
@@ -81,6 +82,7 @@ function Purchases.initDonations(R)
 				Data.addDonation(player, don.Robux)
 				R.Notify:FireClient(player, "Thank you for donating R$ " .. don.Robux .. "!", Color3.fromRGB(255, 120, 200))
 				R.Announce:FireAllClients(player.DisplayName .. " just donated R$ " .. don.Robux .. "!")
+				ChatAnnounce.say(player.DisplayName .. " donated R$ " .. ChatAnnounce.commas(don.Robux) .. "! Thank you!", Color3.fromRGB(255, 120, 200))
 				return true
 			end
 		end

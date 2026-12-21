@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
+local ChatAnnounce = require(script.Parent:WaitForChild("ChatAnnounce"))
 
 local Passes = {}
 
@@ -97,6 +98,7 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	for key, pass in pairs(Config.Passes) do
 		if pass.Id ~= 0 and pass.Id == passId then
 			give(player, key)
+			ChatAnnounce.say(player.DisplayName .. " bought the " .. pass.Name .. " pass!", Color3.fromRGB(255, 205, 60))
 		end
 	end
 end)

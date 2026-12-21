@@ -16,6 +16,7 @@ local Crates = require(script:WaitForChild("Crates"))
 local Trading = require(script:WaitForChild("Trading"))
 local Leaderboards = require(script:WaitForChild("Leaderboards"))
 local AdminCommands = require(script:WaitForChild("AdminCommands"))
+local SwordMeshLoader = require(script:WaitForChild("SwordMeshLoader"))
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
@@ -43,6 +44,15 @@ end
 folder.Parent = ReplicatedStorage
 
 -- World ---------------------------------------------------------------------------------
+-- load the 3D sword models first so the lobby displays and the first swords use them
+local meshOk, meshErr = pcall(SwordMeshLoader.load, 20)
+if not meshOk then
+	warn("[GameServer] Sword models failed to load: " .. tostring(meshErr))
+	local f = ReplicatedStorage:FindFirstChild("SwordMeshes")
+	if f then
+		f:SetAttribute("Ready", true)
+	end
+end
 Round.init(R)
 local lobbyOk, lobbyErr = pcall(Lobby.build)
 if not lobbyOk then

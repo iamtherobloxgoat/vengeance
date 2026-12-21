@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX0000001D"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX0000001E"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX0000001C"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX00000020"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX00000021"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX0000001F"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
 -- Covers the screen while the game loads and until your own avatar has spawned,
 -- so you never see the default body or a half-built lobby.
 
@@ -97,7 +97,7 @@ TweenService:Create(ring, TweenInfo.new(0.5), { Transparency = 1 }):Play()
 task.wait(0.55)
 spin:Disconnect()
 gui:Destroy()
-]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX0000001F"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">StoreIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/sync.py during publishing. Don't edit by hand.
+]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX00000022"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">StoreIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/sync.py during publishing. Don't edit by hand.
 return {
 }
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[-- SwordConfig (ModuleScript in ReplicatedStorage)
@@ -342,10 +342,363 @@ Config.DataStoreName = "Vengeance_v1"
 Config.LeaderboardRefresh = 60
 
 return Config
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">SwordModel</string><ProtectedString name="Source"><![CDATA[-- SwordModel (ModuleScript in ReplicatedStorage)
--- Builds every sword from the smooth classic Roblox sword mesh (built into Roblox, not a free model),
--- stretched to each sword type's proportions and coloured: metal-tinted for commons/uncommons,
--- glowing for rares and up, plus a glow outline (legendary+), halo and orbs (godly), trail and aura.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">SwordMeshIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/upload_swords.py: the Roblox asset ID of each uploaded sword model.
+-- The game loads these with InsertService and lines them up using SwordMeshInfo.
+return {
+}
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">SwordMeshInfo</string><ProtectedString name="Source"><![CDATA[-- Written by tools/swordgen/generate.py. Each sword model's parts: centre and size in sword
+-- space (blade +Z, hand at z = -1.5). Used to line the uploaded models up with the hand.
+return {
+	["Starter_Common"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.725), s = Vector3.new(0.4, 0.09, 3.15) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.3155), s = Vector3.new(0.048, 0.1042, 2.205) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8154), s = Vector3.new(1.38, 0.15, 0.2838) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
+	},
+	["Starter_Uncommon"] = {
+		Blade = { c = Vector3.new(0.0593, 0.0, 0.65), s = Vector3.new(0.3266, 0.1, 3.0) },
+		Edge = { c = Vector3.new(-0.0598, 0.0, 0.395), s = Vector3.new(0.0364, 0.0835, 2.31) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7754), s = Vector3.new(1.38, 0.15, 0.3638) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+	},
+	["Starter_Rare"] = {
+		Blade = { c = Vector3.new(0.0336, 0.0, 0.7), s = Vector3.new(0.4872, 0.1, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.4055), s = Vector3.new(0.07, 0.1129, 2.325) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.6014, 0.15, 0.3575) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.56), s = Vector3.new(0.2, 0.26, 1.46) },
+	},
+	["Starter_Legendary"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.775), s = Vector3.new(0.68, 0.11, 3.25) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.4012), s = Vector3.new(0.2176, 0.1222, 2.3725) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7131), s = Vector3.new(1.4, 0.18, 0.5063) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+	["Starter_Godly"] = {
+		Blade = { c = Vector3.new(0.1358, 0.0, 0.8776), s = Vector3.new(0.4715, 0.084, 3.4551) },
+		Edge = { c = Vector3.new(0.1852, 0.0, 0.769), s = Vector3.new(0.3168, 0.0696, 2.9659) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.5792, 0.4812, 0.175) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+	},
+	["Forest_Common"] = {
+		Blade = { c = Vector3.new(-0.089, 0.0, 0.7), s = Vector3.new(0.5381, 0.09, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.297), s = Vector3.new(0.0432, 0.1042, 2.17) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8996), s = Vector3.new(1.38, 0.15, 0.1938) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
+	},
+	["Forest_Uncommon"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.7), s = Vector3.new(0.52, 0.09, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.421), s = Vector3.new(0.0624, 0.1044, 2.418) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7522), s = Vector3.new(1.1462, 0.1331, 0.3887) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.149), s = Vector3.new(0.276, 0.1522, 0.318) },
+	},
+	["Forest_Rare"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.75), s = Vector3.new(0.4129, 0.09, 3.2) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.462), s = Vector3.new(0.06, 0.1043, 2.496) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8017), s = Vector3.new(1.1451, 0.1331, 0.2897) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
+	},
+	["Forest_Legendary"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.8), s = Vector3.new(0.52, 0.1, 3.3) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.536), s = Vector3.new(0.0832, 0.1145, 2.508) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7131), s = Vector3.new(1.24, 0.18, 0.5063) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+	["Forest_Godly"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.83), s = Vector3.new(0.44, 0.198, 3.6) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.575), s = Vector3.new(0.07, 0.07, 2.85) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7123), s = Vector3.new(1.2458, 0.1331, 0.4685) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
+	},
+	["Ocean_Common"] = {
+		Blade = { c = Vector3.new(0.1937, 0.0, 0.7007), s = Vector3.new(0.5794, 0.09, 3.1015) },
+		Edge = { c = Vector3.new(0.0879, 0.0, 0.4446), s = Vector3.new(0.3098, 0.0774, 2.4028) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8154), s = Vector3.new(1.38, 0.15, 0.2838) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
+	},
+	["Ocean_Uncommon"] = {
+		Blade = { c = Vector3.new(0.0846, 0.0, 0.8017), s = Vector3.new(0.3693, 0.084, 3.3035) },
+		Edge = { c = Vector3.new(0.1375, 0.0, 0.6993), s = Vector3.new(0.2228, 0.0696, 2.8373) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.5204, 0.4812, 0.175) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+	},
+	["Ocean_Rare"] = {
+		Blade = { c = Vector3.new(0.0027, 0.0, 0.7), s = Vector3.new(0.549, 0.1, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.4055), s = Vector3.new(0.07, 0.1129, 2.325) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7604), s = Vector3.new(1.38, 0.15, 0.3938) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
+	},
+	["Ocean_Legendary"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.725), s = Vector3.new(0.44, 0.09, 3.1501) },
+		Edge = { c = Vector3.new(0.0, 0.0, -0.0011), s = Vector3.new(0.0528, 0.105, 1.5939) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.4414, 0.15, 0.3575) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.56), s = Vector3.new(0.2, 0.26, 1.46) },
+	},
+	["Ocean_Godly"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.875), s = Vector3.new(1.0636, 0.12, 3.45) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.9785), s = Vector3.new(0.084, 0.1234, 2.277) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.6731), s = Vector3.new(1.6, 0.18, 0.5863) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+	["Inferno_Common"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.725), s = Vector3.new(0.44, 0.09, 3.15) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.3155), s = Vector3.new(0.0528, 0.1042, 2.205) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8604), s = Vector3.new(1.38, 0.15, 0.1938) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+	},
+	["Inferno_Uncommon"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.75), s = Vector3.new(0.4611, 0.09, 3.2) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.462), s = Vector3.new(0.06, 0.1043, 2.496) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7522), s = Vector3.new(1.1462, 0.1331, 0.3887) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
+	},
+	["Inferno_Rare"] = {
+		Blade = { c = Vector3.new(-0.0981, 0.0, 0.7), s = Vector3.new(0.5961, 0.09, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.297), s = Vector3.new(0.048, 0.1042, 2.17) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.6014, 0.15, 0.3575) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
+		Gem = { c = Vector3.new(0.0, 0.0, -0.88), s = Vector3.new(0.1, 0.26, 0.1) },
+	},
+	["Inferno_Legendary"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.7), s = Vector3.new(0.572, 0.09, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.421), s = Vector3.new(0.0686, 0.1044, 2.418) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.6481), s = Vector3.new(1.4, 0.18, 0.6363) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+	["Inferno_Godly"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.875), s = Vector3.new(1.1649, 0.12, 3.45) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.9785), s = Vector3.new(0.092, 0.1234, 2.277) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.8014, 0.15, 0.3575) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
+		Gem = { c = Vector3.new(0.0, 0.0, -0.88), s = Vector3.new(0.1, 0.26, 0.1) },
+	},
+	["Frost_Common"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 1.05), s = Vector3.new(0.12, 0.07, 3.8) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.309), s = Vector3.new(0.024, 0.0881, 2.242) },
+		Guard = { c = Vector3.new(0.0514, 0.0, -1.456), s = Vector3.new(0.6428, 0.54, 1.1919) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
+	},
+	["Frost_Uncommon"] = {
+		Blade = { c = Vector3.new(0.1016, 0.0, 0.877), s = Vector3.new(0.4032, 0.084, 3.4539) },
+		Edge = { c = Vector3.new(0.1533, 0.0, 0.7696), s = Vector3.new(0.254, 0.0696, 2.9662) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.5792, 0.4812, 0.175) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+	},
+	["Frost_Rare"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.83), s = Vector3.new(0.44, 0.198, 3.6) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.575), s = Vector3.new(0.07, 0.07, 2.85) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8154), s = Vector3.new(1.14, 0.15, 0.2838) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
+	},
+	["Frost_Legendary"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.725), s = Vector3.new(0.48, 0.09, 3.1501) },
+		Edge = { c = Vector3.new(0.0, 0.0, -0.0011), s = Vector3.new(0.0576, 0.105, 1.5939) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7131), s = Vector3.new(1.2, 0.18, 0.5063) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+	["Frost_Godly"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.8), s = Vector3.new(0.56, 0.1, 3.3) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.536), s = Vector3.new(0.0896, 0.1145, 2.508) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.6731), s = Vector3.new(1.56, 0.18, 0.5863) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+	["Shadow_Common"] = {
+		Blade = { c = Vector3.new(0.0547, 0.0, 0.65), s = Vector3.new(0.3015, 0.1, 3.0) },
+		Edge = { c = Vector3.new(-0.0552, 0.0, 0.395), s = Vector3.new(0.0336, 0.0835, 2.31) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8946), s = Vector3.new(1.38, 0.15, 0.1838) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
+	},
+	["Shadow_Uncommon"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.8), s = Vector3.new(0.15, 0.1462, 3.3) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.8), s = Vector3.new(0.0675, 0.0675, 3.3) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.885), s = Vector3.new(0.28, 0.28, 0.11) },
+		Grip = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.18, 0.18, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.49), s = Vector3.new(0.2, 0.2, 0.88) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.065), s = Vector3.new(0.23, 0.23, 0.13) },
+		Gem = { c = Vector3.new(0.0, 0.0, -0.815), s = Vector3.new(0.18, 0.18, 0.03) },
+	},
+	["Shadow_Rare"] = {
+		Blade = { c = Vector3.new(0.3282, 0.0, 0.7511), s = Vector3.new(0.8484, 0.09, 3.2022) },
+		Edge = { c = Vector3.new(0.1805, 0.0, 0.4905), s = Vector3.new(0.4947, 0.0774, 2.4884) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7224), s = Vector3.new(1.1464, 0.1331, 0.4484) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
+	},
+	["Shadow_Legendary"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.775), s = Vector3.new(0.72, 0.11, 3.25) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.4012), s = Vector3.new(0.2304, 0.1222, 2.3725) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.7014, 0.15, 0.3575) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.56), s = Vector3.new(0.2, 0.26, 1.46) },
+	},
+	["Shadow_Godly"] = {
+		Blade = { c = Vector3.new(0.1706, 0.0, 0.953), s = Vector3.new(0.5412, 0.084, 3.606) },
+		Edge = { c = Vector3.new(0.2172, 0.0, 0.839), s = Vector3.new(0.3799, 0.0696, 3.0947) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.638, 0.54, 0.175) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+	},
+	["Celestial_Common"] = {
+		Blade = { c = Vector3.new(0.2136, 0.0, 0.7007), s = Vector3.new(0.6032, 0.09, 3.1015) },
+		Edge = { c = Vector3.new(0.1075, 0.0, 0.4447), s = Vector3.new(0.3377, 0.0774, 2.403) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7524), s = Vector3.new(0.9477, 0.1331, 0.3883) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
+	},
+	["Celestial_Uncommon"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.95), s = Vector3.new(0.12, 0.07, 3.6) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.248), s = Vector3.new(0.024, 0.0881, 2.124) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.87), s = Vector3.new(0.6, 0.6, 0.1) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.555), s = Vector3.new(0.2, 0.34, 1.47) },
+	},
+	["Celestial_Rare"] = {
+		Blade = { c = Vector3.new(0.1214, 0.0, 0.8004), s = Vector3.new(0.3829, 0.1365, 3.3021) },
+		Edge = { c = Vector3.new(0.1266, 0.0, 0.8002), s = Vector3.new(0.3162, 0.063, 3.3009) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.885), s = Vector3.new(0.28, 0.28, 0.11) },
+		Grip = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.18, 0.18, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.49), s = Vector3.new(0.2, 0.2, 0.88) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.065), s = Vector3.new(0.23, 0.23, 0.13) },
+		Gem = { c = Vector3.new(0.0, 0.0, -0.815), s = Vector3.new(0.18, 0.18, 0.03) },
+	},
+	["Celestial_Legendary"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.83), s = Vector3.new(0.44, 0.198, 3.6) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.575), s = Vector3.new(0.07, 0.07, 2.85) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7131), s = Vector3.new(1.1, 0.18, 0.5063) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+	["Celestial_Godly"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.8), s = Vector3.new(0.6, 0.1, 3.3) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.536), s = Vector3.new(0.096, 0.1145, 2.508) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.6481), s = Vector3.new(1.7, 0.18, 0.6363) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+	["Divine_Common"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.725), s = Vector3.new(0.38, 0.09, 3.15) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.3155), s = Vector3.new(0.0456, 0.1042, 2.205) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7954), s = Vector3.new(1.38, 0.15, 0.3238) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
+	},
+	["Divine_Uncommon"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.7), s = Vector3.new(0.468, 0.09, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.421), s = Vector3.new(0.0562, 0.1044, 2.418) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.87), s = Vector3.new(0.6, 0.6, 0.1) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.555), s = Vector3.new(0.2, 0.34, 1.47) },
+	},
+	["Divine_Rare"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.75), s = Vector3.new(0.4848, 0.09, 3.2) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.462), s = Vector3.new(0.06, 0.1043, 2.496) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.6014, 0.15, 0.3575) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.56), s = Vector3.new(0.2, 0.26, 1.46) },
+	},
+	["Divine_Legendary"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.775), s = Vector3.new(0.76, 0.11, 3.25) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.4012), s = Vector3.new(0.2432, 0.1222, 2.3725) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.6231), s = Vector3.new(1.8, 0.18, 0.6863) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+	["Divine_Godly"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 0.9), s = Vector3.new(1.1142, 0.12, 3.5) },
+		Edge = { c = Vector3.new(0.0, 0.0, 1.005), s = Vector3.new(0.088, 0.1234, 2.31) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.5981), s = Vector3.new(1.9, 0.18, 0.7363) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
+	},
+}
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">SwordModel</string><ProtectedString name="Source"><![CDATA[-- SwordModel (ModuleScript in ReplicatedStorage)
+-- Builds every sword from its own 3D model (made by tools/swordgen, uploaded by the publish workflow,
+-- loaded by SwordMeshLoader): katanas, scimitars, flamberges, crystal and energy blades and more,
+-- coloured part by part. Until a model is loaded it falls back to the classic Roblox sword shape.
+-- Each sword also gets its aura particles; only energy swords and top katanas get a swing trail.
 -- Used for the sword in your hand, the floating swords on the crates and the menu pictures.
 --   Shape  : Long, Broad, Saber, Katana, Jagged, Twin, Crystal, Energy, Flame, Greatblade, Runeblade
 --            (sets the sword's proportions; Classic = untouched classic sword)
@@ -566,6 +919,113 @@ local function swordMesh(part, prof, scale, textured, tint, grow)
 	return m
 end
 
+-- 3D sword models ---------------------------------------------------------------------------
+-- The server loads the uploaded models into ReplicatedStorage.SwordMeshes (SwordMeshLoader).
+-- Each part is coloured by its name; the blade stays solid metal and only accents glow, so swords
+-- don't look like beams (energy swords are the exception: their blade is the beam).
+local okInfo, MeshInfo = pcall(function()
+	return require(script.Parent:WaitForChild("SwordMeshInfo", 5))
+end)
+if not okInfo or type(MeshInfo) ~= "table" then
+	MeshInfo = {}
+end
+
+local function template(id)
+	local f = script.Parent:FindFirstChild("SwordMeshes")
+	return f and id and f:FindFirstChild(id)
+end
+
+-- waits (once, up to a few seconds) for the server to finish loading the models
+function SwordModel.waitForMeshes(timeout)
+	local f = script.Parent:WaitForChild("SwordMeshes", timeout or 8)
+	if f and not f:GetAttribute("Ready") then
+		local t0 = os.clock()
+		while not f:GetAttribute("Ready") and os.clock() - t0 < (timeout or 8) do
+			task.wait(0.1)
+		end
+	end
+end
+
+-- lowest and highest point of the sword along the blade (sword space)
+function SwordModel.bounds(def)
+	local info = def and MeshInfo[def.Id]
+	if info and info.Blade and template(def.Id) then
+		local lo, hi = math.huge, -math.huge
+		for _, p in pairs(info) do
+			lo = math.min(lo, p.c.Z - p.s.Z / 2)
+			hi = math.max(hi, p.c.Z + p.s.Z / 2)
+		end
+		return lo, hi
+	end
+	local prof = PROFILES[def and def.Shape or "Classic"] or PROFILES.Long
+	local off = (prof.Z - 1) * 1.5 + 0.3
+	return -2 * prof.Z + off, 2 * prof.Z + off
+end
+
+local function darker(c, f)
+	return c:Lerp(Color3.new(0, 0, 0), f)
+end
+
+local function styleMeshPart(p, name, def, order)
+	local blade = def.Blade
+	local edge = def.Edge or blade
+	local guard = def.Guard or Color3.fromRGB(60, 60, 66)
+	local mat = def.Material
+	local energy = def.Shape == "Energy"
+	p.Reflectance = 0
+	p.Transparency = 0
+	if name == "Blade" then
+		p.Color = blade
+		if energy then
+			p.Material = Enum.Material.Neon
+			p.Transparency = 0.25
+		elseif mat == "Glass" then
+			p.Material = Enum.Material.Glass
+			p.Transparency = 0.2
+		elseif mat == "ForceField" then
+			p.Material = Enum.Material.ForceField
+		elseif mat == "Wood" then
+			p.Material = Enum.Material.Wood
+		elseif mat == "Metal" or order <= 2 then
+			p.Material = Enum.Material.Metal
+			p.Reflectance = 0.08
+		else
+			p.Material = Enum.Material.SmoothPlastic
+			p.Reflectance = 0.18
+		end
+	elseif name == "Edge" then
+		p.Color = edge
+		p.Material = if energy or order >= 3 or mat == "Neon" then Enum.Material.Neon else Enum.Material.Metal
+		if p.Material == Enum.Material.Metal then
+			p.Reflectance = 0.2
+		end
+	elseif name == "Guard" or name == "Pommel" then
+		p.Color = guard
+		if order >= 4 then
+			p.Material = Enum.Material.SmoothPlastic
+			p.Reflectance = 0.25
+		else
+			p.Material = Enum.Material.Metal
+		end
+	elseif name == "Grip" then
+		p.Color = darker(guard, 0.55)
+		p.Material = Enum.Material.Fabric
+	elseif name == "Wrap" then
+		p.Color = if order <= 2 then Color3.fromRGB(92, 62, 40) else darker(edge, 0.45)
+		p.Material = Enum.Material.Fabric
+	elseif name == "Gem" then
+		p.Color = edge
+		p.Material = Enum.Material.Neon
+	end
+end
+
+local function hasTrail(def, order)
+	if def.Trail ~= nil then
+		return def.Trail
+	end
+	return def.Shape == "Energy" or (def.Shape == "Katana" and order >= 4)
+end
+
 function SwordModel.build(def, scale)
 	scale = scale or 1
 	local order = Config.Rarities[def.Rarity].Order
@@ -574,35 +1034,61 @@ function SwordModel.build(def, scale)
 	handle.Size = Vector3.new(1, 0.8, 4) * scale
 	handle.CFrame = CFrame.new()
 	local edge = def.Edge or def.Blade
-	if def.Shape == "Classic" or not def.Shape then
-		swordMesh(handle, prof, scale, true, nil)
-	elseif order <= 2 then
-		-- commons and uncommons: the metal sword, tinted in its colour
-		swordMesh(handle, prof, scale, true, def.Blade)
-	else
-		-- rares and up glow in their colour
-		swordMesh(handle, prof, scale, false)
-		handle.Color = def.Blade
-		handle.Material = if def.Material == "ForceField" then Enum.Material.ForceField elseif def.Material == "Glass" then Enum.Material.Glass else Enum.Material.Neon
-		if handle.Material == Enum.Material.Glass then
-			handle.Transparency = 0.15
-		end
-	end
 	local b = newBuilder(handle, scale)
-	local len = 3.1 * prof.Z
-	if order >= 4 then
-		-- shimmering glow outline
-		local shell = b.box(Vector3.new(1, 0.8, 4), CFrame.new(), edge, Enum.Material.ForceField)
-		shell.Name = "Glow"
-		swordMesh(shell, prof, scale, false, nil, 1.08)
-	end
-	if order == 5 then
-		-- smooth halo ring and two floating orbs
-		local halo = b.cyl(0.08, 1.1, CFrame.new(0, 0, Z0 + len * 0.45) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(math.rad(18), 0, 0), edge, Enum.Material.Neon, 0.15)
-		halo.Name = "Halo"
-		for _, side in ipairs({ 1, -1 }) do
-			b.ball(0.32, CFrame.new(0.55 * side, 0, Z0 + len * 0.75), edge, Enum.Material.Neon)
+	local tpl = template(def.Id)
+	local len
+	if tpl then
+		-- the real 3D model, part by part
+		handle.Transparency = 1
+		for _, src in ipairs(tpl:GetChildren()) do
+			if src:IsA("BasePart") then
+				local p = src:Clone()
+				for _, c in ipairs(p:GetChildren()) do
+					if c:IsA("SurfaceAppearance") or c:IsA("Weld") or c:IsA("WeldConstraint") then
+						c:Destroy()
+					end
+				end
+				if p:IsA("MeshPart") then
+					pcall(function()
+						(p :: any).TextureID = ""
+					end)
+				end
+				local cf = CFrame.new(src.Position * scale) * src.CFrame.Rotation
+				p.Anchored = false
+				p.Size = src.Size * scale
+				p.CanCollide = false
+				p.CanTouch = false
+				p.CanQuery = false
+				p.Massless = true
+				p.CastShadow = false
+				styleMeshPart(p, src.Name, def, order)
+				p.CFrame = handle.CFrame * cf
+				local w = Instance.new("Weld")
+				w.Part0 = handle
+				w.Part1 = p
+				w.C0 = cf
+				w.Parent = p
+				p.Parent = handle
+			end
 		end
+		local info = MeshInfo[def.Id]
+		local top = if info and info.Blade then info.Blade.c.Z + info.Blade.s.Z / 2 else 2.4
+		len = top - Z0
+	else
+		-- built-in classic sword shape (used until the models are uploaded)
+		if def.Shape == "Classic" or not def.Shape then
+			swordMesh(handle, prof, scale, true, nil)
+		elseif order <= 2 then
+			swordMesh(handle, prof, scale, true, def.Blade)
+		else
+			swordMesh(handle, prof, scale, false)
+			handle.Color = def.Blade
+			handle.Material = if def.Material == "Glass" then Enum.Material.Glass elseif def.Material == "ForceField" then Enum.Material.ForceField else Enum.Material.Metal
+			if handle.Material == Enum.Material.Glass then
+				handle.Transparency = 0.15
+			end
+		end
+		len = 3.1 * prof.Z
 	end
 	if def.Aura and def.Aura ~= "None" then
 		addAura(b, handle, def, order, len, scale)
@@ -610,8 +1096,8 @@ function SwordModel.build(def, scale)
 	if order >= 3 then
 		local light = Instance.new("PointLight")
 		light.Color = edge
-		light.Range = (if order == 5 then 10 else 6) * scale
-		light.Brightness = if order == 5 then 1.6 else 0.9
+		light.Range = (if order == 5 then 9 else 6) * scale
+		light.Brightness = if order == 5 then 1.3 else 0.8
 		light.Parent = handle
 	end
 	handle.Name = "Handle"
@@ -619,8 +1105,8 @@ function SwordModel.build(def, scale)
 	handle.Massless = true
 	handle.CastShadow = false
 
-	-- swing trail along the blade (uncommon and up)
-	if order >= 2 then
+	-- swing trail: only energy swords and the top katanas
+	if hasTrail(def, order) then
 		local a0 = Instance.new("Attachment")
 		a0.Position = Vector3.new(0, 0, Z0 + 0.3) * scale
 		a0.Parent = handle
@@ -630,9 +1116,9 @@ function SwordModel.build(def, scale)
 		local trail = Instance.new("Trail")
 		trail.Attachment0 = a0
 		trail.Attachment1 = a1
-		trail.Lifetime = 0.1 + order * 0.04
+		trail.Lifetime = 0.12 + order * 0.03
 		trail.Color = ColorSequence.new(edge, def.Blade)
-		trail.Transparency = seq(if order >= 4 then 0.15 else 0.5, 1)
+		trail.Transparency = seq(0.35, 1)
 		trail.LightEmission = 1
 		trail.FaceCamera = true
 		trail.Parent = handle
@@ -654,13 +1140,18 @@ function SwordModel.place(handle, cf)
 end
 
 -- CFrame that shows a built sword blade-up at `center`, centred on its middle
-function SwordModel.uprightCFrame(center, grip, tilt)
+function SwordModel.uprightCFrame(center, grip, tilt, def)
 	local rot = grip - grip.Position
-	return CFrame.new(center) * CFrame.Angles(0, 0, tilt or 0) * rot:Inverse() * CFrame.new(0, 0, -0.3)
+	local mid = 0.3
+	if def then
+		local lo, hi = SwordModel.bounds(def)
+		mid = (lo + hi) / 2
+	end
+	return CFrame.new(center) * CFrame.Angles(0, 0, tilt or 0) * rot:Inverse() * CFrame.new(0, 0, -mid)
 end
 
 return SwordModel
-]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000020"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000010"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
+]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000023"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000013"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
 -- Starts Vengeance: builds the lobby, makes the remotes, forces R6 and wires every module.
 
 local Players = game:GetService("Players")
@@ -678,6 +1169,7 @@ local Crates = require(script:WaitForChild("Crates"))
 local Trading = require(script:WaitForChild("Trading"))
 local Leaderboards = require(script:WaitForChild("Leaderboards"))
 local AdminCommands = require(script:WaitForChild("AdminCommands"))
+local SwordMeshLoader = require(script:WaitForChild("SwordMeshLoader"))
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
@@ -705,6 +1197,15 @@ end
 folder.Parent = ReplicatedStorage
 
 -- World ---------------------------------------------------------------------------------
+-- load the 3D sword models first so the lobby displays and the first swords use them
+local meshOk, meshErr = pcall(SwordMeshLoader.load, 20)
+if not meshOk then
+	warn("[GameServer] Sword models failed to load: " .. tostring(meshErr))
+	local f = ReplicatedStorage:FindFirstChild("SwordMeshes")
+	if f then
+		f:SetAttribute("Ready", true)
+	end
+end
 Round.init(R)
 local lobbyOk, lobbyErr = pcall(Lobby.build)
 if not lobbyOk then
@@ -935,7 +1436,7 @@ Players.PlayerRemoving:Connect(function(player)
 	looks[player] = nil
 	Round.looks[player] = nil
 end)
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">Admin</string><ProtectedString name="Source"><![CDATA[-- Admin (ModuleScript under GameServer)
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Admin</string><ProtectedString name="Source"><![CDATA[-- Admin (ModuleScript under GameServer)
 -- Who is an admin: the game's owner (or top group rank) plus Config.Admins.
 -- Every admin command is checked again here on the server, so a hacked client can't use the panel.
 
@@ -990,7 +1491,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Admin
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">AdminCommands</string><ProtectedString name="Source"><![CDATA[-- AdminCommands (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">AdminCommands</string><ProtectedString name="Source"><![CDATA[-- AdminCommands (ModuleScript under GameServer)
 -- Runs the ADMIN panel buttons. Every call checks Admin.isAdmin again.
 
 local Players = game:GetService("Players")
@@ -1126,7 +1627,7 @@ function AdminCommands.run(admin, R, cmd, targetName, value)
 end
 
 return AdminCommands
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Crates</string><ProtectedString name="Source"><![CDATA[-- Crates (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">Crates</string><ProtectedString name="Source"><![CDATA[-- Crates (ModuleScript under GameServer)
 -- Opening a crate: pay its price, roll a rarity (Lucky pass = 2x Godly, 1.5x Legendary), get that sword.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1250,7 +1751,7 @@ function Crates.init(R)
 end
 
 return Crates
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000009"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data (ModuleScript under GameServer)
 -- Saves coins, the sword inventory (every sword has its own level), equipped sword,
 -- kills, wins and time played. Mirrors everything to player attributes for the UI:
 --   Coins, Kills, Wins, Time, Equipped (item id), Inventory (JSON list of {u, s, x, l})
@@ -1581,7 +2082,7 @@ game:BindToClose(function()
 end)
 
 return Data
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under GameServer)
 -- Every sword has its own kill effect: def.Kill = { body, extra, extra... }.
 --   body  = what happens to the victim (Pixel, Dissolve, Shatter, Launch, Melt, Explode, Spin, Sink,
 --           Crystallise, Shrink, Freeze, Vaporise, Ascend, Poof)
@@ -2096,7 +2597,7 @@ KillFx.Bodies = Body
 KillFx.Extras = Extra
 
 return KillFx
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000009"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Leaderboards (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Leaderboards (ModuleScript under GameServer)
 -- Fills the three lobby boards (top WINS, TIME, KILLS) from OrderedDataStores every minute.
 
 local Players = game:GetService("Players")
@@ -2160,7 +2661,7 @@ function Leaderboards.start()
 end
 
 return Leaderboards
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- Lobby (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- Lobby (ModuleScript under GameServer)
 -- A dark floating platform with a practice mat in the middle, 4 crate stations on each side (a
 -- glowing stage with the crate's swords floating behind it), and three leaderboards.
 -- An invisible wall keeps everyone inside.
@@ -2334,7 +2835,7 @@ local function makeDisplay(entry)
 	end
 	handle.Anchored = true
 	handle.CanQuery = false
-	SwordModel.place(handle, SwordModel.uprightCFrame(entry.center, grip, math.rad(entry.tilt or 12)))
+	SwordModel.place(handle, SwordModel.uprightCFrame(entry.center, grip, math.rad(entry.tilt or 12), entry.def))
 	handle.Parent = holder
 	holder.PrimaryPart = handle
 	entry.model = holder
@@ -2517,7 +3018,7 @@ function Lobby.build()
 end
 
 return Lobby
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Maps</string><ProtectedString name="Source"><![CDATA[-- Maps (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Maps</string><ProtectedString name="Source"><![CDATA[-- Maps (ModuleScript under GameServer)
 -- Nine maps in a classic Roblox style: a flat baseplate you fight on, simple bright parts, and a
 -- huge landmark behind the arena walls that you can look at but not go into.
 --   Castle        : castle courtyard inside giant walls, massive keep behind
@@ -3672,7 +4173,7 @@ function Maps.resetLighting()
 end
 
 return Maps
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Passes</string><ProtectedString name="Source"><![CDATA[-- Passes (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Passes</string><ProtectedString name="Source"><![CDATA[-- Passes (ModuleScript under GameServer)
 -- Game pass ownership, mirrored to attributes ("Pass_VIP" = true) so the client can read it.
 -- Admins own every pass.
 
@@ -3780,7 +4281,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Passes
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
 -- The game loop:  Waiting (not enough players) -> Voting (mode + map) -> "X Starting In"
 --   -> teleport to the map -> 10 s Grace Period (no damage, grab coins) -> Fighting -> winner -> back to lobby.
 -- Modes: Forced To Fight (FFA + a storm that 1-taps you), Teams (Red/Blue), FFA, Duos (teams of 2).
@@ -4560,7 +5061,189 @@ end
 
 local _ = Debris
 return Round
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000010"><Properties><string name="Name">SwordMeshLoader</string><ProtectedString name="Source"><![CDATA[-- SwordMeshLoader (ModuleScript under GameServer)
+-- Loads the uploaded 3D sword models (ids in SwordMeshIds) when the server starts, lines each
+-- part up with the hand using SwordMeshInfo (where every part should sit), and keeps them in
+-- ReplicatedStorage.SwordMeshes/<SwordId> so SwordModel can clone them on the server and clients.
+-- Any sword that fails to load just uses the built-in sword shape.
+
+local InsertService = game:GetService("InsertService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Loader = {}
+
+local PART_NAMES = { "Blade", "Edge", "Guard", "Grip", "Wrap", "Pommel", "Gem" }
+
+-- the 24 ways to turn a box onto its sides (rotations made of 90 degree steps)
+local ROTATIONS = {}
+do
+	local axes = { Vector3.xAxis, -Vector3.xAxis, Vector3.yAxis, -Vector3.yAxis, Vector3.zAxis, -Vector3.zAxis }
+	for _, x in ipairs(axes) do
+		for _, y in ipairs(axes) do
+			if math.abs(x:Dot(y)) < 0.5 then
+				table.insert(ROTATIONS, CFrame.fromMatrix(Vector3.zero, x, y))
+			end
+		end
+	end
+end
+
+local function canonical(name)
+	local n = string.lower(name):gsub("[^%a]", "")
+	for _, p in ipairs(PART_NAMES) do
+		if n == string.lower(p) then
+			return p
+		end
+	end
+	for _, p in ipairs(PART_NAMES) do
+		if string.find(n, string.lower(p), 1, true) then
+			return p
+		end
+	end
+	return nil
+end
+
+local function absV(v)
+	return Vector3.new(math.abs(v.X), math.abs(v.Y), math.abs(v.Z))
+end
+
+-- size of a part's box measured along the world axes
+local function worldExtent(part)
+	local cf, s = part.CFrame, part.Size
+	return absV(cf.XVector) * s.X + absV(cf.YVector) * s.Y + absV(cf.ZVector) * s.Z
+end
+
+-- Finds the turn M, scale k and shift t that best map the authored layout onto the imported parts
+-- (imported = t + k * M * authored), then moves every part into sword space.
+local function align(found, info)
+	local names = {}
+	for name in pairs(found) do
+		if info[name] then
+			table.insert(names, name)
+		end
+	end
+	if #names == 0 then
+		return nil
+	end
+	local best, bestErr = nil, math.huge
+	for _, M in ipairs(ROTATIONS) do
+		-- scale from the part sizes
+		local num, den = 0, 0
+		for _, n in ipairs(names) do
+			local a = absV(M * info[n].s)
+			local b = worldExtent(found[n])
+			num += a:Dot(b)
+			den += a:Dot(a)
+		end
+		local k = if den > 0 then num / den else 1
+		if k > 0 then
+			local t = Vector3.zero
+			for _, n in ipairs(names) do
+				t += found[n].Position - (M * info[n].c) * k
+			end
+			t /= #names
+			local err = 0
+			for _, n in ipairs(names) do
+				err += ((M * info[n].c) * k + t - found[n].Position).Magnitude ^ 2
+				err += (absV(M * info[n].s) * k - worldExtent(found[n])).Magnitude ^ 2
+			end
+			-- on a tie, prefer the turn closest to no turn at all
+			local twist = 3 - (M.XVector.X + M.YVector.Y + M.ZVector.Z)
+			err = err / (k * k) + twist * 1e-6
+			if err < bestErr then
+				best, bestErr = { M = M, k = k, t = t }, err
+			end
+		end
+	end
+	if not best then
+		return nil
+	end
+	local Minv = best.M:Inverse()
+	local model = Instance.new("Model")
+	for _, n in ipairs(names) do
+		local p = found[n]
+		local pos = Minv * ((p.Position - best.t) / best.k)
+		local rot = Minv * p.CFrame.Rotation
+		p.Size = p.Size / best.k
+		p.CFrame = CFrame.new(pos) * rot
+		p.Name = n
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.Massless = true
+		p.CastShadow = false
+		p.Parent = model
+	end
+	return model, bestErr
+end
+
+local function loadOne(sid, assetId, info, folder)
+	local ok, root = pcall(function()
+		return InsertService:LoadAsset(assetId)
+	end)
+	if not ok or not root then
+		warn(("[SwordMeshes] %s (%d) didn't load: %s"):format(sid, assetId, tostring(root)))
+		return false
+	end
+	local found = {}
+	for _, d in ipairs(root:GetDescendants()) do
+		if d:IsA("BasePart") then
+			local n = canonical(d.Name)
+			if n and not found[n] then
+				found[n] = d
+			end
+		end
+	end
+	local model = align(found, info)
+	root:Destroy()
+	if not model then
+		warn(("[SwordMeshes] %s: no named parts found in the model"):format(sid))
+		return false
+	end
+	model.Name = sid
+	model.Parent = folder
+	return true
+end
+
+-- Loads every model (in parallel) and waits up to `timeout` seconds. Safe to call once.
+function Loader.load(timeout)
+	local folder = ReplicatedStorage:FindFirstChild("SwordMeshes")
+	if folder then
+		folder:Destroy()
+	end
+	folder = Instance.new("Folder")
+	folder.Name = "SwordMeshes"
+	folder.Parent = ReplicatedStorage
+
+	local okIds, ids = pcall(require, ReplicatedStorage:WaitForChild("SwordMeshIds", 5))
+	local okInfo, info = pcall(require, ReplicatedStorage:WaitForChild("SwordMeshInfo", 5))
+	if not okIds or not okInfo or type(ids) ~= "table" or type(info) ~= "table" then
+		folder:SetAttribute("Ready", true)
+		return 0
+	end
+	local pending, loaded = 0, 0
+	for sid, assetId in pairs(ids) do
+		if info[sid] then
+			pending += 1
+			task.spawn(function()
+				if loadOne(sid, assetId, info[sid], folder) then
+					loaded += 1
+				end
+				pending -= 1
+			end)
+		end
+	end
+	local t0 = os.clock()
+	while pending > 0 and os.clock() - t0 < (timeout or 20) do
+		task.wait(0.1)
+	end
+	folder:SetAttribute("Ready", true)
+	print(("[SwordMeshes] loaded %d sword models"):format(loaded))
+	return loaded
+end
+
+return Loader
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
 -- Builds the sword Tool and runs classic Roblox sword combat on the server:
 -- click = slash (10), click twice fast = lunge (30, small hop, blade points forward).
 -- Every sword fights the same; only the look and kill effect change.
@@ -4843,7 +5526,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Swords
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
 -- Send a trade request from a player's profile -> they accept -> both add swords ->
 -- both press READY -> 3 second countdown -> swords swap. Any change resets READY.
 -- Only works in the lobby. The Classic Sword can't be traded.
@@ -5036,7 +5719,7 @@ function Trading.init(remotes)
 end
 
 return Trading
-]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000022"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000021"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000001B"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000025"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000024"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000001E"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
 -- HUD: round status, INVENTORY / CRATES / SHOP buttons, money, player list, kill feed,
 -- voting, announcements, damage numbers, spectating, the mobile LUNGE button,
 -- spinning crate swords and coins, teammate outlines and VIP / ADMIN chat tags.
@@ -5562,7 +6245,7 @@ end
 task.delay(2, function()
 	toast("Welcome to " .. Config.GameName .. "! Open crates with coins and win rounds.", Ui.Colors.Gold)
 end)
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
 -- Only shown to admins. The server checks every command again.
 
 local Players = game:GetService("Players")
@@ -5656,7 +6339,7 @@ function AdminPanel.build(gui, remotes)
 end
 
 return AdminPanel
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
 -- Walk onto a crate's stage in the lobby and its card appears: the 5 swords inside with their
 -- pictures and chances (Legendary and Godly show "???" until you own them), and two buttons:
 -- Open 1 (coins, key E) and Open 3 (Robux, key Q). Hide/Show folds the card away.
@@ -6038,7 +6721,7 @@ function CrateUi.build(gui, remotes, notify)
 end
 
 return CrateUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
 -- Simple white icons drawn with frames, so the buttons look clean on every device (no emojis).
 -- Each function draws into a square container and returns it.
 
@@ -6167,7 +6850,7 @@ function Glyphs.crown(parent, size, color)
 end
 
 return Glyphs
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
 -- Sword cards drawn with frames (cheap on phones): a tilted sword in its colours on a rarity tile.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -6201,6 +6884,7 @@ function Icons.sword(parent, def, size, pos, hidden)
 		Parent = tile,
 	})
 	local ok = pcall(function()
+		SwordModel.waitForMeshes(6)
 		local handle, grip = SwordModel.build(def, 1)
 		for _, d in ipairs(handle:GetDescendants()) do
 			if d:IsA("ParticleEmitter") or d:IsA("Sparkles") or d:IsA("Trail") or d:IsA("PointLight") then
@@ -6213,9 +6897,10 @@ function Icons.sword(parent, def, size, pos, hidden)
 				p.Anchored = true
 			end
 		end
-		SwordModel.place(handle, SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45)) * CFrame.Angles(0, 0, math.rad(90))) -- flat side to the camera
+		SwordModel.place(handle, SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45), def) * CFrame.Angles(0, 0, math.rad(90))) -- flat side to the camera
 		handle.Parent = vp
-		local extent = 3.9
+		local lo, hi = SwordModel.bounds(def)
+		local extent = math.max(3.9, (hi - lo) * 0.95)
 		local cam = Instance.new("Camera")
 		cam.FieldOfView = 30
 		local dist = (extent / 2) / math.tan(math.rad(15)) * 1.05
@@ -6262,7 +6947,7 @@ function Icons.sortItems(items)
 end
 
 return Icons
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
 -- Your swords: tap one to see its level, coins per kill and kill effect, then EQUIP it.
 
 local Players = game:GetService("Players")
@@ -6393,7 +7078,7 @@ function Inventory.build(gui, remotes)
 end
 
 return Inventory
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
 -- Top-right list of everyone in the server with kills and wins.
 -- Tap a name to see their stats and inventory, and to send them a trade.
 
@@ -6535,7 +7220,7 @@ function PlayerList.build(gui, remotes)
 end
 
 return PlayerList
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
 -- Two tabs: game passes and coin packs (Robux). Icons come from the products themselves.
 
 local Players = game:GetService("Players")
@@ -6679,7 +7364,7 @@ function Shop.build(gui)
 end
 
 return Shop
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
 -- Incoming trade requests and the trade window: tap your swords to offer them,
 -- tap an offered sword to take it back, both press READY, and after 3 seconds they swap.
 
@@ -6843,7 +7528,7 @@ function TradeUi.build(gui, remotes, notify)
 end
 
 return TradeUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001C"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
 -- Small helpers so every screen looks the same: graphite panels, thin borders, one accent colour.
 
 local TweenService = game:GetService("TweenService")
@@ -7058,7 +7743,7 @@ function Ui.toggle(frame)
 end
 
 return Ui
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001D"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
 -- Pops up while the server is voting: pick a game mode and one of three maps.
 
 local Players = game:GetService("Players")

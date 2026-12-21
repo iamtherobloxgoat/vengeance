@@ -1,7 +1,8 @@
 -- SwordModel (ModuleScript in ReplicatedStorage)
--- Builds every sword from the smooth classic Roblox sword mesh (built into Roblox, not a free model),
--- stretched to each sword type's proportions and coloured: metal-tinted for commons/uncommons,
--- glowing for rares and up, plus a glow outline (legendary+), halo and orbs (godly), trail and aura.
+-- Builds every sword from its own 3D model (made by tools/swordgen, uploaded by the publish workflow,
+-- loaded by SwordMeshLoader): katanas, scimitars, flamberges, crystal and energy blades and more,
+-- coloured part by part. Until a model is loaded it falls back to the classic Roblox sword shape.
+-- Each sword also gets its aura particles; only energy swords and top katanas get a swing trail.
 -- Used for the sword in your hand, the floating swords on the crates and the menu pictures.
 --   Shape  : Long, Broad, Saber, Katana, Jagged, Twin, Crystal, Energy, Flame, Greatblade, Runeblade
 --            (sets the sword's proportions; Classic = untouched classic sword)
@@ -222,6 +223,113 @@ local function swordMesh(part, prof, scale, textured, tint, grow)
 	return m
 end
 
+-- 3D sword models ---------------------------------------------------------------------------
+-- The server loads the uploaded models into ReplicatedStorage.SwordMeshes (SwordMeshLoader).
+-- Each part is coloured by its name; the blade stays solid metal and only accents glow, so swords
+-- don't look like beams (energy swords are the exception: their blade is the beam).
+local okInfo, MeshInfo = pcall(function()
+	return require(script.Parent:WaitForChild("SwordMeshInfo", 5))
+end)
+if not okInfo or type(MeshInfo) ~= "table" then
+	MeshInfo = {}
+end
+
+local function template(id)
+	local f = script.Parent:FindFirstChild("SwordMeshes")
+	return f and id and f:FindFirstChild(id)
+end
+
+-- waits (once, up to a few seconds) for the server to finish loading the models
+function SwordModel.waitForMeshes(timeout)
+	local f = script.Parent:WaitForChild("SwordMeshes", timeout or 8)
+	if f and not f:GetAttribute("Ready") then
+		local t0 = os.clock()
+		while not f:GetAttribute("Ready") and os.clock() - t0 < (timeout or 8) do
+			task.wait(0.1)
+		end
+	end
+end
+
+-- lowest and highest point of the sword along the blade (sword space)
+function SwordModel.bounds(def)
+	local info = def and MeshInfo[def.Id]
+	if info and info.Blade and template(def.Id) then
+		local lo, hi = math.huge, -math.huge
+		for _, p in pairs(info) do
+			lo = math.min(lo, p.c.Z - p.s.Z / 2)
+			hi = math.max(hi, p.c.Z + p.s.Z / 2)
+		end
+		return lo, hi
+	end
+	local prof = PROFILES[def and def.Shape or "Classic"] or PROFILES.Long
+	local off = (prof.Z - 1) * 1.5 + 0.3
+	return -2 * prof.Z + off, 2 * prof.Z + off
+end
+
+local function darker(c, f)
+	return c:Lerp(Color3.new(0, 0, 0), f)
+end
+
+local function styleMeshPart(p, name, def, order)
+	local blade = def.Blade
+	local edge = def.Edge or blade
+	local guard = def.Guard or Color3.fromRGB(60, 60, 66)
+	local mat = def.Material
+	local energy = def.Shape == "Energy"
+	p.Reflectance = 0
+	p.Transparency = 0
+	if name == "Blade" then
+		p.Color = blade
+		if energy then
+			p.Material = Enum.Material.Neon
+			p.Transparency = 0.25
+		elseif mat == "Glass" then
+			p.Material = Enum.Material.Glass
+			p.Transparency = 0.2
+		elseif mat == "ForceField" then
+			p.Material = Enum.Material.ForceField
+		elseif mat == "Wood" then
+			p.Material = Enum.Material.Wood
+		elseif mat == "Metal" or order <= 2 then
+			p.Material = Enum.Material.Metal
+			p.Reflectance = 0.08
+		else
+			p.Material = Enum.Material.SmoothPlastic
+			p.Reflectance = 0.18
+		end
+	elseif name == "Edge" then
+		p.Color = edge
+		p.Material = if energy or order >= 3 or mat == "Neon" then Enum.Material.Neon else Enum.Material.Metal
+		if p.Material == Enum.Material.Metal then
+			p.Reflectance = 0.2
+		end
+	elseif name == "Guard" or name == "Pommel" then
+		p.Color = guard
+		if order >= 4 then
+			p.Material = Enum.Material.SmoothPlastic
+			p.Reflectance = 0.25
+		else
+			p.Material = Enum.Material.Metal
+		end
+	elseif name == "Grip" then
+		p.Color = darker(guard, 0.55)
+		p.Material = Enum.Material.Fabric
+	elseif name == "Wrap" then
+		p.Color = if order <= 2 then Color3.fromRGB(92, 62, 40) else darker(edge, 0.45)
+		p.Material = Enum.Material.Fabric
+	elseif name == "Gem" then
+		p.Color = edge
+		p.Material = Enum.Material.Neon
+	end
+end
+
+local function hasTrail(def, order)
+	if def.Trail ~= nil then
+		return def.Trail
+	end
+	return def.Shape == "Energy" or (def.Shape == "Katana" and order >= 4)
+end
+
 function SwordModel.build(def, scale)
 	scale = scale or 1
 	local order = Config.Rarities[def.Rarity].Order
@@ -230,35 +338,61 @@ function SwordModel.build(def, scale)
 	handle.Size = Vector3.new(1, 0.8, 4) * scale
 	handle.CFrame = CFrame.new()
 	local edge = def.Edge or def.Blade
-	if def.Shape == "Classic" or not def.Shape then
-		swordMesh(handle, prof, scale, true, nil)
-	elseif order <= 2 then
-		-- commons and uncommons: the metal sword, tinted in its colour
-		swordMesh(handle, prof, scale, true, def.Blade)
-	else
-		-- rares and up glow in their colour
-		swordMesh(handle, prof, scale, false)
-		handle.Color = def.Blade
-		handle.Material = if def.Material == "ForceField" then Enum.Material.ForceField elseif def.Material == "Glass" then Enum.Material.Glass else Enum.Material.Neon
-		if handle.Material == Enum.Material.Glass then
-			handle.Transparency = 0.15
-		end
-	end
 	local b = newBuilder(handle, scale)
-	local len = 3.1 * prof.Z
-	if order >= 4 then
-		-- shimmering glow outline
-		local shell = b.box(Vector3.new(1, 0.8, 4), CFrame.new(), edge, Enum.Material.ForceField)
-		shell.Name = "Glow"
-		swordMesh(shell, prof, scale, false, nil, 1.08)
-	end
-	if order == 5 then
-		-- smooth halo ring and two floating orbs
-		local halo = b.cyl(0.08, 1.1, CFrame.new(0, 0, Z0 + len * 0.45) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(math.rad(18), 0, 0), edge, Enum.Material.Neon, 0.15)
-		halo.Name = "Halo"
-		for _, side in ipairs({ 1, -1 }) do
-			b.ball(0.32, CFrame.new(0.55 * side, 0, Z0 + len * 0.75), edge, Enum.Material.Neon)
+	local tpl = template(def.Id)
+	local len
+	if tpl then
+		-- the real 3D model, part by part
+		handle.Transparency = 1
+		for _, src in ipairs(tpl:GetChildren()) do
+			if src:IsA("BasePart") then
+				local p = src:Clone()
+				for _, c in ipairs(p:GetChildren()) do
+					if c:IsA("SurfaceAppearance") or c:IsA("Weld") or c:IsA("WeldConstraint") then
+						c:Destroy()
+					end
+				end
+				if p:IsA("MeshPart") then
+					pcall(function()
+						(p :: any).TextureID = ""
+					end)
+				end
+				local cf = CFrame.new(src.Position * scale) * src.CFrame.Rotation
+				p.Anchored = false
+				p.Size = src.Size * scale
+				p.CanCollide = false
+				p.CanTouch = false
+				p.CanQuery = false
+				p.Massless = true
+				p.CastShadow = false
+				styleMeshPart(p, src.Name, def, order)
+				p.CFrame = handle.CFrame * cf
+				local w = Instance.new("Weld")
+				w.Part0 = handle
+				w.Part1 = p
+				w.C0 = cf
+				w.Parent = p
+				p.Parent = handle
+			end
 		end
+		local info = MeshInfo[def.Id]
+		local top = if info and info.Blade then info.Blade.c.Z + info.Blade.s.Z / 2 else 2.4
+		len = top - Z0
+	else
+		-- built-in classic sword shape (used until the models are uploaded)
+		if def.Shape == "Classic" or not def.Shape then
+			swordMesh(handle, prof, scale, true, nil)
+		elseif order <= 2 then
+			swordMesh(handle, prof, scale, true, def.Blade)
+		else
+			swordMesh(handle, prof, scale, false)
+			handle.Color = def.Blade
+			handle.Material = if def.Material == "Glass" then Enum.Material.Glass elseif def.Material == "ForceField" then Enum.Material.ForceField else Enum.Material.Metal
+			if handle.Material == Enum.Material.Glass then
+				handle.Transparency = 0.15
+			end
+		end
+		len = 3.1 * prof.Z
 	end
 	if def.Aura and def.Aura ~= "None" then
 		addAura(b, handle, def, order, len, scale)
@@ -266,8 +400,8 @@ function SwordModel.build(def, scale)
 	if order >= 3 then
 		local light = Instance.new("PointLight")
 		light.Color = edge
-		light.Range = (if order == 5 then 10 else 6) * scale
-		light.Brightness = if order == 5 then 1.6 else 0.9
+		light.Range = (if order == 5 then 9 else 6) * scale
+		light.Brightness = if order == 5 then 1.3 else 0.8
 		light.Parent = handle
 	end
 	handle.Name = "Handle"
@@ -275,8 +409,8 @@ function SwordModel.build(def, scale)
 	handle.Massless = true
 	handle.CastShadow = false
 
-	-- swing trail along the blade (uncommon and up)
-	if order >= 2 then
+	-- swing trail: only energy swords and the top katanas
+	if hasTrail(def, order) then
 		local a0 = Instance.new("Attachment")
 		a0.Position = Vector3.new(0, 0, Z0 + 0.3) * scale
 		a0.Parent = handle
@@ -286,9 +420,9 @@ function SwordModel.build(def, scale)
 		local trail = Instance.new("Trail")
 		trail.Attachment0 = a0
 		trail.Attachment1 = a1
-		trail.Lifetime = 0.1 + order * 0.04
+		trail.Lifetime = 0.12 + order * 0.03
 		trail.Color = ColorSequence.new(edge, def.Blade)
-		trail.Transparency = seq(if order >= 4 then 0.15 else 0.5, 1)
+		trail.Transparency = seq(0.35, 1)
 		trail.LightEmission = 1
 		trail.FaceCamera = true
 		trail.Parent = handle
@@ -310,9 +444,14 @@ function SwordModel.place(handle, cf)
 end
 
 -- CFrame that shows a built sword blade-up at `center`, centred on its middle
-function SwordModel.uprightCFrame(center, grip, tilt)
+function SwordModel.uprightCFrame(center, grip, tilt, def)
 	local rot = grip - grip.Position
-	return CFrame.new(center) * CFrame.Angles(0, 0, tilt or 0) * rot:Inverse() * CFrame.new(0, 0, -0.3)
+	local mid = 0.3
+	if def then
+		local lo, hi = SwordModel.bounds(def)
+		mid = (lo + hi) / 2
+	end
+	return CFrame.new(center) * CFrame.Angles(0, 0, tilt or 0) * rot:Inverse() * CFrame.new(0, 0, -mid)
 end
 
 return SwordModel

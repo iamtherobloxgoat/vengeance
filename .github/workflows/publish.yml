@@ -7,11 +7,23 @@ on: workflow_dispatch
 env:
   UNIVERSE_ID: "10776564123"   # Vengeance
   PLACE_ID: "138810351254726"
+permissions:
+  contents: write   # lets the workflow save the uploaded sword model IDs back to the repo
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Upload new or changed sword models
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python3 store/upload_swords.py
+      - name: Save the sword model IDs to the repo
+        run: |
+          git config user.name "vengeance-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add store/sword_assets.json src/ReplicatedStorage/SwordMeshIds.lua
+          git diff --cached --quiet || (git commit -m "Save uploaded sword model IDs" && git push)
       - name: Set up game passes and Robux products
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}

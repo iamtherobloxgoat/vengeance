@@ -32,6 +32,7 @@ function Icons.sword(parent, def, size, pos, hidden)
 		Parent = tile,
 	})
 	local ok = pcall(function()
+		SwordModel.waitForMeshes(6)
 		local handle, grip = SwordModel.build(def, 1)
 		for _, d in ipairs(handle:GetDescendants()) do
 			if d:IsA("ParticleEmitter") or d:IsA("Sparkles") or d:IsA("Trail") or d:IsA("PointLight") then
@@ -44,9 +45,10 @@ function Icons.sword(parent, def, size, pos, hidden)
 				p.Anchored = true
 			end
 		end
-		SwordModel.place(handle, SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45)) * CFrame.Angles(0, 0, math.rad(90))) -- flat side to the camera
+		SwordModel.place(handle, SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45), def) * CFrame.Angles(0, 0, math.rad(90))) -- flat side to the camera
 		handle.Parent = vp
-		local extent = 3.9
+		local lo, hi = SwordModel.bounds(def)
+		local extent = math.max(3.9, (hi - lo) * 0.95)
 		local cam = Instance.new("Camera")
 		cam.FieldOfView = 30
 		local dist = (extent / 2) / math.tan(math.rad(15)) * 1.05

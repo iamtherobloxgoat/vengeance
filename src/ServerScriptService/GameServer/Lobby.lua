@@ -172,7 +172,7 @@ local function makeDisplay(entry)
 	end
 	handle.Anchored = true
 	handle.CanQuery = false
-	SwordModel.place(handle, SwordModel.uprightCFrame(entry.center, grip, math.rad(entry.tilt or 12)))
+	SwordModel.place(handle, SwordModel.uprightCFrame(entry.center, grip, math.rad(entry.tilt or 12), entry.def))
 	handle.Parent = holder
 	holder.PrimaryPart = handle
 	entry.model = holder

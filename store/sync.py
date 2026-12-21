@@ -35,15 +35,17 @@ def call(method, path, fields=None, files=None):
 
 
 def list_all(path, field):
-    out, token = [], ""
-    for _ in range(20):
-        code, body = call("GET", f"{path}?pageSize=50" + (f"&pageToken={token}" if token else ""))
+    out, token, seen = [], "", set()
+    for _ in range(30):
+        q = "?pageSize=10" + (f"&pageToken={token}&cursor={token}" if token else "")
+        code, body = call("GET", path + q)
         if code != 200:
             return None, code, body
         out += body.get(field) or []
-        token = body.get("nextPageToken") or ""
-        if not token:
+        token = body.get("nextPageToken") or body.get("nextCursor") or body.get("nextPageCursor") or ""
+        if not token or token in seen:
             break
+        seen.add(token)
     return out, 200, None
 
 

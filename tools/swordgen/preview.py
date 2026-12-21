@@ -31,7 +31,7 @@ def render(path="/tmp/sword_models.png", cols=8, cw=150, ch=330, ids=None):
     # rotate the camera a bit around Z so blades show their bevels
     for idx, sid in enumerate(ids):
         name, blade, edge, guard = cmap.get(sid, (sid, [0.8] * 3, [1, 1, 1], [0.4] * 3))
-        rar = sid.split("_")[1]
+        rar = sid.split("_")[1] if "_" in sid else "Godly"
         colmap = {"Blade": blade if rar in ("Rare", "Legendary", "Godly") else [0.75, 0.77, 0.8] if rar == "Common" else [b * 0.6 + 0.3 for b in blade],
                   "Edge": edge, "Guard": guard, "Grip": [0.15, 0.12, 0.12], "Wrap": [g * 0.8 for g in guard], "Pommel": guard, "Gem": edge}
         ox, oy = (idx % cols) * cw + cw / 2, (idx // cols) * ch + ch - 50

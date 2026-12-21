@@ -211,6 +211,26 @@ addSword({
 	Trail = true,
 	Kill = { "Limis" },
 	KillName = "Violet Requiem",
+	ComicWord = "LIMI!",
+})
+
+addSword({
+	Id = "Envy",
+	Name = "ENVY",
+	Rarity = "Exclusive",
+	Crate = nil,
+	Exclusive = true,
+	Big = true,
+	Blade = C(22, 24, 22),
+	Edge = C(60, 255, 120),
+	Guard = C(16, 80, 40),
+	Shape = "Flame",
+	Material = "Metal",
+	Aura = "Envy",
+	Trail = true,
+	Kill = { "Envy" },
+	KillName = "Green-Eyed Monster",
+	ComicWord = "ENVY!",
 })
 
 function Config.getSword(id)

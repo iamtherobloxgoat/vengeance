@@ -54,6 +54,7 @@ D = {
     "Divine_Rare": ('flamberge', {'w': 0.13, 'waves': 4}, 'cross', {'span': 0.4, 'curl': 0.18}, 'wrap', 'gem'),
     "Divine_Legendary": ('long', {'w': 0.17, 'L': 3.5}, 'wings', {'span': 0.44, 'rise': 0.26}, 'wrap', 'gem'),
     "Limis_Katana": ('katana', {'bend': 0.38, 'L': 3.9, 'w': 0.1}, 'wings', {'span': 0.4, 'rise': 0.24}, 'katana', 'gem'),
+    "Envy": ('flamberge', {'w': 0.14, 'waves': 7, 'L': 3.9}, 'spiked', {'span': 0.42}, 'wrap', 'spike'),
     "Divine_Godly": ('runeblade', {'w': 0.16, 'L': 3.7}, 'wings', {'span': 0.48, 'rise': 0.3}, 'wrap', 'gem'),
 }
 

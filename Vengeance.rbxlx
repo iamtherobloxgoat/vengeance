@@ -392,6 +392,26 @@ addSword({
 	Trail = true,
 	Kill = { "Limis" },
 	KillName = "Violet Requiem",
+	ComicWord = "LIMI!",
+})
+
+addSword({
+	Id = "Envy",
+	Name = "ENVY",
+	Rarity = "Exclusive",
+	Crate = nil,
+	Exclusive = true,
+	Big = true,
+	Blade = C(22, 24, 22),
+	Edge = C(60, 255, 120),
+	Guard = C(16, 80, 40),
+	Shape = "Flame",
+	Material = "Metal",
+	Aura = "Envy",
+	Trail = true,
+	Kill = { "Envy" },
+	KillName = "Green-Eyed Monster",
+	ComicWord = "ENVY!",
 })
 
 function Config.getSword(id)
@@ -846,6 +866,15 @@ return {
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
 		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
 	},
+	["Envy"] = {
+		Blade = { c = Vector3.new(0.0, 0.0, 1.1), s = Vector3.new(0.3398, 0.09, 3.9) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.749), s = Vector3.new(0.06, 0.1043, 3.042) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.4414, 0.15, 0.3575) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
+		Gem = { c = Vector3.new(0.0, 0.0, -0.88), s = Vector3.new(0.1, 0.26, 0.1) },
+	},
 	["Divine_Godly"] = {
 		Blade = { c = Vector3.new(0.0, 0.0, 1.0), s = Vector3.new(0.32, 0.1, 3.7) },
 		Edge = { c = Vector3.new(0.0, 0.0, 0.704), s = Vector3.new(0.0512, 0.1145, 2.812) },
@@ -949,6 +978,10 @@ local function seq(a, b2)
 end
 
 local AURAS = {
+	-- toxic green flames licking off a black blade (ENVY)
+	Envy = function(d)
+		return { Texture = Tex.get("flame"), Color = ColorSequence.new(d.Edge, Color3.fromRGB(10, 60, 25)), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 0) }), Speed = NumberRange.new(0.8, 1.8), Lifetime = NumberRange.new(0.4, 0.75), Acceleration = Vector3.new(0, 4, 0), RotSpeed = NumberRange.new(-120, 120), Rotation = NumberRange.new(-20, 20), Transparency = seq(0.05, 1), LightEmission = 1 }
+	end,
 	-- purple butterflies fluttering off the blade (Limis Katana)
 	Butterflies = function(d)
 		return { Texture = Tex.get("butterfly"), Color = ColorSequence.new(d.Edge, d.Blade), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.15, 0.55), NumberSequenceKeypoint.new(0.85, 0.5), NumberSequenceKeypoint.new(1, 0) }), Speed = NumberRange.new(0.6, 1.4), Lifetime = NumberRange.new(1.4, 2.2), Acceleration = Vector3.new(0, 1.2, 0), RotSpeed = NumberRange.new(-60, 60), Rotation = NumberRange.new(-30, 30), Transparency = seq(0, 1), LightEmission = 0.7 }
@@ -8999,6 +9032,233 @@ R.Limis = function(char, pos, d, s, def)
 	end)
 end
 
+-- EXCLUSIVE: ENVY - "Green-Eyed Monster" -----------------------------------------------------------
+-- the world goes dark green, green lightning crackles, a giant eye tears open in the sky and stares
+-- them down, chains of green energy lift them into the air, the eye charges and fires a laser through
+-- them, crushes them into a black orb, swallows it and blinks shut, then the ground erupts.
+R.Envy = function(char, pos, d, s, def)
+	local base = ground(pos)
+	local green, dark = d.Edge, Color3.fromRGB(8, 14, 10)
+	local cam = workspace.CurrentCamera
+	local Lighting = game:GetService("Lighting")
+	-- 1. darkness
+	local cc
+	if cam and (cam.CFrame.Position - pos).Magnitude < 170 then
+		local old = Lighting:FindFirstChild("EnvyTint")
+		if old then
+			old:Destroy()
+		end
+		cc = Instance.new("ColorCorrectionEffect")
+		cc.Name = "EnvyTint"
+		cc.Parent = Lighting
+		tween(cc, 0.4, { TintColor = Color3.fromRGB(170, 235, 185), Saturation = -0.6, Contrast = 0.3, Brightness = -0.18 })
+	end
+	local list = Body.Ghosts(char, dark, Enum.Material.SmoothPlastic)
+	local starts = {}
+	for i, g in ipairs(list) do
+		starts[i] = g.CFrame
+		local glow = Instance.new("ParticleEmitter")
+		glow.Texture = Tex.get("flame")
+		glow.Color = ColorSequence.new(green, Color3.fromRGB(10, 60, 25))
+		glow.LightEmission = 1
+		glow.LightInfluence = 0
+		glow.Shape = Enum.ParticleEmitterShape.Box
+		glow.Rate = 14
+		glow.Speed = NumberRange.new(0.5, 1.5)
+		glow.Acceleration = Vector3.new(0, 4, 0)
+		glow.Size = nsk({ { 0, 0.5 }, { 1, 0 } })
+		glow.Lifetime = NumberRange.new(0.4, 0.7)
+		glow.Parent = g
+	end
+	-- green lightning crackling around them
+	for k = 1, 6 do
+		task.delay(k * 0.18, function()
+			local a = math.random() * math.pi * 2
+			local from = pos + Vector3.new(math.cos(a) * 7, math.random() * 5, math.sin(a) * 7)
+			local last = from
+			for i = 1, 5 do
+				local nx = from:Lerp(pos, i / 5) + (if i < 5 then Vector3.new(rnd(1.2), rnd(1.2), rnd(1.2)) else Vector3.zero)
+				local sg = part({ Size = Vector3.new(0.18, 0.18, (nx - last).Magnitude), CFrame = CFrame.lookAt((last + nx) / 2, nx), Color = if i % 2 == 0 then WHITE else green })
+				tween(sg, 0.25, { Transparency = 1 })
+				Debris:AddItem(sg, 0.3)
+				last = nx
+			end
+		end)
+	end
+	shock(base + Vector3.new(0, 0.15, 0), green, 9, 1.6, "rune")
+	shake(pos, 0.5, 0.6)
+
+	-- 2. the eye tears open in the sky
+	local camPos = if cam then cam.CFrame.Position else pos + Vector3.new(0, 10, 30)
+	local away = Vector3.new(pos.X - camPos.X, 0, pos.Z - camPos.Z)
+	away = if away.Magnitude < 0.1 then Vector3.new(0, 0, -1) else away.Unit
+	local eyePos = pos + away * 14 + Vector3.new(0, 30, 0)
+	local R0 = 11 -- eye radius
+	local function face(p, target)
+		return CFrame.lookAt(p, target) * CFrame.Angles(0, math.rad(90), 0) -- cylinder axis (X) towards target
+	end
+	local eyeCf = face(eyePos, pos)
+	local rim = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, R0 * 2 + 2.4, R0 * 2 + 2.4), CFrame = eyeCf * CFrame.new(-0.3, 0, 0), Color = green, Transparency = 0.2 })
+	local sclera = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, R0 * 2, R0 * 2), CFrame = eyeCf, Color = Color3.fromRGB(230, 240, 225), Material = Enum.Material.SmoothPlastic })
+	local iris = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.7, R0 * 1.1, R0 * 1.1), CFrame = eyeCf * CFrame.new(0.1, 0, 0), Color = green })
+	local pupil = part({ Size = Vector3.new(0.8, R0 * 0.95, R0 * 0.22), CFrame = eyeCf * CFrame.new(0.2, 0, 0), Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
+	-- eyelids: two dark slabs that start closed and slide apart
+	local lidTop = part({ Size = Vector3.new(1.2, R0 * 1.1, R0 * 2.6), Color = dark, Material = Enum.Material.SmoothPlastic })
+	local lidBot = part({ Size = Vector3.new(1.2, R0 * 1.1, R0 * 2.6), Color = dark, Material = Enum.Material.SmoothPlastic })
+	local eyeParts = { rim, sclera, iris, pupil, lidTop, lidBot }
+	for _, p in ipairs(eyeParts) do
+		p.Transparency = 1
+	end
+	local function lids(open)
+		local gap = R0 * 0.55 + open * R0 * 0.6
+		lidTop.CFrame = eyeCf * CFrame.new(0.5, gap, 0)
+		lidBot.CFrame = eyeCf * CFrame.new(0.5, -gap, 0)
+	end
+	lids(0)
+	local veins = emit(eyePos, 0, { Texture = Tex.get("bolt"), Color = ColorSequence.new(green), Size = nsk({ { 0, 3 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), Lifetime = NumberRange.new(0.15, 0.3) })
+	veins.Shape = Enum.ParticleEmitterShape.Disc
+	veins.Rate = 30
+	task.delay(0.5, function()
+		veins.Enabled = true
+		flash(eyePos, green, 18, 0.4)
+		for _, p in ipairs(eyeParts) do
+			p.Transparency = if p == rim then 0.2 else 0
+		end
+		shake(pos, 0.9, 0.5)
+		animate(0.45, function(t)
+			lids(1 - (1 - t) ^ 3)
+		end)
+	end)
+	light(eyePos, green, 60, 6, 5)
+
+	-- 3. chains of green energy lift them into the air
+	task.delay(1.1, function()
+		for c = 1, 4 do
+			local a = c / 4 * math.pi * 2 + 0.4
+			local anchor = base + Vector3.new(math.cos(a) * 9, 0.3, math.sin(a) * 9)
+			local links = {}
+			for i = 1, 9 do
+				table.insert(links, part({ Size = Vector3.new(0.35, 0.9, 1.4), Color = if i % 2 == 0 then green else Color3.fromRGB(30, 140, 70), Transparency = 1 }))
+			end
+			local lift = pos + Vector3.new(0, 8, 0)
+			animate(3.2, function(t)
+				local target = pos:Lerp(lift, math.min(1, t * 2.2))
+				for i, l in ipairs(links) do
+					local u = i / #links
+					if u <= t * 4 then
+						local p0 = anchor:Lerp(target, (i - 1) / #links)
+						local p1 = anchor:Lerp(target, u)
+						l.Transparency = 0
+						l.CFrame = CFrame.lookAt(p0:Lerp(p1, 0.5), p1) * CFrame.Angles(0, 0, if i % 2 == 0 then math.rad(90) else 0)
+					end
+				end
+			end, function()
+				for _, l in ipairs(links) do
+					tween(l, 0.3, { Transparency = 1 })
+					Debris:AddItem(l, 0.35)
+				end
+			end)
+		end
+		animate(1, function(t)
+			for i, g in ipairs(list) do
+				if g.Parent then
+					g.CFrame = (starts[i] + Vector3.new(0, t * 8, 0)) * CFrame.Angles(0, t * 1.2, t * 0.3)
+				end
+			end
+		end)
+	end)
+
+	-- 4. the eye charges and fires
+	local center = pos + Vector3.new(0, 8, 0)
+	task.delay(2.1, function()
+		local pull = emit(eyePos, 0, { Texture = Tex.get("glow"), Color = ColorSequence.new(WHITE, green), Size = nsk({ { 0, 2 }, { 1, 0 } }), Lifetime = NumberRange.new(0.3, 0.4), Speed = NumberRange.new(0) })
+		pull.Shape = Enum.ParticleEmitterShape.Disc
+		pull.Rate = 90
+		pull.Enabled = true
+		tween(pupil, 0.5, { Size = Vector3.new(0.8, R0 * 0.95, R0 * 0.08) })
+		task.delay(0.55, function()
+			pull.Enabled = false
+			Debris:AddItem(pull.Parent :: Instance, 1)
+			local dir = (center - eyePos)
+			local len = dir.Magnitude
+			local beam = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(len, 0.3, 0.3), CFrame = CFrame.lookAt(eyePos:Lerp(center, 0.5), center) * CFrame.Angles(0, math.rad(90), 0), Color = green })
+			local core = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(len, 0.15, 0.15), CFrame = beam.CFrame, Color = WHITE })
+			tween(beam, 0.1, { Size = Vector3.new(len, 3.6, 3.6) })
+			tween(core, 0.1, { Size = Vector3.new(len, 1.5, 1.5) })
+			local burn = emit(center, 0, { Texture = Tex.get("spark4"), Color = ColorSequence.new(WHITE, green), Speed = NumberRange.new(12, 24), Drag = 3, Size = nsk({ { 0, 0.8 }, { 1, 0 } }), Lifetime = NumberRange.new(0.4, 0.7) })
+			burn.Rate = 150
+			burn.Enabled = true
+			for _, g in ipairs(list) do
+				g.Material = Enum.Material.Neon
+				tween(g, 0.9, { Color = green })
+			end
+			shake(pos, 1.5, 1)
+			task.delay(1, function()
+				burn.Enabled = false
+				Debris:AddItem(burn.Parent :: Instance, 1)
+				tween(beam, 0.25, { Size = Vector3.new(len, 0.05, 0.05), Transparency = 1 })
+				tween(core, 0.2, { Size = Vector3.new(len, 0.02, 0.02), Transparency = 1 })
+				Debris:AddItem(beam, 0.3)
+				Debris:AddItem(core, 0.3)
+				-- 5. crushed into a black orb, pulled into the eye
+				local orb = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(4, 4, 4), Position = center, Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
+				for _, g in ipairs(list) do
+					tween(g, 0.3, { CFrame = CFrame.new(center), Size = Vector3.new(0.1, 0.1, 0.1) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+					Debris:AddItem(g, 0.32)
+				end
+				flash(center, green, 9, 0.3)
+				task.delay(0.35, function()
+					tween(orb, 0.45, { Position = eyePos, Size = Vector3.new(1, 1, 1) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+					Debris:AddItem(orb, 0.5)
+				end)
+				task.delay(0.8, function()
+					-- the eye blinks shut and fades
+					animate(0.2, function(t)
+						lids(1 - t)
+					end, function()
+						veins.Enabled = false
+						Debris:AddItem(veins.Parent :: Instance, 1)
+						flash(eyePos, green, 20, 0.4)
+						for _, p in ipairs(eyeParts) do
+							tween(p, 0.5, { Transparency = 1 })
+							Debris:AddItem(p, 0.55)
+						end
+					end)
+					-- 6. the ground erupts
+					task.delay(0.15, function()
+						if cc then
+							cc.Brightness = 0.3
+							tween(cc, 1.4, { TintColor = Color3.new(1, 1, 1), Saturation = 0, Contrast = 0, Brightness = 0 })
+							Debris:AddItem(cc, 1.5)
+						end
+						Body.Cubes(char, pos, { Blade = dark, Edge = green }, s)
+						bigBoom(base + Vector3.new(0, 1, 0), green, dark, 2)
+						skyBeam(pos, green, 10, 1)
+						for k = 0, 3 do
+							task.delay(k * 0.14, shock, base + Vector3.new(0, 0.25, 0), if k % 2 == 0 then green else WHITE, 12 + k * 7, 1)
+						end
+						-- a ring of green fire that keeps burning for a few seconds
+						for k = 1, 14 do
+							local a = k / 14 * math.pi * 2
+							local f = emit(base + Vector3.new(math.cos(a) * 9, 0.3, math.sin(a) * 9), 0, { Texture = Tex.get("flame"), Color = ColorSequence.new(green, Color3.fromRGB(10, 60, 25)), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(8, 8), Speed = NumberRange.new(5, 9), Size = nsk({ { 0, 2.2 }, { 1, 0 } }), Lifetime = NumberRange.new(0.5, 0.9) })
+							f.Rate = 25
+							f.Enabled = true
+							task.delay(3.5, function()
+								f.Enabled = false
+							end)
+							Debris:AddItem(f.Parent :: Instance, 4.6)
+						end
+						emit(base + Vector3.new(0, 2, 0), 70, { Texture = Tex.get("embers"), Color = ColorSequence.new(green, WHITE), Speed = NumberRange.new(10, 22), Drag = 1.5, Acceleration = Vector3.new(0, 6, 0), Size = nsk({ { 0, 0.5 }, { 1, 0 } }), Lifetime = NumberRange.new(2, 3.5) })
+						lingerSmoke(base + Vector3.new(0, 1, 0), Color3.fromRGB(12, 30, 18), 4, 3.5)
+						shake(pos, 2.4, 1)
+					end)
+				end)
+			end)
+		end)
+	end)
+	local _ = def
+end
+
 R.Poof = function(char, pos, d, s)
 	smoke(pos, Color3.fromRGB(235, 235, 240), 14, 2.5, 1)
 	flash(pos, WHITE, 3, 0.2)
@@ -9087,7 +9347,7 @@ function KillFx.play(swordId, character, pos, killerId)
 	end)
 	local order = Config.Rarities[def.Rarity] and Config.Rarities[def.Rarity].Order or 1
 	if order >= 6 then
-		task.delay(2.45, comic, pos + Vector3.new(0, 3, 0), d.Edge, true, def.Name == "Limis Katana" and "LIMI!" or "EXCLUSIVE!")
+		task.delay(def.Id == "Envy" and 4.7 or 2.45, comic, pos + Vector3.new(0, 3, 0), d.Edge, true, def.ComicWord or "EXCLUSIVE!")
 	elseif order >= 4 then
 		task.delay(if order >= 5 then 1.6 else 0.9, comic, pos, d.Edge, order >= 5)
 	end

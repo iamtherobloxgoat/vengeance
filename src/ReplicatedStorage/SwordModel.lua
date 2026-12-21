@@ -91,6 +91,10 @@ local function seq(a, b2)
 end
 
 local AURAS = {
+	-- toxic green flames licking off a black blade (ENVY)
+	Envy = function(d)
+		return { Texture = Tex.get("flame"), Color = ColorSequence.new(d.Edge, Color3.fromRGB(10, 60, 25)), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 0) }), Speed = NumberRange.new(0.8, 1.8), Lifetime = NumberRange.new(0.4, 0.75), Acceleration = Vector3.new(0, 4, 0), RotSpeed = NumberRange.new(-120, 120), Rotation = NumberRange.new(-20, 20), Transparency = seq(0.05, 1), LightEmission = 1 }
+	end,
 	-- purple butterflies fluttering off the blade (Limis Katana)
 	Butterflies = function(d)
 		return { Texture = Tex.get("butterfly"), Color = ColorSequence.new(d.Edge, d.Blade), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.15, 0.55), NumberSequenceKeypoint.new(0.85, 0.5), NumberSequenceKeypoint.new(1, 0) }), Speed = NumberRange.new(0.6, 1.4), Lifetime = NumberRange.new(1.4, 2.2), Acceleration = Vector3.new(0, 1.2, 0), RotSpeed = NumberRange.new(-60, 60), Rotation = NumberRange.new(-30, 30), Transparency = seq(0, 1), LightEmission = 0.7 }

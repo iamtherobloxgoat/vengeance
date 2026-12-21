@@ -259,6 +259,14 @@ for _, crate in ipairs(Config.Crates) do
 	crate.ProductId = StoreIds["Crate3_" .. crate.Id] or 0
 end
 
+-- Donations (lobby board): each amount is a Robux developer product ----------------------------
+Config.Donations = {}
+for _, amount in ipairs({ 100, 250, 400, 550, 700, 1000, 2000, 3500, 5000, 10000 }) do
+	table.insert(Config.Donations, { Robux = amount, ProductId = StoreIds["Donate" .. amount] or 0 })
+end
+-- starting totals on the Most Donated board (username = Robux)
+Config.DonationSeeds = { ["1w9ie"] = 3200 }
+
 -- Admins ----------------------------------------------------------------------------------------
 Config.Admins = { Usernames = { "abitenvy" }, UserIds = {}, GroupRank = 255 }
 

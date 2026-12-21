@@ -17,6 +17,10 @@ local Trading = require(script:WaitForChild("Trading"))
 local Leaderboards = require(script:WaitForChild("Leaderboards"))
 local AdminCommands = require(script:WaitForChild("AdminCommands"))
 local SwordMeshLoader = require(script:WaitForChild("SwordMeshLoader"))
+local Purchases = require(script:WaitForChild("Purchases"))
+
+-- Robux purchases are hooked up first, before anything that can take a while
+Purchases.init()
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
@@ -161,7 +165,9 @@ end)
 R.OpenCrate.OnServerInvoke = function(player, crateId)
 	return Crates.open(player, crateId)
 end
-Crates.init(R)
+Crates.init(R, Purchases)
+Purchases.initDonations(R)
+Purchases.ready()
 
 R.GetProfile.OnServerInvoke = function(_player, target)
 	if typeof(target) ~= "Instance" or not target:IsA("Player") then

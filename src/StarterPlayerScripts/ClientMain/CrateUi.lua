@@ -134,14 +134,14 @@ function CrateUi.build(gui, remotes, notify)
 
 	function CrateUi.refreshToggle() end
 
-	-- result pop-up: shown after the screen shake, closes itself after 2 seconds -----------------
+	-- opening: the crate's name shakes in faster and faster pulses, then the sword card(s) appear --
 	local hiding = false
-	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(0, 520, 0, 290), BackgroundTransparency = 1, Visible = false, ZIndex = 30, Parent = gui })
-	local overlayScale = Ui.make("UIScale", { Scale = 1, Parent = overlay })
-	local stage = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 180), ZIndex = 31, Parent = overlay })
-	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 18), Parent = stage })
-	local resultTitle = chunky(overlay, "", { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 186), ZIndex = 32, Stroke = 3 })
-	local resultSub = chunky(overlay, "", { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 230), Font = ROUND, ZIndex = 32, Stroke = 2 })
+	local NAVY = Color3.fromRGB(26, 32, 74)
+	local charge = chunky(gui, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(0, 520, 0, 64), ZIndex = 32, Stroke = 4, Visible = false })
+	local chargeScale = Ui.make("UIScale", { Scale = 1, Parent = charge })
+	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.new(0, 560, 0, 270), BackgroundTransparency = 1, Visible = false, ZIndex = 30, Parent = gui })
+	local stage = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 31, Parent = overlay })
+	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 14), Parent = stage })
 	local flashFrame = Ui.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 29, Visible = false, Parent = gui })
 
 	local function lift(t, z)
@@ -244,16 +244,39 @@ function CrateUi.build(gui, remotes, notify)
 		end)
 	end
 
+	-- one sword card, same look as the crate pop-up: navy, thick rarity border, sword, name, rarity tag
+	local function resultCard(d, w)
+		local rc = Config.Rarities[d.Rarity].Color
+		local cardF = Ui.make("Frame", { BackgroundColor3 = NAVY, BackgroundTransparency = 0.15, Size = UDim2.new(0, w, 0, w + 74), ZIndex = 31, Parent = stage })
+		Ui.corner(cardF, 18)
+		Ui.make("UIStroke", { Color = rc, Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = cardF })
+		local t = Icons.sword(cardF, d, UDim2.new(1, -16, 0, w - 16), UDim2.new(0, 8, 0, 8))
+		t.BackgroundTransparency = 1
+		for _, c in ipairs(t:GetChildren()) do
+			if c:IsA("UIStroke") or (c:IsA("Frame") and not c:IsA("ViewportFrame")) then
+				c:Destroy()
+			end
+		end
+		lift(t, 32)
+		chunky(cardF, d.Name, { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.new(0, 8, 0, w - 4), ZIndex = 33, Stroke = 2 })
+		local tag = Ui.make("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, w + 30), Size = UDim2.new(0, 104, 0, 24), BackgroundColor3 = rc, Text = string.upper(d.Rarity), TextColor3 = Color3.new(1, 1, 1), Font = ROUND, TextScaled = true, ZIndex = 33, Parent = cardF })
+		Ui.corner(tag, 12)
+		Ui.make("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3), Parent = tag })
+		Ui.make("UIStroke", { Color = Color3.fromRGB(10, 12, 30), Thickness = 1.5, Parent = tag })
+		local sc = Ui.make("UIScale", { Scale = 0.85, Parent = cardF })
+		TweenService:Create(sc, TweenInfo.new(0.22, Enum.EasingStyle.Quad), { Scale = 1 }):Play()
+		return cardF
+	end
+
 	local function reveal(crate, res)
 		busy = true
 		hiding = true
-		root.Visible = false -- the crate pop-up goes away while you see your sword
+		root.Visible = false -- the crate pop-up goes away while it opens
 		for _, c in ipairs(stage:GetChildren()) do
 			if c:IsA("GuiObject") then
 				c:Destroy()
 			end
 		end
-		-- best rarity decides how hard it shakes and the flash colour
 		local best = Config.getSword(res.results[1].sword)
 		for _, r in ipairs(res.results) do
 			local d = Config.getSword(r.sword)
@@ -263,53 +286,45 @@ function CrateUi.build(gui, remotes, notify)
 		end
 		local order = Config.Rarities[best.Rarity].Order
 		local rc = Config.Rarities[best.Rarity].Color
-		shakeScreen(0.6 + order * 0.35, 0.45 + order * 0.08)
-		flashFrame.BackgroundColor3 = rc:Lerp(Color3.new(1, 1, 1), 0.4)
-		flashFrame.BackgroundTransparency = if order >= 4 then 0.15 else 0.45
+
+		-- build-up: pulses that get closer together and shake a bit harder each time
+		charge.Text = string.upper(crate.Name)
+		charge.TextColor3 = crate.Color
+		charge.Visible = true
+		chargeScale.Scale = 1
+		local pulses = { 0, 0.55, 1.0, 1.36, 1.64, 1.86, 2.04, 2.18 }
+		local t0 = os.clock()
+		for i, at in ipairs(pulses) do
+			local wait = at - (os.clock() - t0)
+			if wait > 0 then
+				task.wait(wait)
+			end
+			local k = i / #pulses
+			shakeScreen(0.35 + k * 1.1, 0.18)
+			chargeScale.Scale = 1.1 + k * 0.12
+			TweenService:Create(chargeScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Scale = 1 + k * 0.08 }):Play()
+			charge.Rotation = (if i % 2 == 0 then 1 else -1) * (2 + k * 4)
+		end
+		task.wait(0.22)
+		charge.Visible = false
+		charge.Rotation = 0
+
+		-- the hit: flash in the rarity colour and a big shake, then the card(s)
+		shakeScreen(1.2 + order * 0.35, 0.5 + order * 0.08)
+		flashFrame.BackgroundColor3 = rc:Lerp(Color3.new(1, 1, 1), 0.35)
+		flashFrame.BackgroundTransparency = if order >= 4 then 0.1 else 0.4
 		flashFrame.Visible = true
-		TweenService:Create(flashFrame, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
-		task.wait(0.35)
-		-- the sword(s) pop in
-		for _, r in ipairs(res.results) do
-			local d = Config.getSword(r.sword)
-			local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, if #res.results == 1 then 190 else 140, 0, 170), ZIndex = 31, Parent = stage })
-			local glow = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.15, 1.15), BackgroundColor3 = Config.Rarities[d.Rarity].Color, BackgroundTransparency = 0.7, ZIndex = 31, Parent = cell })
-			Ui.corner(glow, 200)
-			local t = Icons.sword(cell, d, UDim2.fromScale(1, 1), UDim2.new())
-			t.BackgroundTransparency = 1
-			for _, c in ipairs(t:GetChildren()) do
-				if c:IsA("UIStroke") or (c:IsA("Frame") and not c:IsA("ViewportFrame")) then
-					c:Destroy()
-				end
-			end
-			lift(t, 32)
-			local sc = Ui.make("UIScale", { Scale = 0.1, Parent = cell })
-			TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-			if #res.results > 1 then
-				task.wait(0.15)
-			end
-		end
-		if #res.results == 1 then
-			resultTitle.Text = best.Name
-			resultTitle.TextColor3 = rc
-			resultSub.Text = best.Rarity .. "  ·  " .. (best.KillName or "")
-		else
-			local names = {}
-			for _, r in ipairs(res.results) do
-				table.insert(names, Config.getSword(r.sword).Name)
-			end
-			resultTitle.Text = table.concat(names, "  ·  ")
-			resultTitle.TextColor3 = Color3.new(1, 1, 1)
-			resultSub.Text = "Best: " .. best.Name .. " (" .. best.Rarity .. ")"
-		end
-		resultSub.TextColor3 = rc
-		overlayScale.Scale = 0.6
+		TweenService:Create(flashFrame, TweenInfo.new(0.6), { BackgroundTransparency = 1 }):Play()
 		overlay.Visible = true
-		TweenService:Create(overlayScale, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		local w = if #res.results == 1 then 190 else 150
+		for _, r in ipairs(res.results) do
+			resultCard(Config.getSword(r.sword), w)
+			if #res.results > 1 then
+				task.wait(0.18)
+			end
+		end
 		-- auto-claim after 2 seconds, then the crate pop-up comes back
 		task.wait(2)
-		TweenService:Create(overlayScale, TweenInfo.new(0.2), { Scale = 0.6 }):Play()
-		task.wait(0.2)
 		overlay.Visible = false
 		flashFrame.Visible = false
 		hiding = false

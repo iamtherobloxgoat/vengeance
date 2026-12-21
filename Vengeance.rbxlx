@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX00000024"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX00000025"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX00000023"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX00000026"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float></Properties></Item><Item class="ReplicatedFirst" referent="RBX00000027"><Properties><string name="Name">ReplicatedFirst</string></Properties><Item class="LocalScript" referent="RBX00000025"><Properties><string name="Name">LoadingScreen</string><ProtectedString name="Source"><![CDATA[-- LoadingScreen (LocalScript in ReplicatedFirst)
 -- Covers the screen while the game loads and until your own avatar has spawned,
 -- so you never see the default body or a half-built lobby.
 
@@ -97,7 +97,7 @@ TweenService:Create(ring, TweenInfo.new(0.5), { Transparency = 1 }):Play()
 task.wait(0.55)
 spin:Disconnect()
 gui:Destroy()
-]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX00000026"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">FxTextureIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/upload_swords.py: the Decal ID of each effect texture (store/fx).
+]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX00000028"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">FxTextureIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/upload_swords.py: the Decal ID of each effect texture (store/fx).
 -- The server turns these into image IDs at start-up (SwordMeshLoader).
 return {
 	["bolt"] = 105863410709113,
@@ -439,6 +439,14 @@ end
 for _, crate in ipairs(Config.Crates) do
 	crate.ProductId = StoreIds["Crate3_" .. crate.Id] or 0
 end
+
+-- Donations (lobby board): each amount is a Robux developer product ----------------------------
+Config.Donations = {}
+for _, amount in ipairs({ 100, 250, 400, 550, 700, 1000, 2000, 3500, 5000, 10000 }) do
+	table.insert(Config.Donations, { Robux = amount, ProductId = StoreIds["Donate" .. amount] or 0 })
+end
+-- starting totals on the Most Donated board (username = Robux)
+Config.DonationSeeds = { ["1w9ie"] = 3200 }
 
 -- Admins ----------------------------------------------------------------------------------------
 Config.Admins = { Usernames = { "abitenvy" }, UserIds = {}, GroupRank = 255 }
@@ -1333,7 +1341,7 @@ function SwordModel.uprightCFrame(center, grip, tilt, def)
 end
 
 return SwordModel
-]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000027"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000015"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
+]]></ProtectedString></Properties></Item></Item><Item class="ServerScriptService" referent="RBX00000029"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000016"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- GameServer (Script in ServerScriptService)
 -- Starts Vengeance: builds the lobby, makes the remotes, forces R6 and wires every module.
 
 local Players = game:GetService("Players")
@@ -1352,6 +1360,10 @@ local Trading = require(script:WaitForChild("Trading"))
 local Leaderboards = require(script:WaitForChild("Leaderboards"))
 local AdminCommands = require(script:WaitForChild("AdminCommands"))
 local SwordMeshLoader = require(script:WaitForChild("SwordMeshLoader"))
+local Purchases = require(script:WaitForChild("Purchases"))
+
+-- Robux purchases are hooked up first, before anything that can take a while
+Purchases.init()
 
 Players.CharacterAutoLoads = false
 Players.RespawnTime = Config.RespawnTime
@@ -1496,7 +1508,9 @@ end)
 R.OpenCrate.OnServerInvoke = function(player, crateId)
 	return Crates.open(player, crateId)
 end
-Crates.init(R)
+Crates.init(R, Purchases)
+Purchases.initDonations(R)
+Purchases.ready()
 
 R.GetProfile.OnServerInvoke = function(_player, target)
 	if typeof(target) ~= "Instance" or not target:IsA("Player") then
@@ -1891,52 +1905,25 @@ function Crates.open(player, crateId)
 	return { ok = true, results = results }
 end
 
--- BUY 3 with Robux (Developer Products). Called from ProcessReceipt.
-local MarketplaceService = game:GetService("MarketplaceService")
-local Players = game:GetService("Players")
-
-function Crates.init(R)
-	MarketplaceService.ProcessReceipt = function(info)
-		local player = Players:GetPlayerByUserId(info.PlayerId)
-		local d = player and Data.get(player)
-		if not d then
-			return Enum.ProductPurchaseDecision.NotProcessedYet -- try again when they're back
-		end
-		-- never grant the same purchase twice
-		d.Receipts = d.Receipts or {}
-		if table.find(d.Receipts, info.PurchaseId) then
-			return Enum.ProductPurchaseDecision.PurchaseGranted
-		end
+-- BUY 3 with Robux and coin packs (Developer Products), handled through Purchases.
+function Crates.init(R, Purchases)
+	Purchases.addHandler(function(player, productId)
 		for _, pack in ipairs(Config.CoinPacks) do
-			if pack.ProductId ~= 0 and pack.ProductId == info.ProductId then
+			if pack.ProductId ~= 0 and pack.ProductId == productId then
 				Data.addCoins(player, pack.Coins)
-				table.insert(d.Receipts, info.PurchaseId)
-				while #d.Receipts > 50 do
-					table.remove(d.Receipts, 1)
-				end
-				Data.save(player)
 				R.CoinsBought:FireClient(player, pack.Coins)
-				return Enum.ProductPurchaseDecision.PurchaseGranted
+				return true
 			end
 		end
-		local crate
 		for _, c in ipairs(Config.Crates) do
-			if c.ProductId ~= 0 and c.ProductId == info.ProductId then
-				crate = c
+			if c.ProductId ~= 0 and c.ProductId == productId then
+				local results = roll(player, c, 3)
+				R.CrateResult:FireClient(player, c.Id, results)
+				return true
 			end
 		end
-		if not crate then
-			return Enum.ProductPurchaseDecision.NotProcessedYet
-		end
-		local results = roll(player, crate, 3)
-		table.insert(d.Receipts, info.PurchaseId)
-		while #d.Receipts > 50 do
-			table.remove(d.Receipts, 1)
-		end
-		Data.save(player)
-		R.CrateResult:FireClient(player, crate.Id, results)
-		return Enum.ProductPurchaseDecision.PurchaseGranted
-	end
+		return false
+	end)
 end
 
 return Crates
@@ -1960,7 +1947,7 @@ local boards = {}
 do
 	local ok, err = pcall(function()
 		store = DataStoreService:GetDataStore(Config.DataStoreName)
-		for _, stat in ipairs({ "Wins", "Kills", "Time" }) do
+		for _, stat in ipairs({ "Wins", "Kills", "Time", "Donated" }) do
 			boards[stat] = DataStoreService:GetOrderedDataStore(Config.DataStoreName .. "_" .. stat)
 		end
 	end)
@@ -1970,6 +1957,7 @@ do
 	end
 end
 Data.Boards = boards
+Data.SeedByUserId = {} -- filled at start-up from Config.DonationSeeds
 
 local profiles = {}
 local loaded = {}
@@ -2044,10 +2032,24 @@ function Data.load(player)
 	if not player.Parent then
 		return
 	end
+	local seed = Data.SeedByUserId[player.UserId]
+	if seed and (d.Donated or 0) < seed then
+		d.Donated = seed
+	end
 	profiles[player] = d
 	loaded[player] = true
 	canSave[player] = ok and store ~= nil and player.UserId > 0
 	mirror(player)
+end
+
+-- Robux donated (for the Most Donated board)
+function Data.addDonation(player, robux)
+	local d = profiles[player]
+	if not d then
+		return
+	end
+	d.Donated = (d.Donated or 0) + robux
+	player:SetAttribute("Donated", d.Donated)
 end
 
 function Data.get(player)
@@ -2316,7 +2318,7 @@ end
 
 return KillFx
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Leaderboards (ModuleScript under GameServer)
--- Fills the three lobby boards (top WINS, TIME, KILLS) from OrderedDataStores every minute.
+-- Fills the lobby boards (top WINS, TIME, KILLS and MOST DONATED) from OrderedDataStores every minute.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -2347,7 +2349,11 @@ local function fmt(stat, v)
 		return if h > 0 then string.format("%dh %dm", h, m) else string.format("%dm", m)
 	end
 	local str = tostring(v)
-	return (str:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+	str = (str:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+	if stat == "Donated" then
+		return "R$ " .. str
+	end
+	return str
 end
 
 local function refresh()
@@ -2477,12 +2483,19 @@ function Lobby.setBoard(stat, entries)
 	end
 end
 
-local function board(pos, stat, title, color)
-	local slab = Color3.fromRGB(20, 21, 26)
-	local p = part({ Name = stat .. "Board", Size = Vector3.new(13, 18, 0.5), CFrame = CFrame.new(pos + Vector3.new(0, 11, 0)), Color = slab, Material = Enum.Material.SmoothPlastic })
-	part({ Name = "Accent", Size = Vector3.new(13, 0.25, 0.55), CFrame = CFrame.new(pos + Vector3.new(0, 20.1, 0)), Color = color, Material = Enum.Material.Neon })
-	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = CFrame.new(pos + Vector3.new(-4.5, 1, 0)), Color = slab })
-	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = CFrame.new(pos + Vector3.new(4.5, 1, 0)), Color = slab })
+-- the slab every board is drawn on (rot turns it; 0 faces +Z)
+local function slab(pos, name, color, rot)
+	local dark = Color3.fromRGB(20, 21, 26)
+	local base = CFrame.new(pos) * CFrame.Angles(0, rot or 0, 0)
+	local p = part({ Name = name, Size = Vector3.new(13, 18, 0.5), CFrame = base * CFrame.new(0, 11, 0), Color = dark, Material = Enum.Material.SmoothPlastic })
+	part({ Name = "Accent", Size = Vector3.new(13, 0.25, 0.55), CFrame = base * CFrame.new(0, 20.1, 0), Color = color, Material = Enum.Material.Neon })
+	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = base * CFrame.new(-4.5, 1, 0), Color = dark })
+	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = base * CFrame.new(4.5, 1, 0), Color = dark })
+	return p
+end
+
+local function board(pos, stat, title, color, rot)
+	local p = slab(pos, stat .. "Board", color, rot)
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Back
 	sg.CanvasSize = Vector2.new(390, 540)
@@ -2502,7 +2515,7 @@ local function board(pos, stat, title, color)
 		return l
 	end
 	text(sg, title, { Size = UDim2.new(1, -40, 0, 44), Position = UDim2.new(0, 20, 0, 18), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Left })
-	text(sg, "Top 10 · all time", { Size = UDim2.new(1, -40, 0, 20), Position = UDim2.new(0, 20, 0, 62), Font = Enum.Font.BuilderSansMedium, TextColor3 = Color3.fromRGB(141, 146, 158), TextXAlignment = Enum.TextXAlignment.Left })
+	text(sg, if stat == "Donated" then "Top 10 · thank you!" else "Top 10 · all time", { Size = UDim2.new(1, -40, 0, 20), Position = UDim2.new(0, 20, 0, 62), Font = Enum.Font.BuilderSansMedium, TextColor3 = Color3.fromRGB(141, 146, 158), TextXAlignment = Enum.TextXAlignment.Left })
 	local rows = {}
 	for i = 1, 10 do
 		local r = Instance.new("Frame")
@@ -2677,6 +2690,13 @@ function Lobby.build()
 		board(Vector3.new(-15, 0.2, -46), "Wins", "Wins", Color3.fromRGB(242, 192, 78))
 		board(Vector3.new(0, 0.2, -46), "Time", "Time played", Color3.fromRGB(92, 140, 255))
 		board(Vector3.new(15, 0.2, -46), "Kills", "Kills", Color3.fromRGB(226, 52, 74))
+	end)
+
+	-- donations in the front-left corner: a board of Robux amounts and the Most Donated list
+	guard("donations", function()
+		local donate = slab(Vector3.new(-34, 0.2, 49), "DonateBoard", Color3.fromRGB(255, 120, 200), math.pi)
+		donate:SetAttribute("DonateBoard", true)
+		board(Vector3.new(-19, 0.2, 49), "Donated", "Most donated", Color3.fromRGB(255, 120, 200), math.pi)
 	end)
 
 	guard("crates", function()
@@ -3938,7 +3958,117 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Passes
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">Purchases</string><ProtectedString name="Source"><![CDATA[-- Purchases (ModuleScript under GameServer)
+-- The one place Robux developer products are handled (coin packs, 3x crates, donations).
+-- It's hooked up the moment the server starts, so a purchase is never left "pending"
+-- (a pending purchase stops the player buying that same item again).
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+local Data = require(script.Parent:WaitForChild("Data"))
+
+local Purchases = {}
+
+local handlers = {} -- functions(player, productId) -> true when they handled it
+local ready = false
+
+function Purchases.addHandler(fn)
+	table.insert(handlers, fn)
+end
+
+-- call once every module has added its handler
+function Purchases.ready()
+	ready = true
+end
+
+local function remember(d, id)
+	d.Receipts = d.Receipts or {}
+	table.insert(d.Receipts, id)
+	while #d.Receipts > 100 do
+		table.remove(d.Receipts, 1)
+	end
+end
+
+function Purchases.init()
+	MarketplaceService.ProcessReceipt = function(info)
+		-- wait (briefly) for the rest of the server to finish starting
+		local t0 = os.clock()
+		while not ready and os.clock() - t0 < 15 do
+			task.wait(0.2)
+		end
+		local player = Players:GetPlayerByUserId(info.PlayerId)
+		if not player then
+			return Enum.ProductPurchaseDecision.NotProcessedYet -- granted next time they join
+		end
+		local d = Data.get(player)
+		local t1 = os.clock()
+		while not d and player.Parent and os.clock() - t1 < 15 do
+			task.wait(0.25)
+			d = Data.get(player)
+		end
+		if not d then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		d.Receipts = d.Receipts or {}
+		if table.find(d.Receipts, info.PurchaseId) then
+			return Enum.ProductPurchaseDecision.PurchaseGranted -- already given
+		end
+		for _, fn in ipairs(handlers) do
+			local ok, handled = pcall(fn, player, info.ProductId)
+			if not ok then
+				warn("[Purchases] " .. tostring(handled))
+				return Enum.ProductPurchaseDecision.NotProcessedYet
+			end
+			if handled then
+				remember(d, info.PurchaseId)
+				Data.save(player)
+				return Enum.ProductPurchaseDecision.PurchaseGranted
+			end
+		end
+		warn("[Purchases] Unknown product " .. tostring(info.ProductId))
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+end
+
+-- donations ---------------------------------------------------------------------------------
+function Purchases.initDonations(R)
+	Purchases.addHandler(function(player, productId)
+		for _, don in ipairs(Config.Donations) do
+			if don.ProductId ~= 0 and don.ProductId == productId then
+				Data.addDonation(player, don.Robux)
+				R.Notify:FireClient(player, "Thank you for donating R$ " .. don.Robux .. "!", Color3.fromRGB(255, 120, 200))
+				R.Announce:FireAllClients(player.DisplayName .. " just donated R$ " .. don.Robux .. "!")
+				return true
+			end
+		end
+		return false
+	end)
+	-- starting totals for the Most Donated board
+	task.spawn(function()
+		for name, amount in pairs(Config.DonationSeeds or {}) do
+			local ok, id = pcall(function()
+				return Players:GetUserIdFromNameAsync(name)
+			end)
+			if ok and id then
+				Data.SeedByUserId[id] = amount
+				local board = Data.Boards.Donated
+				if board then
+					pcall(function()
+						board:UpdateAsync(tostring(id), function(old)
+							return math.max(old or 0, amount)
+						end)
+					end)
+				end
+			end
+		end
+	end)
+end
+
+return Purchases
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">Round</string><ProtectedString name="Source"><![CDATA[-- Round (ModuleScript under GameServer)
 -- The game loop:  Waiting (not enough players) -> Voting (mode + map) -> "X Starting In"
 --   -> teleport to the map -> 10 s Grace Period (no damage, grab coins) -> Fighting -> winner -> back to lobby.
 -- Modes: Forced To Fight (FFA + a storm that 1-taps you), Teams (Red/Blue), FFA, Duos (teams of 2).
@@ -4774,7 +4904,7 @@ end
 
 local _ = Debris
 return Round
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">SwordMeshLoader</string><ProtectedString name="Source"><![CDATA[-- SwordMeshLoader (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">SwordMeshLoader</string><ProtectedString name="Source"><![CDATA[-- SwordMeshLoader (ModuleScript under GameServer)
 -- Loads the uploaded 3D sword models (ids in SwordMeshIds) when the server starts, lines each
 -- part up with the hand using SwordMeshInfo (where every part should sit), and keeps them in
 -- ReplicatedStorage.SwordMeshes/<SwordId> so SwordModel can clone them on the server and clients.
@@ -4988,7 +5118,7 @@ function Loader.load(timeout)
 end
 
 return Loader
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Swords</string><ProtectedString name="Source"><![CDATA[-- Swords (ModuleScript under GameServer)
 -- Builds the sword Tool and runs classic Roblox sword combat on the server:
 -- click = slash (10), click twice fast = lunge (30, small hop, blade points forward).
 -- Every sword fights the same; only the look and kill effect change.
@@ -5271,7 +5401,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 return Swords
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Trading</string><ProtectedString name="Source"><![CDATA[-- Trading (ModuleScript under GameServer)
 -- Send a trade request from a player's profile -> they accept -> both add swords ->
 -- both press READY -> 3 second countdown -> swords swap. Any change resets READY.
 -- Only works in the lobby. The Classic Sword can't be traded.
@@ -5464,7 +5594,7 @@ function Trading.init(remotes)
 end
 
 return Trading
-]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000029"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000028"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX00000022"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX0000002B"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX0000002A"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX00000024"><Properties><string name="Name">ClientMain</string><ProtectedString name="Source"><![CDATA[-- ClientMain (LocalScript in StarterPlayer > StarterPlayerScripts)
 -- HUD: round status, INVENTORY / CRATES / SHOP buttons, money, player list, kill feed,
 -- voting, announcements, damage numbers, spectating, the mobile LUNGE button,
 -- spinning crate swords and coins, teammate outlines and VIP / ADMIN chat tags.
@@ -5497,6 +5627,16 @@ for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "Trad
 	remotes[name] = folder:WaitForChild(name)
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")
+
+-- the lobby donation board's buttons
+task.spawn(function()
+	local ok, err = pcall(function()
+		require(script:WaitForChild("DonateBoard")).build()
+	end)
+	if not ok then
+		warn("[DonateBoard] " .. tostring(err))
+	end
+end)
 
 -- sword kill effects play on this device
 task.spawn(function()
@@ -6010,7 +6150,7 @@ end
 task.delay(2, function()
 	toast("Welcome to " .. Config.GameName .. "! Open crates with coins and win rounds.", Ui.Colors.Gold)
 end)
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">AdminPanel</string><ProtectedString name="Source"><![CDATA[-- AdminPanel (ModuleScript under ClientMain)
 -- Only shown to admins. The server checks every command again.
 
 local Players = game:GetService("Players")
@@ -6104,7 +6244,7 @@ function AdminPanel.build(gui, remotes)
 end
 
 return AdminPanel
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">CrateUi</string><ProtectedString name="Source"><![CDATA[-- CrateUi (ModuleScript under ClientMain)
 -- Walk onto a crate's stage in the lobby and its card appears: the 5 swords inside with their
 -- pictures and chances (Legendary and Godly show "???" until you own them), and two buttons:
 -- Open 1 (coins, key E) and Open 3 (Robux, key Q). Opening shakes the screen and pops up your
@@ -6240,14 +6380,14 @@ function CrateUi.build(gui, remotes, notify)
 
 	function CrateUi.refreshToggle() end
 
-	-- result pop-up: shown after the screen shake, closes itself after 2 seconds -----------------
+	-- opening: the crate's name shakes in faster and faster pulses, then the sword card(s) appear --
 	local hiding = false
-	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(0, 520, 0, 290), BackgroundTransparency = 1, Visible = false, ZIndex = 30, Parent = gui })
-	local overlayScale = Ui.make("UIScale", { Scale = 1, Parent = overlay })
-	local stage = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 180), ZIndex = 31, Parent = overlay })
-	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 18), Parent = stage })
-	local resultTitle = chunky(overlay, "", { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 186), ZIndex = 32, Stroke = 3 })
-	local resultSub = chunky(overlay, "", { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 230), Font = ROUND, ZIndex = 32, Stroke = 2 })
+	local NAVY = Color3.fromRGB(26, 32, 74)
+	local charge = chunky(gui, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(0, 520, 0, 64), ZIndex = 32, Stroke = 4, Visible = false })
+	local chargeScale = Ui.make("UIScale", { Scale = 1, Parent = charge })
+	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.new(0, 560, 0, 270), BackgroundTransparency = 1, Visible = false, ZIndex = 30, Parent = gui })
+	local stage = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 31, Parent = overlay })
+	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 14), Parent = stage })
 	local flashFrame = Ui.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 29, Visible = false, Parent = gui })
 
 	local function lift(t, z)
@@ -6350,16 +6490,39 @@ function CrateUi.build(gui, remotes, notify)
 		end)
 	end
 
+	-- one sword card, same look as the crate pop-up: navy, thick rarity border, sword, name, rarity tag
+	local function resultCard(d, w)
+		local rc = Config.Rarities[d.Rarity].Color
+		local cardF = Ui.make("Frame", { BackgroundColor3 = NAVY, BackgroundTransparency = 0.15, Size = UDim2.new(0, w, 0, w + 74), ZIndex = 31, Parent = stage })
+		Ui.corner(cardF, 18)
+		Ui.make("UIStroke", { Color = rc, Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = cardF })
+		local t = Icons.sword(cardF, d, UDim2.new(1, -16, 0, w - 16), UDim2.new(0, 8, 0, 8))
+		t.BackgroundTransparency = 1
+		for _, c in ipairs(t:GetChildren()) do
+			if c:IsA("UIStroke") or (c:IsA("Frame") and not c:IsA("ViewportFrame")) then
+				c:Destroy()
+			end
+		end
+		lift(t, 32)
+		chunky(cardF, d.Name, { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.new(0, 8, 0, w - 4), ZIndex = 33, Stroke = 2 })
+		local tag = Ui.make("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, w + 30), Size = UDim2.new(0, 104, 0, 24), BackgroundColor3 = rc, Text = string.upper(d.Rarity), TextColor3 = Color3.new(1, 1, 1), Font = ROUND, TextScaled = true, ZIndex = 33, Parent = cardF })
+		Ui.corner(tag, 12)
+		Ui.make("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3), Parent = tag })
+		Ui.make("UIStroke", { Color = Color3.fromRGB(10, 12, 30), Thickness = 1.5, Parent = tag })
+		local sc = Ui.make("UIScale", { Scale = 0.85, Parent = cardF })
+		TweenService:Create(sc, TweenInfo.new(0.22, Enum.EasingStyle.Quad), { Scale = 1 }):Play()
+		return cardF
+	end
+
 	local function reveal(crate, res)
 		busy = true
 		hiding = true
-		root.Visible = false -- the crate pop-up goes away while you see your sword
+		root.Visible = false -- the crate pop-up goes away while it opens
 		for _, c in ipairs(stage:GetChildren()) do
 			if c:IsA("GuiObject") then
 				c:Destroy()
 			end
 		end
-		-- best rarity decides how hard it shakes and the flash colour
 		local best = Config.getSword(res.results[1].sword)
 		for _, r in ipairs(res.results) do
 			local d = Config.getSword(r.sword)
@@ -6369,53 +6532,45 @@ function CrateUi.build(gui, remotes, notify)
 		end
 		local order = Config.Rarities[best.Rarity].Order
 		local rc = Config.Rarities[best.Rarity].Color
-		shakeScreen(0.6 + order * 0.35, 0.45 + order * 0.08)
-		flashFrame.BackgroundColor3 = rc:Lerp(Color3.new(1, 1, 1), 0.4)
-		flashFrame.BackgroundTransparency = if order >= 4 then 0.15 else 0.45
+
+		-- build-up: pulses that get closer together and shake a bit harder each time
+		charge.Text = string.upper(crate.Name)
+		charge.TextColor3 = crate.Color
+		charge.Visible = true
+		chargeScale.Scale = 1
+		local pulses = { 0, 0.55, 1.0, 1.36, 1.64, 1.86, 2.04, 2.18 }
+		local t0 = os.clock()
+		for i, at in ipairs(pulses) do
+			local wait = at - (os.clock() - t0)
+			if wait > 0 then
+				task.wait(wait)
+			end
+			local k = i / #pulses
+			shakeScreen(0.35 + k * 1.1, 0.18)
+			chargeScale.Scale = 1.1 + k * 0.12
+			TweenService:Create(chargeScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Scale = 1 + k * 0.08 }):Play()
+			charge.Rotation = (if i % 2 == 0 then 1 else -1) * (2 + k * 4)
+		end
+		task.wait(0.22)
+		charge.Visible = false
+		charge.Rotation = 0
+
+		-- the hit: flash in the rarity colour and a big shake, then the card(s)
+		shakeScreen(1.2 + order * 0.35, 0.5 + order * 0.08)
+		flashFrame.BackgroundColor3 = rc:Lerp(Color3.new(1, 1, 1), 0.35)
+		flashFrame.BackgroundTransparency = if order >= 4 then 0.1 else 0.4
 		flashFrame.Visible = true
-		TweenService:Create(flashFrame, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
-		task.wait(0.35)
-		-- the sword(s) pop in
-		for _, r in ipairs(res.results) do
-			local d = Config.getSword(r.sword)
-			local cell = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, if #res.results == 1 then 190 else 140, 0, 170), ZIndex = 31, Parent = stage })
-			local glow = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.15, 1.15), BackgroundColor3 = Config.Rarities[d.Rarity].Color, BackgroundTransparency = 0.7, ZIndex = 31, Parent = cell })
-			Ui.corner(glow, 200)
-			local t = Icons.sword(cell, d, UDim2.fromScale(1, 1), UDim2.new())
-			t.BackgroundTransparency = 1
-			for _, c in ipairs(t:GetChildren()) do
-				if c:IsA("UIStroke") or (c:IsA("Frame") and not c:IsA("ViewportFrame")) then
-					c:Destroy()
-				end
-			end
-			lift(t, 32)
-			local sc = Ui.make("UIScale", { Scale = 0.1, Parent = cell })
-			TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-			if #res.results > 1 then
-				task.wait(0.15)
-			end
-		end
-		if #res.results == 1 then
-			resultTitle.Text = best.Name
-			resultTitle.TextColor3 = rc
-			resultSub.Text = best.Rarity .. "  ·  " .. (best.KillName or "")
-		else
-			local names = {}
-			for _, r in ipairs(res.results) do
-				table.insert(names, Config.getSword(r.sword).Name)
-			end
-			resultTitle.Text = table.concat(names, "  ·  ")
-			resultTitle.TextColor3 = Color3.new(1, 1, 1)
-			resultSub.Text = "Best: " .. best.Name .. " (" .. best.Rarity .. ")"
-		end
-		resultSub.TextColor3 = rc
-		overlayScale.Scale = 0.6
+		TweenService:Create(flashFrame, TweenInfo.new(0.6), { BackgroundTransparency = 1 }):Play()
 		overlay.Visible = true
-		TweenService:Create(overlayScale, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		local w = if #res.results == 1 then 190 else 150
+		for _, r in ipairs(res.results) do
+			resultCard(Config.getSword(r.sword), w)
+			if #res.results > 1 then
+				task.wait(0.18)
+			end
+		end
 		-- auto-claim after 2 seconds, then the crate pop-up comes back
 		task.wait(2)
-		TweenService:Create(overlayScale, TweenInfo.new(0.2), { Scale = 0.6 }):Play()
-		task.wait(0.2)
 		overlay.Visible = false
 		flashFrame.Visible = false
 		hiding = false
@@ -6517,7 +6672,123 @@ function CrateUi.build(gui, remotes, notify)
 end
 
 return CrateUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">DonateBoard</string><ProtectedString name="Source"><![CDATA[-- DonateBoard (ModuleScript under ClientMain)
+-- The lobby's DONATE board: a grid of Robux amounts you can tap to donate. The board part is built by
+-- the server (Lobby); the buttons live here so they can be pressed (a SurfaceGui in PlayerGui).
+
+local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
+
+local DonateBoard = {}
+
+local PINK = Color3.fromRGB(255, 120, 200)
+local TEXT = Color3.fromRGB(238, 239, 242)
+local DIM = Color3.fromRGB(141, 146, 158)
+
+local function commas(n)
+	local s = tostring(n)
+	return (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
+
+local function findBoard()
+	for _ = 1, 120 do
+		for _, d in ipairs(workspace:GetDescendants()) do
+			if d:IsA("BasePart") and d.Name == "DonateBoard" then
+				return d
+			end
+		end
+		task.wait(0.5)
+	end
+	return nil
+end
+
+function DonateBoard.build()
+	local player = Players.LocalPlayer
+	local boardPart = findBoard()
+	if not boardPart then
+		return
+	end
+	local sg = Instance.new("SurfaceGui")
+	sg.Name = "DonateBoard"
+	sg.Adornee = boardPart
+	sg.Face = Enum.NormalId.Back
+	sg.CanvasSize = Vector2.new(390, 540)
+	sg.LightInfluence = 0
+	sg.ResetOnSpawn = false
+	sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	sg.Parent = player:WaitForChild("PlayerGui")
+
+	local function label(parent, text, props)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Text = text
+		l.TextScaled = true
+		l.Font = Enum.Font.BuilderSansBold
+		l.TextColor3 = TEXT
+		for k, v in pairs(props) do
+			(l :: any)[k] = v
+		end
+		l.Parent = parent
+		return l
+	end
+	label(sg, "Donate", { Size = UDim2.new(1, -40, 0, 44), Position = UDim2.new(0, 20, 0, 18), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Left })
+	label(sg, "Tap an amount to support the game", { Size = UDim2.new(1, -40, 0, 20), Position = UDim2.new(0, 20, 0, 62), Font = Enum.Font.BuilderSansMedium, TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Left })
+
+	local grid = Instance.new("Frame")
+	grid.BackgroundTransparency = 1
+	grid.Position = UDim2.new(0, 16, 0, 98)
+	grid.Size = UDim2.new(1, -32, 1, -114)
+	grid.Parent = sg
+	local layout = Instance.new("UIGridLayout")
+	layout.CellSize = UDim2.new(0.5, -6, 0, 78)
+	layout.CellPadding = UDim2.new(0, 12, 0, 8)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = grid
+
+	for i, don in ipairs(Config.Donations) do
+		local b = Instance.new("TextButton")
+		b.Text = ""
+		b.AutoButtonColor = false
+		b.LayoutOrder = i
+		b.BackgroundColor3 = Color3.new(1, 1, 1)
+		b.BackgroundTransparency = 0.94
+		b.Parent = grid
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, 10)
+		c.Parent = b
+		local st = Instance.new("UIStroke")
+		st.Color = PINK
+		st.Transparency = 0.55
+		st.Thickness = 1.5
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Parent = b
+		label(b, "R$ " .. commas(don.Robux), { Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 0, 12), Font = Enum.Font.BuilderSansExtraBold, TextColor3 = if don.ProductId ~= 0 then TEXT else DIM })
+		label(b, if don.ProductId ~= 0 then "Donate" else "Coming soon", { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 48), Font = Enum.Font.BuilderSansMedium, TextColor3 = if don.ProductId ~= 0 then PINK else DIM })
+		local sc = Instance.new("UIScale")
+		sc.Parent = b
+		b.MouseButton1Down:Connect(function()
+			TweenService:Create(sc, TweenInfo.new(0.05), { Scale = 0.95 }):Play()
+		end)
+		b.MouseButton1Up:Connect(function()
+			TweenService:Create(sc, TweenInfo.new(0.1), { Scale = 1 }):Play()
+		end)
+		b.MouseLeave:Connect(function()
+			TweenService:Create(sc, TweenInfo.new(0.1), { Scale = 1 }):Play()
+		end)
+		b.Activated:Connect(function()
+			if don.ProductId ~= 0 then
+				MarketplaceService:PromptProductPurchase(player, don.ProductId)
+			end
+		end)
+	end
+end
+
+return DonateBoard
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">Glyphs</string><ProtectedString name="Source"><![CDATA[-- Glyphs (ModuleScript under ClientMain)
 -- Simple white icons drawn with frames, so the buttons look clean on every device (no emojis).
 -- Each function draws into a square container and returns it.
 
@@ -6646,7 +6917,7 @@ function Glyphs.crown(parent, size, color)
 end
 
 return Glyphs
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">Icons</string><ProtectedString name="Source"><![CDATA[-- Icons (ModuleScript under ClientMain)
 -- Sword cards drawn with frames (cheap on phones): a tilted sword in its colours on a rarity tile.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -6743,7 +7014,7 @@ function Icons.sortItems(items)
 end
 
 return Icons
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001C"><Properties><string name="Name">Inventory</string><ProtectedString name="Source"><![CDATA[-- Inventory (ModuleScript under ClientMain)
 -- Your swords: tap one to see its level, coins per kill and kill effect, then EQUIP it.
 
 local Players = game:GetService("Players")
@@ -6874,7 +7145,7 @@ function Inventory.build(gui, remotes)
 end
 
 return Inventory
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001D"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under ClientMain)
 -- Plays sword kill effects on this device (smooth, nothing sent back to the server).
 -- Every sword has its own kill: def.Kill = { "RecipeName" } in SwordConfig (see RECIPES at the
 -- bottom). Godlies summon something (an angel archer, a giant sword, a demon hand...), legendaries
@@ -8769,7 +9040,7 @@ end
 KillFx.Recipes = R
 
 return KillFx
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001C"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001E"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)
 -- Top-right list of everyone in the server with kills and wins.
 -- Tap a name to see their stats and inventory, and to send them a trade.
 
@@ -8911,7 +9182,7 @@ function PlayerList.build(gui, remotes)
 end
 
 return PlayerList
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001D"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001F"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings (ModuleScript under ClientMain)
 -- The gear button in the top bar: AFK, screen shake, kill effects, sword auras, damage numbers and
 -- game volume. Saved with your profile (the server keeps them as Set_<name> attributes on you).
 
@@ -9089,7 +9360,7 @@ function Settings.build(gui, remotes, toast)
 end
 
 return Settings
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001E"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000020"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop (ModuleScript under ClientMain)
 -- Two tabs: game passes and coin packs (Robux). Icons come from the products themselves.
 
 local Players = game:GetService("Players")
@@ -9233,7 +9504,7 @@ function Shop.build(gui)
 end
 
 return Shop
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001F"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000021"><Properties><string name="Name">TradeUi</string><ProtectedString name="Source"><![CDATA[-- TradeUi (ModuleScript under ClientMain)
 -- Incoming trade requests and the trade window: tap your swords to offer them,
 -- tap an offered sword to take it back, both press READY, and after 3 seconds they swap.
 
@@ -9397,7 +9668,7 @@ function TradeUi.build(gui, remotes, notify)
 end
 
 return TradeUi
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000020"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000022"><Properties><string name="Name">Ui</string><ProtectedString name="Source"><![CDATA[-- Ui (ModuleScript under ClientMain)
 -- Small helpers so every screen looks the same: graphite panels, thin borders, one accent colour.
 
 local TweenService = game:GetService("TweenService")
@@ -9612,7 +9883,7 @@ function Ui.toggle(frame)
 end
 
 return Ui
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000021"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000023"><Properties><string name="Name">VotePanel</string><ProtectedString name="Source"><![CDATA[-- VotePanel (ModuleScript under ClientMain)
 -- Pops up while the server is voting: pick a game mode and one of three maps.
 
 local Players = game:GetService("Players")

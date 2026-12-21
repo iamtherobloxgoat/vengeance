@@ -18,7 +18,7 @@ local boards = {}
 do
 	local ok, err = pcall(function()
 		store = DataStoreService:GetDataStore(Config.DataStoreName)
-		for _, stat in ipairs({ "Wins", "Kills", "Time" }) do
+		for _, stat in ipairs({ "Wins", "Kills", "Time", "Donated" }) do
 			boards[stat] = DataStoreService:GetOrderedDataStore(Config.DataStoreName .. "_" .. stat)
 		end
 	end)
@@ -28,6 +28,7 @@ do
 	end
 end
 Data.Boards = boards
+Data.SeedByUserId = {} -- filled at start-up from Config.DonationSeeds
 
 local profiles = {}
 local loaded = {}
@@ -102,10 +103,24 @@ function Data.load(player)
 	if not player.Parent then
 		return
 	end
+	local seed = Data.SeedByUserId[player.UserId]
+	if seed and (d.Donated or 0) < seed then
+		d.Donated = seed
+	end
 	profiles[player] = d
 	loaded[player] = true
 	canSave[player] = ok and store ~= nil and player.UserId > 0
 	mirror(player)
+end
+
+-- Robux donated (for the Most Donated board)
+function Data.addDonation(player, robux)
+	local d = profiles[player]
+	if not d then
+		return
+	end
+	d.Donated = (d.Donated or 0) + robux
+	player:SetAttribute("Donated", d.Donated)
 end
 
 function Data.get(player)

@@ -32,6 +32,16 @@ for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "Trad
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")
 
+-- the lobby donation board's buttons
+task.spawn(function()
+	local ok, err = pcall(function()
+		require(script:WaitForChild("DonateBoard")).build()
+	end)
+	if not ok then
+		warn("[DonateBoard] " .. tostring(err))
+	end
+end)
+
 -- sword kill effects play on this device
 task.spawn(function()
 	local ok, err = pcall(function()

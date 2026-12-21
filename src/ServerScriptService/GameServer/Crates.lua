@@ -73,52 +73,25 @@ function Crates.open(player, crateId)
 	return { ok = true, results = results }
 end
 
--- BUY 3 with Robux (Developer Products). Called from ProcessReceipt.
-local MarketplaceService = game:GetService("MarketplaceService")
-local Players = game:GetService("Players")
-
-function Crates.init(R)
-	MarketplaceService.ProcessReceipt = function(info)
-		local player = Players:GetPlayerByUserId(info.PlayerId)
-		local d = player and Data.get(player)
-		if not d then
-			return Enum.ProductPurchaseDecision.NotProcessedYet -- try again when they're back
-		end
-		-- never grant the same purchase twice
-		d.Receipts = d.Receipts or {}
-		if table.find(d.Receipts, info.PurchaseId) then
-			return Enum.ProductPurchaseDecision.PurchaseGranted
-		end
+-- BUY 3 with Robux and coin packs (Developer Products), handled through Purchases.
+function Crates.init(R, Purchases)
+	Purchases.addHandler(function(player, productId)
 		for _, pack in ipairs(Config.CoinPacks) do
-			if pack.ProductId ~= 0 and pack.ProductId == info.ProductId then
+			if pack.ProductId ~= 0 and pack.ProductId == productId then
 				Data.addCoins(player, pack.Coins)
-				table.insert(d.Receipts, info.PurchaseId)
-				while #d.Receipts > 50 do
-					table.remove(d.Receipts, 1)
-				end
-				Data.save(player)
 				R.CoinsBought:FireClient(player, pack.Coins)
-				return Enum.ProductPurchaseDecision.PurchaseGranted
+				return true
 			end
 		end
-		local crate
 		for _, c in ipairs(Config.Crates) do
-			if c.ProductId ~= 0 and c.ProductId == info.ProductId then
-				crate = c
+			if c.ProductId ~= 0 and c.ProductId == productId then
+				local results = roll(player, c, 3)
+				R.CrateResult:FireClient(player, c.Id, results)
+				return true
 			end
 		end
-		if not crate then
-			return Enum.ProductPurchaseDecision.NotProcessedYet
-		end
-		local results = roll(player, crate, 3)
-		table.insert(d.Receipts, info.PurchaseId)
-		while #d.Receipts > 50 do
-			table.remove(d.Receipts, 1)
-		end
-		Data.save(player)
-		R.CrateResult:FireClient(player, crate.Id, results)
-		return Enum.ProductPurchaseDecision.PurchaseGranted
-	end
+		return false
+	end)
 end
 
 return Crates

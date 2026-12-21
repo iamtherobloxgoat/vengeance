@@ -1,5 +1,5 @@
 -- Leaderboards (ModuleScript under GameServer)
--- Fills the three lobby boards (top WINS, TIME, KILLS) from OrderedDataStores every minute.
+-- Fills the lobby boards (top WINS, TIME, KILLS and MOST DONATED) from OrderedDataStores every minute.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,7 +30,11 @@ local function fmt(stat, v)
 		return if h > 0 then string.format("%dh %dm", h, m) else string.format("%dm", m)
 	end
 	local str = tostring(v)
-	return (str:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+	str = (str:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+	if stat == "Donated" then
+		return "R$ " .. str
+	end
+	return str
 end
 
 local function refresh()

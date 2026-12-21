@@ -96,12 +96,19 @@ function Lobby.setBoard(stat, entries)
 	end
 end
 
-local function board(pos, stat, title, color)
-	local slab = Color3.fromRGB(20, 21, 26)
-	local p = part({ Name = stat .. "Board", Size = Vector3.new(13, 18, 0.5), CFrame = CFrame.new(pos + Vector3.new(0, 11, 0)), Color = slab, Material = Enum.Material.SmoothPlastic })
-	part({ Name = "Accent", Size = Vector3.new(13, 0.25, 0.55), CFrame = CFrame.new(pos + Vector3.new(0, 20.1, 0)), Color = color, Material = Enum.Material.Neon })
-	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = CFrame.new(pos + Vector3.new(-4.5, 1, 0)), Color = slab })
-	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = CFrame.new(pos + Vector3.new(4.5, 1, 0)), Color = slab })
+-- the slab every board is drawn on (rot turns it; 0 faces +Z)
+local function slab(pos, name, color, rot)
+	local dark = Color3.fromRGB(20, 21, 26)
+	local base = CFrame.new(pos) * CFrame.Angles(0, rot or 0, 0)
+	local p = part({ Name = name, Size = Vector3.new(13, 18, 0.5), CFrame = base * CFrame.new(0, 11, 0), Color = dark, Material = Enum.Material.SmoothPlastic })
+	part({ Name = "Accent", Size = Vector3.new(13, 0.25, 0.55), CFrame = base * CFrame.new(0, 20.1, 0), Color = color, Material = Enum.Material.Neon })
+	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = base * CFrame.new(-4.5, 1, 0), Color = dark })
+	part({ Name = "Leg", Size = Vector3.new(0.6, 2, 0.6), CFrame = base * CFrame.new(4.5, 1, 0), Color = dark })
+	return p
+end
+
+local function board(pos, stat, title, color, rot)
+	local p = slab(pos, stat .. "Board", color, rot)
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Back
 	sg.CanvasSize = Vector2.new(390, 540)
@@ -121,7 +128,7 @@ local function board(pos, stat, title, color)
 		return l
 	end
 	text(sg, title, { Size = UDim2.new(1, -40, 0, 44), Position = UDim2.new(0, 20, 0, 18), Font = Enum.Font.BuilderSansExtraBold, TextXAlignment = Enum.TextXAlignment.Left })
-	text(sg, "Top 10 · all time", { Size = UDim2.new(1, -40, 0, 20), Position = UDim2.new(0, 20, 0, 62), Font = Enum.Font.BuilderSansMedium, TextColor3 = Color3.fromRGB(141, 146, 158), TextXAlignment = Enum.TextXAlignment.Left })
+	text(sg, if stat == "Donated" then "Top 10 · thank you!" else "Top 10 · all time", { Size = UDim2.new(1, -40, 0, 20), Position = UDim2.new(0, 20, 0, 62), Font = Enum.Font.BuilderSansMedium, TextColor3 = Color3.fromRGB(141, 146, 158), TextXAlignment = Enum.TextXAlignment.Left })
 	local rows = {}
 	for i = 1, 10 do
 		local r = Instance.new("Frame")
@@ -296,6 +303,13 @@ function Lobby.build()
 		board(Vector3.new(-15, 0.2, -46), "Wins", "Wins", Color3.fromRGB(242, 192, 78))
 		board(Vector3.new(0, 0.2, -46), "Time", "Time played", Color3.fromRGB(92, 140, 255))
 		board(Vector3.new(15, 0.2, -46), "Kills", "Kills", Color3.fromRGB(226, 52, 74))
+	end)
+
+	-- donations in the front-left corner: a board of Robux amounts and the Most Donated list
+	guard("donations", function()
+		local donate = slab(Vector3.new(-34, 0.2, 49), "DonateBoard", Color3.fromRGB(255, 120, 200), math.pi)
+		donate:SetAttribute("DonateBoard", true)
+		board(Vector3.new(-19, 0.2, 49), "Donated", "Most donated", Color3.fromRGB(255, 120, 200), math.pi)
 	end)
 
 	guard("crates", function()

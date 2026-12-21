@@ -13,6 +13,7 @@ local CollectionService = game:GetService("CollectionService")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
+local Tex = require(game:GetService("ReplicatedStorage"):WaitForChild("FxTextures"))
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -137,8 +138,14 @@ function CrateUi.build(gui, remotes, notify)
 	-- opening: the crate's name shakes in faster and faster pulses, then the sword card(s) appear --
 	local hiding = false
 	local NAVY = Color3.fromRGB(26, 32, 74)
-	local charge = chunky(gui, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(0, 520, 0, 64), ZIndex = 32, Stroke = 4, Visible = false })
-	local chargeScale = Ui.make("UIScale", { Scale = 1, Parent = charge })
+	-- a 3D crate in the middle of the screen that shakes, hops and bursts open
+	local crateView = Ui.make("ViewportFrame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.new(0, 340, 0, 340), BackgroundTransparency = 1, Ambient = Color3.fromRGB(150, 150, 160), LightColor = Color3.fromRGB(255, 250, 240), LightDirection = Vector3.new(-0.6, -1, -0.4), ZIndex = 32, Visible = false, Parent = gui })
+	local crateCam = Instance.new("Camera")
+	crateCam.FieldOfView = 34
+	crateCam.CFrame = CFrame.lookAt(Vector3.new(7.5, 6.5, 12), Vector3.new(0, 0.6, 0))
+	crateCam.Parent = crateView
+	crateView.CurrentCamera = crateCam
+	local burst = Ui.make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(0, 10, 0, 10), BackgroundTransparency = 1, Image = Tex.get("glow"), ImageTransparency = 1, ZIndex = 31, Parent = gui })
 	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.new(0, 560, 0, 270), BackgroundTransparency = 1, Visible = false, ZIndex = 30, Parent = gui })
 	local stage = Ui.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 31, Parent = overlay })
 	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 14), Parent = stage })
@@ -287,27 +294,108 @@ function CrateUi.build(gui, remotes, notify)
 		local order = Config.Rarities[best.Rarity].Order
 		local rc = Config.Rarities[best.Rarity].Color
 
-		-- build-up: pulses that get closer together and shake a bit harder each time
-		charge.Text = string.upper(crate.Name)
-		charge.TextColor3 = crate.Color
-		charge.Visible = true
-		chargeScale.Scale = 1
-		local pulses = { 0, 0.55, 1.0, 1.36, 1.64, 1.86, 2.04, 2.18 }
-		local t0 = os.clock()
-		for i, at in ipairs(pulses) do
-			local wait = at - (os.clock() - t0)
-			if wait > 0 then
-				task.wait(wait)
-			end
-			local k = i / #pulses
-			shakeScreen(0.35 + k * 1.1, 0.18)
-			chargeScale.Scale = 1.1 + k * 0.12
-			TweenService:Create(chargeScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Scale = 1 + k * 0.08 }):Play()
-			charge.Rotation = (if i % 2 == 0 then 1 else -1) * (2 + k * 4)
+		-- build-up: the crate wobbles and hops, harder and faster, then the lid blows off
+		crateView:ClearAllChildren()
+		crateCam.Parent = crateView
+		local wood = crate.Color:Lerp(Color3.fromRGB(40, 30, 25), 0.35)
+		local trim = Color3.fromRGB(46, 44, 52)
+		local partsInCrate = {}
+		local function piece(size, cf, color, mat, name)
+			local p = Instance.new("Part")
+			p.Name = name or "Piece"
+			p.Anchored = true
+			p.Size = size
+			p.Color = color
+			p.Material = mat or Enum.Material.SmoothPlastic
+			p.TopSurface = Enum.SurfaceType.Smooth
+			p.BottomSurface = Enum.SurfaceType.Smooth
+			p.Parent = crateView
+			table.insert(partsInCrate, { p = p, o = cf })
+			return p
 		end
-		task.wait(0.22)
-		charge.Visible = false
-		charge.Rotation = 0
+		-- body with darker edge bands and a gold lock
+		piece(Vector3.new(4, 2.6, 4), CFrame.new(0, 0, 0), wood, Enum.Material.WoodPlanks)
+		for _, x in ipairs({ -1.95, 1.95 }) do
+			for _, z in ipairs({ -1.95, 1.95 }) do
+				piece(Vector3.new(0.3, 2.7, 0.3), CFrame.new(x, 0, z), trim, Enum.Material.Metal)
+			end
+		end
+		piece(Vector3.new(4.12, 0.3, 4.12), CFrame.new(0, -1.2, 0), trim, Enum.Material.Metal)
+		piece(Vector3.new(4.12, 0.22, 4.12), CFrame.new(0, 0.2, 0), crate.Color, Enum.Material.SmoothPlastic)
+		piece(Vector3.new(0.7, 0.8, 0.2), CFrame.new(0, 0.85, 2.08), Color3.fromRGB(255, 200, 70), Enum.Material.Metal)
+		-- lid (moves on its own at the end)
+		local lid = {}
+		local function lidPiece(size, cf, color, mat)
+			local p = piece(size, cf, color, mat, "Lid")
+			table.insert(lid, partsInCrate[#partsInCrate])
+			return p
+		end
+		lidPiece(Vector3.new(4.3, 0.7, 4.3), CFrame.new(0, 1.65, 0), wood, Enum.Material.WoodPlanks)
+		lidPiece(Vector3.new(4.4, 0.24, 4.4), CFrame.new(0, 1.35, 0), trim, Enum.Material.Metal)
+		lidPiece(Vector3.new(4.4, 0.18, 0.6), CFrame.new(0, 2.05, 0), crate.Color, Enum.Material.SmoothPlastic)
+		lidPiece(Vector3.new(0.6, 0.18, 4.4), CFrame.new(0, 2.05, 0), crate.Color, Enum.Material.SmoothPlastic)
+		local lidOffset = CFrame.new()
+		local function pose(rootCf)
+			for _, e in ipairs(partsInCrate) do
+				local isLid = table.find(lid, e) ~= nil
+				e.p.CFrame = if isLid then rootCf * lidOffset * e.o else rootCf * e.o
+			end
+		end
+		pose(CFrame.new())
+		crateView.Visible = true
+		local crateScale = Ui.make("UIScale", { Scale = 0.6, Parent = crateView })
+		TweenService:Create(crateScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+
+		local pulses = { 0.35, 0.85, 1.25, 1.57, 1.82, 2.02, 2.17, 2.28 }
+		local t0 = os.clock()
+		local hop = 0 -- current hop strength, decays every frame
+		local hopDir = 1
+		local nextPulse = 1
+		local runName = "CrateWobble"
+		local done = false
+		RunService:BindToRenderStep(runName, Enum.RenderPriority.Last.Value, function(dt)
+			local t = os.clock() - t0
+			if nextPulse <= #pulses and t >= pulses[nextPulse] then
+				local k = nextPulse / #pulses
+				hop = 0.35 + k * 0.9
+				hopDir = -hopDir
+				shakeScreen(0.25 + k * 0.9, 0.16)
+				nextPulse += 1
+			end
+			hop = math.max(0, hop - dt * 4.5)
+			local grow = math.min(t / 2.3, 1)
+			local jitter = grow * grow * 0.06
+			local tilt = hopDir * hop * 0.35 + (math.random() - 0.5) * jitter
+			local y = math.sin(math.min(hop, 1) * math.pi * 0.5) * hop * 0.9
+			lidOffset = CFrame.new(0, hop * 0.18, 0)
+			pose(CFrame.new((math.random() - 0.5) * jitter * 4, y, 0) * CFrame.Angles(0, math.sin(t * 2) * 0.12, tilt))
+			if done then
+				RunService:UnbindFromRenderStep(runName)
+			end
+		end)
+		task.wait(2.42)
+		done = true
+		task.wait()
+		-- the lid blows off and light bursts out
+		burst.ImageColor3 = rc
+		burst.Size = UDim2.new(0, 40, 0, 40)
+		burst.ImageTransparency = 0
+		TweenService:Create(burst, TweenInfo.new(0.55, Enum.EasingStyle.Quad), { Size = UDim2.new(0, 900, 0, 900), ImageTransparency = 1 }):Play()
+		local lidStart = os.clock()
+		RunService:BindToRenderStep(runName, Enum.RenderPriority.Last.Value, function()
+			local t = os.clock() - lidStart
+			lidOffset = CFrame.new(t * 4, t * 26 - t * t * 30, t * 2) * CFrame.Angles(t * 7, t * 3, t * 9)
+			pose(CFrame.new())
+			if t > 0.5 then
+				RunService:UnbindFromRenderStep(runName)
+			end
+		end)
+		TweenService:Create(crateScale, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.01 }):Play()
+		task.delay(0.36, function()
+			crateView.Visible = false
+			crateScale:Destroy()
+		end)
+		task.wait(0.12)
 
 		-- the hit: flash in the rarity colour and a big shake, then the card(s)
 		shakeScreen(1.2 + order * 0.35, 0.5 + order * 0.08)

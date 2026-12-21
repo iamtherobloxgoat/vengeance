@@ -100,6 +100,24 @@ gui:Destroy()
 ]]></ProtectedString></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX00000025"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">FxTextureIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/upload_swords.py: the Decal ID of each effect texture (store/fx).
 -- The server turns these into image IDs at start-up (SwordMeshLoader).
 return {
+	["bolt"] = 105863410709113,
+	["bubble"] = 126834725375414,
+	["flame"] = 106648538023596,
+	["flare"] = 81026147242714,
+	["glow"] = 101993918379238,
+	["leaf"] = 107515310743843,
+	["orb"] = 102738141948868,
+	["petal"] = 92663769407833,
+	["ringthin"] = 97545308595569,
+	["rune"] = 85710067113017,
+	["shard"] = 106999081989956,
+	["shock"] = 110353268373899,
+	["slash"] = 89662518307466,
+	["smoke"] = 94682306848109,
+	["snowflake"] = 136162581798379,
+	["spark4"] = 105618058163751,
+	["star"] = 118319078956359,
+	["streak"] = 110467232768279,
 }
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">FxTextures</string><ProtectedString name="Source"><![CDATA[-- FxTextures (ModuleScript in ReplicatedStorage)
 -- Particle textures for kill effects and sword auras. The custom ones (store/fx, drawn by
@@ -254,67 +272,67 @@ local C = Color3.fromRGB
 Config.Crates = {
 	{ Id = "Starter", ProductId = 0, Robux = 25, Name = "Starter Crate", Price = 100, Side = "Left", Color = C(200, 200, 210),
 		Swords = {
-			{ Name = "Iron Blade", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(170, 175, 185), Edge = C(225, 228, 235), Guard = C(70, 70, 78), Material = "Metal", Aura = "None", Kill = { "Cubes", "Confetti" }, KillName = "Block Break" },
-			{ Name = "Ember Edge", Shape = "Saber", Hilt = "Curved", Pommel = "Gem", Blade = C(120, 120, 128), Edge = C(255, 140, 50), Guard = C(60, 50, 45), Material = "Metal", Aura = "Embers", Kill = { "Dissolve", "Embers" }, KillName = "Ember Fade" },
-			{ Name = "Storm Fang", Shape = "Katana", Hilt = "Wings", Pommel = "Spike", Blade = C(110, 190, 255), Edge = C(230, 245, 255), Guard = C(40, 50, 70), Material = "Neon", Aura = "Electric", Kill = { "Shatter", "Lightning" }, KillName = "Thunder Shatter" },
-			{ Name = "Royal Guard", Shape = "Saber", Hilt = "Spiked", Pommel = "Gem", Blade = C(240, 245, 255), Edge = C(255, 205, 60), Guard = C(220, 170, 40), Material = "Metal", Aura = "Sparkles", Kill = { "Launch", "Rockets", "Comic" }, KillName = "Royal Launch" },
-			{ Name = "Eclipse", Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(20, 20, 26), Edge = C(255, 255, 255), Guard = C(30, 30, 36), Material = "ForceField", Aura = "Void", Kill = { "Vaporise", "SwordStorm", "Vortex", "Comic" }, KillName = "Total Eclipse" },
+			{ Name = "Iron Blade", Trail = false, Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(170, 175, 185), Edge = C(225, 228, 235), Guard = C(70, 70, 78), Material = "Metal", Aura = "None", Kill = { "BlockBreak" }, KillName = "Block Break" },
+			{ Name = "Ember Edge", Trail = false, Shape = "Saber", Hilt = "Curved", Pommel = "Gem", Blade = C(120, 120, 128), Edge = C(255, 140, 50), Guard = C(60, 50, 45), Material = "Metal", Aura = "Embers", Kill = { "EmberFade" }, KillName = "Ember Fade" },
+			{ Name = "Storm Fang", Trail = false, Shape = "Jagged", Hilt = "Wings", Pommel = "Spike", Blade = C(110, 190, 255), Edge = C(230, 245, 255), Guard = C(40, 50, 70), Material = "Neon", Aura = "Electric", Kill = { "ThunderShatter" }, KillName = "Thunder Shatter" },
+			{ Name = "Royal Guard", Trail = false, Shape = "Saber", Hilt = "Spiked", Pommel = "Gem", Blade = C(240, 245, 255), Edge = C(255, 205, 60), Guard = C(220, 170, 40), Material = "Metal", Aura = "Sparkles", Kill = { "GoldenBeam" }, KillName = "Golden Beam" },
+			{ Name = "Eclipse", Trail = false, Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(20, 20, 26), Edge = C(255, 255, 255), Guard = C(30, 30, 36), Material = "ForceField", Aura = "Void", Kill = { "TitanSword" }, KillName = "Titan's Blade" },
 		} },
 	{ Id = "Forest", ProductId = 0, Robux = 35, Name = "Forest Crate", Price = 200, Side = "Left", Color = C(80, 210, 90),
 		Swords = {
-			{ Name = "Thorn Cutter", Shape = "Long", Hilt = "Curved", Pommel = "Ball", Blade = C(90, 140, 70), Edge = C(150, 200, 110), Guard = C(80, 55, 35), Material = "Metal", Aura = "None", Kill = { "Cubes", "Shockwave" }, KillName = "Wilt" },
-			{ Name = "Leaf Saber", Shape = "Long", Hilt = "Wings", Pommel = "Ring", Blade = C(120, 255, 90), Edge = C(220, 255, 180), Guard = C(60, 90, 40), Material = "Neon", Aura = "Leaves", Kill = { "Dissolve", "Petals" }, KillName = "Leaf Storm" },
-			{ Name = "Venom Fang", Shape = "Saber", Hilt = "Spiked", Pommel = "Spike", Blade = C(90, 255, 70), Edge = C(170, 60, 220), Guard = C(40, 30, 50), Material = "Neon", Aura = "Toxic", Kill = { "Melt", "Confetti" }, KillName = "Acid Rain" },
-			{ Name = "Elder Root", Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(110, 75, 45), Edge = C(90, 255, 110), Guard = C(70, 50, 30), Material = "Wood", Aura = "Leaves", Kill = { "Sink", "SwordStorm" }, KillName = "Overgrowth" },
-			{ Name = "Emerald Wrath", Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(40, 230, 120), Edge = C(200, 255, 220), Guard = C(20, 90, 50), Material = "Glass", Aura = "Sparkles", Kill = { "Shatter", "Vortex", "Petals", "Comic" }, KillName = "Emerald Prison" },
+			{ Name = "Thorn Cutter", Trail = false, Shape = "Long", Hilt = "Curved", Pommel = "Ball", Blade = C(90, 140, 70), Edge = C(150, 200, 110), Guard = C(80, 55, 35), Material = "Metal", Aura = "None", Kill = { "Wilt" }, KillName = "Wilt" },
+			{ Name = "Leaf Saber", Trail = false, Shape = "Jagged", Hilt = "Wings", Pommel = "Ring", Blade = C(120, 255, 90), Edge = C(220, 255, 180), Guard = C(60, 90, 40), Material = "Neon", Aura = "Leaves", Kill = { "LeafStorm" }, KillName = "Leaf Storm" },
+			{ Name = "Venom Fang", Trail = false, Shape = "Flame", Hilt = "Spiked", Pommel = "Spike", Blade = C(90, 255, 70), Edge = C(170, 60, 220), Guard = C(40, 30, 50), Material = "Neon", Aura = "Toxic", Kill = { "AcidRain" }, KillName = "Acid Rain" },
+			{ Name = "Elder Root", Trail = false, Shape = "Runeblade", Hilt = "Wings", Pommel = "Gem", Blade = C(110, 75, 45), Edge = C(90, 255, 110), Guard = C(70, 50, 30), Material = "Wood", Aura = "Leaves", Kill = { "NatureBomb" }, KillName = "Nature Bomb" },
+			{ Name = "Emerald Wrath", Trail = false, Shape = "Crystal", Hilt = "Wings", Pommel = "Gem", Blade = C(40, 230, 120), Edge = C(200, 255, 220), Guard = C(20, 90, 50), Material = "Glass", Aura = "Sparkles", Kill = { "WorldTree" }, KillName = "World Tree" },
 		} },
 	{ Id = "Ocean", ProductId = 0, Robux = 49, Name = "Ocean Crate", Price = 350, Side = "Left", Color = C(50, 170, 255),
 		Swords = {
-			{ Name = "Coral Blade", Shape = "Saber", Hilt = "Curved", Pommel = "Ball", Blade = C(255, 130, 120), Edge = C(255, 200, 190), Guard = C(90, 60, 70), Material = "Metal", Aura = "None", Kill = { "Explode", "Confetti" }, KillName = "Coral Burst" },
-			{ Name = "Tide Cutter", Shape = "Katana", Hilt = "Disc", Pommel = "Ring", Blade = C(40, 220, 220), Edge = C(200, 255, 255), Guard = C(30, 60, 80), Material = "Neon", Aura = "Bubbles", Kill = { "Shrink", "Shockwave" }, KillName = "Riptide" },
-			{ Name = "Shark Tooth", Shape = "Long", Hilt = "Cross", Pommel = "Spike", Blade = C(120, 140, 165), Edge = C(230, 240, 250), Guard = C(50, 60, 75), Material = "Metal", Aura = "Bubbles", Kill = { "Cubes", "Rockets" }, KillName = "Feeding Frenzy" },
-			{ Name = "Trident Edge", Shape = "Saber", Hilt = "Wings", Pommel = "Gem", Blade = C(60, 200, 255), Edge = C(180, 240, 255), Guard = C(200, 170, 60), Material = "Neon", Aura = "Bubbles", Kill = { "Sink", "Vortex" }, KillName = "Whirlpool" },
-			{ Name = "Leviathan", Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(20, 70, 200), Edge = C(80, 240, 255), Guard = C(15, 40, 90), Material = "Neon", Aura = "Bubbles", Kill = { "Launch", "SwordStorm", "Rockets", "Comic" }, KillName = "Waterspout" },
+			{ Name = "Coral Blade", Trail = false, Shape = "Saber", Hilt = "Curved", Pommel = "Ball", Blade = C(255, 130, 120), Edge = C(255, 200, 190), Guard = C(90, 60, 70), Material = "Metal", Aura = "None", Kill = { "CoralBurst" }, KillName = "Coral Burst" },
+			{ Name = "Tide Cutter", Trail = false, Shape = "Katana", Hilt = "Disc", Pommel = "Ring", Blade = C(40, 220, 220), Edge = C(200, 255, 255), Guard = C(30, 60, 80), Material = "Neon", Aura = "Bubbles", Kill = { "Riptide" }, KillName = "Riptide" },
+			{ Name = "Shark Tooth", Trail = false, Shape = "Jagged", Hilt = "Cross", Pommel = "Spike", Blade = C(120, 140, 165), Edge = C(230, 240, 250), Guard = C(50, 60, 75), Material = "Metal", Aura = "Bubbles", Kill = { "SharkFrenzy" }, KillName = "Feeding Frenzy" },
+			{ Name = "Trident Edge", Trail = false, Shape = "Twin", Hilt = "Wings", Pommel = "Gem", Blade = C(60, 200, 255), Edge = C(180, 240, 255), Guard = C(200, 170, 60), Material = "Neon", Aura = "Bubbles", Kill = { "Geyser" }, KillName = "Geyser" },
+			{ Name = "Leviathan", Trail = true, Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(20, 70, 200), Edge = C(80, 240, 255), Guard = C(15, 40, 90), Material = "Neon", Aura = "Bubbles", Kill = { "Tsunami" }, KillName = "Tsunami" },
 		} },
 	{ Id = "Inferno", ProductId = 0, Robux = 69, Name = "Inferno Crate", Price = 500, Side = "Left", Color = C(255, 100, 30),
 		Swords = {
-			{ Name = "Cinder Blade", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(90, 40, 35), Edge = C(255, 110, 50), Guard = C(45, 30, 28), Material = "Metal", Aura = "None", Kill = { "Cubes", "Embers" }, KillName = "Burn Out" },
-			{ Name = "Lava Sword", Shape = "Saber", Hilt = "Curved", Pommel = "Gem", Blade = C(255, 110, 20), Edge = C(255, 220, 90), Guard = C(70, 30, 20), Material = "Neon", Aura = "Fire", Kill = { "Melt", "Pillar" }, KillName = "Meltdown" },
-			{ Name = "Hellfire Fang", Shape = "Katana", Hilt = "Spiked", Pommel = "Spike", Blade = C(230, 30, 30), Edge = C(255, 170, 60), Guard = C(40, 15, 15), Material = "Neon", Aura = "Embers", Kill = { "Explode", "Embers" }, KillName = "Hell Burst" },
-			{ Name = "Phoenix Wing", Shape = "Long", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 170, 40), Edge = C(255, 80, 30), Guard = C(255, 210, 90), Material = "Neon", Aura = "Fire", Kill = { "Ascend", "Fireworks" }, KillName = "Rebirth" },
-			{ Name = "Inferno King", Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(220, 20, 20), Edge = C(255, 200, 40), Guard = C(255, 190, 40), Material = "Neon", Aura = "Fire", Kill = { "Vaporise", "Meteor", "Rockets", "Comic" }, KillName = "Meteor Strike" },
+			{ Name = "Cinder Blade", Trail = false, Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(90, 40, 35), Edge = C(255, 110, 50), Guard = C(45, 30, 28), Material = "Metal", Aura = "None", Kill = { "BurnOut" }, KillName = "Burn Out" },
+			{ Name = "Lava Sword", Trail = false, Shape = "Flame", Hilt = "Curved", Pommel = "Gem", Blade = C(255, 110, 20), Edge = C(255, 220, 90), Guard = C(70, 30, 20), Material = "Neon", Aura = "Fire", Kill = { "Meltdown" }, KillName = "Meltdown" },
+			{ Name = "Hellfire Fang", Trail = false, Shape = "Jagged", Hilt = "Spiked", Pommel = "Spike", Blade = C(230, 30, 30), Edge = C(255, 170, 60), Guard = C(40, 15, 15), Material = "Neon", Aura = "Embers", Kill = { "HellBurst" }, KillName = "Hell Burst" },
+			{ Name = "Phoenix Wing", Trail = false, Shape = "Saber", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 170, 40), Edge = C(255, 80, 30), Guard = C(255, 210, 90), Material = "Neon", Aura = "Fire", Kill = { "MeteorShower" }, KillName = "Meteor Shower" },
+			{ Name = "Inferno King", Trail = false, Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(220, 20, 20), Edge = C(255, 200, 40), Guard = C(255, 190, 40), Material = "Neon", Aura = "Fire", Kill = { "Phoenix" }, KillName = "Phoenix Dive" },
 		} },
 	{ Id = "Frost", ProductId = 0, Robux = 89, Name = "Frost Crate", Price = 750, Side = "Right", Color = C(150, 225, 255),
 		Swords = {
-			{ Name = "Frost Bite", Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(170, 210, 235), Edge = C(235, 250, 255), Guard = C(60, 80, 100), Material = "Metal", Aura = "None", Kill = { "Freeze" }, KillName = "Cold Snap" },
-			{ Name = "Icy Sword", Shape = "Katana", Hilt = "Disc", Pommel = "Gem", Blade = C(160, 230, 255), Edge = C(255, 255, 255), Guard = C(70, 110, 140), Material = "Glass", Aura = "Snow", Kill = { "Freeze", "Snow" }, KillName = "Flash Freeze" },
-			{ Name = "Glacier Fang", Shape = "Long", Hilt = "Spiked", Pommel = "Spike", Blade = C(110, 210, 255), Edge = C(230, 250, 255), Guard = C(40, 80, 120), Material = "Neon", Aura = "Snow", Kill = { "Shatter", "Snow" }, KillName = "Glacier" },
-			{ Name = "Blizzard", Shape = "Long", Hilt = "Wings", Pommel = "Gem", Blade = C(240, 250, 255), Edge = C(120, 200, 255), Guard = C(80, 120, 170), Material = "Neon", Aura = "Snow", Kill = { "Cubes", "Slash", "Snow" }, KillName = "Whiteout" },
-			{ Name = "Absolute Zero", Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(90, 230, 255), Edge = C(255, 255, 255), Guard = C(30, 70, 110), Material = "ForceField", Aura = "Snow", Kill = { "Freeze", "SwordStorm", "Vortex", "Comic" }, KillName = "Absolute Zero" },
+			{ Name = "Frost Bite", Trail = false, Shape = "Long", Hilt = "Cross", Pommel = "Ball", Blade = C(170, 210, 235), Edge = C(235, 250, 255), Guard = C(60, 80, 100), Material = "Metal", Aura = "None", Kill = { "ColdSnap" }, KillName = "Cold Snap" },
+			{ Name = "Icy Sword", Trail = false, Shape = "Katana", Hilt = "Disc", Pommel = "Gem", Blade = C(160, 230, 255), Edge = C(255, 255, 255), Guard = C(70, 110, 140), Material = "Glass", Aura = "Snow", Kill = { "FlashFreeze" }, KillName = "Flash Freeze" },
+			{ Name = "Glacier Fang", Trail = false, Shape = "Crystal", Hilt = "Spiked", Pommel = "Spike", Blade = C(110, 210, 255), Edge = C(230, 250, 255), Guard = C(40, 80, 120), Material = "Neon", Aura = "Snow", Kill = { "Glacier" }, KillName = "Glacier" },
+			{ Name = "Blizzard", Trail = false, Shape = "Runeblade", Hilt = "Wings", Pommel = "Gem", Blade = C(240, 250, 255), Edge = C(120, 200, 255), Guard = C(80, 120, 170), Material = "Neon", Aura = "Snow", Kill = { "FrostNova" }, KillName = "Frost Nova" },
+			{ Name = "Absolute Zero", Trail = true, Shape = "Energy", Hilt = "Wings", Pommel = "Gem", Blade = C(90, 230, 255), Edge = C(255, 255, 255), Guard = C(30, 70, 110), Material = "ForceField", Aura = "Snow", Kill = { "IcePrison" }, KillName = "Ice Prison" },
 		} },
 	{ Id = "Shadow", ProductId = 0, Robux = 119, Name = "Shadow Crate", Price = 1000, Side = "Right", Color = C(130, 60, 220),
 		Swords = {
-			{ Name = "Dusk Blade", Shape = "Saber", Hilt = "Curved", Pommel = "Ball", Blade = C(60, 58, 70), Edge = C(130, 120, 150), Guard = C(30, 28, 36), Material = "Metal", Aura = "None", Kill = { "Sink", "Shockwave" }, KillName = "Fade Away" },
-			{ Name = "Purple Plasma", Shape = "Energy", Hilt = "Disc", Pommel = "Gem", Blade = C(170, 60, 255), Edge = C(240, 200, 255), Guard = C(40, 25, 60), Material = "Neon", Aura = "Void", Kill = { "Shrink", "BlackHole" }, KillName = "Implode" },
-			{ Name = "Night Reaper", Shape = "Katana", Hilt = "Spiked", Pommel = "Spike", Blade = C(25, 22, 30), Edge = C(170, 80, 255), Guard = C(20, 18, 24), Material = "Metal", Aura = "Smoke", Kill = { "Dissolve", "Slash" }, KillName = "Reap" },
-			{ Name = "Void Sword", Shape = "Saber", Hilt = "Wings", Pommel = "Gem", Blade = C(15, 12, 20), Edge = C(140, 60, 255), Guard = C(30, 20, 45), Material = "Metal", Aura = "Void", Kill = { "Cubes", "BlackHole", "Comic" }, KillName = "Void Pull" },
-			{ Name = "Abyssal Doom", Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(30, 10, 50), Edge = C(200, 90, 255), Guard = C(15, 8, 25), Material = "ForceField", Aura = "Void", Kill = { "Vaporise", "SwordStorm", "Slash", "Comic" }, KillName = "Event Horizon" },
+			{ Name = "Dusk Blade", Trail = false, Shape = "Saber", Hilt = "Curved", Pommel = "Ball", Blade = C(60, 58, 70), Edge = C(130, 120, 150), Guard = C(30, 28, 36), Material = "Metal", Aura = "None", Kill = { "FadeAway" }, KillName = "Fade Away" },
+			{ Name = "Purple Plasma", Trail = false, Shape = "Energy", Hilt = "Disc", Pommel = "Gem", Blade = C(170, 60, 255), Edge = C(240, 200, 255), Guard = C(40, 25, 60), Material = "Neon", Aura = "Void", Kill = { "Implode" }, KillName = "Implode" },
+			{ Name = "Night Reaper", Trail = false, Shape = "Katana", Hilt = "Spiked", Pommel = "Spike", Blade = C(25, 22, 30), Edge = C(170, 80, 255), Guard = C(20, 18, 24), Material = "Metal", Aura = "Smoke", Kill = { "Reap" }, KillName = "Reap" },
+			{ Name = "Void Sword", Trail = false, Shape = "Saber", Hilt = "Wings", Pommel = "Gem", Blade = C(15, 12, 20), Edge = C(140, 60, 255), Guard = C(30, 20, 45), Material = "Metal", Aura = "Void", Kill = { "VoidCollapse" }, KillName = "Void Collapse" },
+			{ Name = "Abyssal Doom", Trail = true, Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(30, 10, 50), Edge = C(200, 90, 255), Guard = C(15, 8, 25), Material = "ForceField", Aura = "Void", Kill = { "DemonHand" }, KillName = "Demon's Grasp" },
 		} },
 	{ Id = "Celestial", ProductId = 0, Robux = 149, Name = "Celestial Crate", Price = 1500, Side = "Right", Color = C(90, 120, 255),
 		Swords = {
-			{ Name = "Moon Blade", Shape = "Saber", Hilt = "Cross", Pommel = "Ball", Blade = C(200, 205, 225), Edge = C(255, 255, 255), Guard = C(90, 95, 120), Material = "Metal", Aura = "None", Kill = { "Cubes", "Lightning" }, KillName = "Moonlift" },
-			{ Name = "Comet Edge", Shape = "Long", Hilt = "Curved", Pommel = "Ring", Blade = C(80, 150, 255), Edge = C(220, 240, 255), Guard = C(40, 50, 90), Material = "Neon", Aura = "Stars", Kill = { "Ascend", "Shockwave" }, KillName = "Comet" },
-			{ Name = "Pink Lasers", Shape = "Energy", Hilt = "Disc", Pommel = "Gem", Blade = C(255, 60, 200), Edge = C(255, 210, 245), Guard = C(50, 25, 50), Material = "Neon", Aura = "Sparkles", Kill = { "Shrink", "Lightning" }, KillName = "Laser Cut" },
-			{ Name = "Galaxy Sword", Shape = "Long", Hilt = "Wings", Pommel = "Gem", Blade = C(110, 60, 255), Edge = C(255, 120, 230), Guard = C(30, 20, 70), Material = "ForceField", Aura = "Stars", Kill = { "Launch", "Fireworks", "Comic" }, KillName = "Supernova" },
-			{ Name = "Starfall", Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 255, 255), Edge = C(255, 215, 90), Guard = C(255, 200, 70), Material = "Neon", Aura = "Stars", Kill = { "Cubes", "Vortex", "Rockets", "Comic" }, KillName = "Starfall" },
+			{ Name = "Moon Blade", Trail = false, Shape = "Saber", Hilt = "Cross", Pommel = "Ball", Blade = C(200, 205, 225), Edge = C(255, 255, 255), Guard = C(90, 95, 120), Material = "Metal", Aura = "None", Kill = { "Stardust" }, KillName = "Stardust" },
+			{ Name = "Comet Edge", Trail = false, Shape = "Long", Hilt = "Curved", Pommel = "Ring", Blade = C(80, 150, 255), Edge = C(220, 240, 255), Guard = C(40, 50, 90), Material = "Neon", Aura = "Stars", Kill = { "Moonrise" }, KillName = "Moonrise" },
+			{ Name = "Pink Lasers", Trail = false, Shape = "Energy", Hilt = "Disc", Pommel = "Gem", Blade = C(255, 60, 200), Edge = C(255, 210, 245), Guard = C(50, 25, 50), Material = "Neon", Aura = "Sparkles", Kill = { "CometStrike" }, KillName = "Comet Strike" },
+			{ Name = "Galaxy Sword", Trail = false, Shape = "Long", Hilt = "Wings", Pommel = "Gem", Blade = C(110, 60, 255), Edge = C(255, 120, 230), Guard = C(30, 20, 70), Material = "ForceField", Aura = "Stars", Kill = { "StarFall" }, KillName = "Star Fall" },
+			{ Name = "Starfall", Trail = false, Shape = "Crystal", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 255, 255), Edge = C(255, 215, 90), Guard = C(255, 200, 70), Material = "Neon", Aura = "Stars", Kill = { "OrbitalStrike" }, KillName = "Orbital Strike" },
 		} },
 	{ Id = "Divine", ProductId = 0, Robux = 199, Name = "Divine Crate", Price = 2500, Side = "Right", Color = C(255, 220, 110),
 		Swords = {
-			{ Name = "Gilded Blade", Shape = "Long", Hilt = "Cross", Pommel = "Gem", Blade = C(230, 185, 60), Edge = C(255, 235, 150), Guard = C(150, 110, 40), Material = "Metal", Aura = "None", Kill = { "Dissolve", "Shockwave" }, KillName = "Gold Rush" },
-			{ Name = "Halo Edge", Shape = "Long", Hilt = "Disc", Pommel = "Gem", Blade = C(255, 255, 255), Edge = C(255, 230, 140), Guard = C(220, 200, 150), Material = "Neon", Aura = "Sparkles", Kill = { "Ascend", "Confetti" }, KillName = "Halo" },
-			{ Name = "Sun Blade", Shape = "Saber", Hilt = "Spiked", Pommel = "Spike", Blade = C(255, 200, 40), Edge = C(255, 120, 30), Guard = C(200, 140, 40), Material = "Neon", Aura = "Fire", Kill = { "Shatter", "Pillar" }, KillName = "Solar Flare" },
-			{ Name = "Archangel", Shape = "Long", Hilt = "Wings", Pommel = "Gem", Blade = C(250, 250, 255), Edge = C(255, 210, 90), Guard = C(255, 215, 100), Material = "Metal", Aura = "Sparkles", Kill = { "Ascend", "Pillar", "Fireworks" }, KillName = "Judgement" },
-			{ Name = "Heaven's Wrath", Shape = "Katana", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 230, 120), Edge = C(255, 255, 255), Guard = C(255, 200, 60), Material = "Neon", Aura = "Rainbow", Kill = { "Vaporise", "SwordStorm", "Pillar", "Comic" }, KillName = "Divine Wrath" },
+			{ Name = "Gilded Blade", Trail = false, Shape = "Long", Hilt = "Cross", Pommel = "Gem", Blade = C(230, 185, 60), Edge = C(255, 235, 150), Guard = C(150, 110, 40), Material = "Metal", Aura = "None", Kill = { "Blessed" }, KillName = "Blessed" },
+			{ Name = "Halo Edge", Trail = false, Shape = "Long", Hilt = "Disc", Pommel = "Gem", Blade = C(255, 255, 255), Edge = C(255, 230, 140), Guard = C(220, 200, 150), Material = "Neon", Aura = "Sparkles", Kill = { "HaloLift" }, KillName = "Halo Lift" },
+			{ Name = "Sun Blade", Trail = false, Shape = "Flame", Hilt = "Spiked", Pommel = "Spike", Blade = C(255, 200, 40), Edge = C(255, 120, 30), Guard = C(200, 140, 40), Material = "Neon", Aura = "Fire", Kill = { "Judgement" }, KillName = "Judgement" },
+			{ Name = "Archangel", Trail = false, Shape = "Long", Hilt = "Wings", Pommel = "Gem", Blade = C(250, 250, 255), Edge = C(255, 210, 90), Guard = C(255, 215, 100), Material = "Metal", Aura = "Sparkles", Kill = { "HolyCross" }, KillName = "Holy Cross" },
+			{ Name = "Heaven's Wrath", Trail = false, Shape = "Runeblade", Hilt = "Wings", Pommel = "Gem", Blade = C(255, 230, 120), Edge = C(255, 255, 255), Guard = C(255, 200, 60), Material = "Neon", Aura = "Rainbow", Kill = { "AngelArcher" }, KillName = "Angel's Arrow" },
 		} },
 }
 
@@ -402,45 +420,46 @@ return Config
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">SwordMeshIds</string><ProtectedString name="Source"><![CDATA[-- Written by store/upload_swords.py: the Roblox asset ID of each uploaded sword model.
 -- The game loads these with InsertService and lines them up using SwordMeshInfo.
 return {
-	["Celestial_Common"] = 85803431609038,
-	["Celestial_Godly"] = 107778931219361,
-	["Celestial_Legendary"] = 78999375892623,
-	["Celestial_Rare"] = 72260951320701,
+	["Celestial_Common"] = 132117977600054,
+	["Celestial_Godly"] = 75637233526633,
+	["Celestial_Legendary"] = 115619219363200,
+	["Celestial_Rare"] = 82024394928557,
 	["Celestial_Uncommon"] = 138767540634727,
-	["Divine_Godly"] = 88442122782203,
-	["Divine_Legendary"] = 102143487629288,
-	["Divine_Rare"] = 81894277138500,
-	["Divine_Uncommon"] = 96210076650117,
-	["Forest_Common"] = 109093564854683,
-	["Forest_Godly"] = 76667622156700,
-	["Forest_Legendary"] = 93728541885238,
-	["Forest_Rare"] = 77656694908018,
-	["Forest_Uncommon"] = 138338836107625,
+	["Divine_Common"] = 89630715513263,
+	["Divine_Godly"] = 76441994711390,
+	["Divine_Legendary"] = 90185314943964,
+	["Divine_Rare"] = 126828530972264,
+	["Divine_Uncommon"] = 73780019193359,
+	["Forest_Common"] = 135999197268110,
+	["Forest_Godly"] = 86064045482658,
+	["Forest_Legendary"] = 129261439843649,
+	["Forest_Rare"] = 90397357718078,
+	["Forest_Uncommon"] = 111552457869897,
 	["Frost_Common"] = 121437491208514,
-	["Frost_Godly"] = 109888732476849,
-	["Frost_Legendary"] = 110794591339709,
-	["Frost_Rare"] = 87252989948832,
-	["Frost_Uncommon"] = 94581901639019,
-	["Inferno_Common"] = 126349140493020,
-	["Inferno_Godly"] = 99420350226568,
-	["Inferno_Legendary"] = 137165832189069,
-	["Inferno_Rare"] = 96899715237561,
-	["Inferno_Uncommon"] = 99360065499384,
-	["Ocean_Common"] = 104172002385013,
-	["Ocean_Godly"] = 76425629989454,
-	["Ocean_Legendary"] = 111295860417150,
-	["Ocean_Rare"] = 116997558757038,
-	["Ocean_Uncommon"] = 132275242271200,
-	["Shadow_Common"] = 108095217315182,
-	["Shadow_Godly"] = 80060718122332,
-	["Shadow_Legendary"] = 97548118141021,
-	["Shadow_Rare"] = 111913130236079,
-	["Shadow_Uncommon"] = 78010286246407,
-	["Starter_Common"] = 139452214661612,
-	["Starter_Godly"] = 104813503996283,
-	["Starter_Legendary"] = 81170228358857,
-	["Starter_Rare"] = 75613241375192,
-	["Starter_Uncommon"] = 94022001298390,
+	["Frost_Godly"] = 107713317009695,
+	["Frost_Legendary"] = 73204605221016,
+	["Frost_Rare"] = 81950838052808,
+	["Frost_Uncommon"] = 108112178635745,
+	["Inferno_Common"] = 87039692405902,
+	["Inferno_Godly"] = 91780486687623,
+	["Inferno_Legendary"] = 135884855173808,
+	["Inferno_Rare"] = 111241822748533,
+	["Inferno_Uncommon"] = 106075323351196,
+	["Ocean_Common"] = 80852147150493,
+	["Ocean_Godly"] = 116969045871813,
+	["Ocean_Legendary"] = 93382585572940,
+	["Ocean_Rare"] = 136618713871825,
+	["Ocean_Uncommon"] = 137970881779620,
+	["Shadow_Common"] = 103906390419019,
+	["Shadow_Godly"] = 114867938561757,
+	["Shadow_Legendary"] = 86844518345292,
+	["Shadow_Rare"] = 93533656695070,
+	["Shadow_Uncommon"] = 105135480376066,
+	["Starter_Common"] = 80934526048424,
+	["Starter_Godly"] = 112199259377698,
+	["Starter_Legendary"] = 124888388415281,
+	["Starter_Rare"] = 85195469532194,
+	["Starter_Uncommon"] = 139649419834555,
 }
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">SwordMeshInfo</string><ProtectedString name="Source"><![CDATA[-- Written by tools/swordgen/generate.py. Each sword model's parts: centre and size in sword
 -- space (blade +Z, hand at z = -1.5). Used to line the uploaded models up with the hand.
@@ -456,79 +475,82 @@ return {
 	["Starter_Uncommon"] = {
 		Blade = { c = Vector3.new(0.0502, 0.0, 0.65), s = Vector3.new(0.2764, 0.1, 3.0) },
 		Edge = { c = Vector3.new(-0.0506, 0.0, 0.395), s = Vector3.new(0.0308, 0.0835, 2.31) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.7954), s = Vector3.new(0.94, 0.15, 0.3238) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7854), s = Vector3.new(0.9, 0.15, 0.3438) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
 	},
 	["Starter_Rare"] = {
-		Blade = { c = Vector3.new(0.0771, 0.0, 0.8764), s = Vector3.new(0.3341, 0.084, 3.4527) },
-		Edge = { c = Vector3.new(0.1254, 0.0, 0.7701), s = Vector3.new(0.2039, 0.0696, 2.9664) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.442, 0.3832, 0.175) },
-		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
-		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
-		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+		Blade = { c = Vector3.new(0.0224, 0.0, 0.7), s = Vector3.new(0.3248, 0.1, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.4055), s = Vector3.new(0.07, 0.1129, 2.325) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.2814, 0.15, 0.3575) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
+		Gem = { c = Vector3.new(0.0, 0.0, -0.88), s = Vector3.new(0.1, 0.26, 0.1) },
 	},
 	["Starter_Legendary"] = {
-		Blade = { c = Vector3.new(0.1525, 0.0, 0.7005), s = Vector3.new(0.465, 0.09, 3.101) },
-		Edge = { c = Vector3.new(0.0654, 0.0, 0.4418), s = Vector3.new(0.2426, 0.0774, 2.3974) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.822), s = Vector3.new(0.7682, 0.1331, 0.2491) },
+		Blade = { c = Vector3.new(0.2377, 0.0, 0.7007), s = Vector3.new(0.6354, 0.09, 3.1015) },
+		Edge = { c = Vector3.new(0.127, 0.0, 0.4446), s = Vector3.new(0.3656, 0.0774, 2.4029) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8122), s = Vector3.new(0.7685, 0.1331, 0.2688) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
 		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
 	},
 	["Starter_Godly"] = {
-		Blade = { c = Vector3.new(0.1277, 0.0, 0.9023), s = Vector3.new(0.4455, 0.084, 3.5045) },
-		Edge = { c = Vector3.new(0.1751, 0.0, 0.7928), s = Vector3.new(0.2994, 0.0696, 3.0091) },
+		Blade = { c = Vector3.new(0.1198, 0.0, 1.1518), s = Vector3.new(0.4195, 0.084, 4.0035) },
+		Edge = { c = Vector3.new(0.1651, 0.0, 1.0282), s = Vector3.new(0.2821, 0.0696, 3.4393) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.4812, 0.4028, 0.175) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
 	},
 	["Forest_Common"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 0.725), s = Vector3.new(0.3, 0.09, 3.15) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.3155), s = Vector3.new(0.036, 0.1042, 2.205) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8554), s = Vector3.new(0.94, 0.15, 0.2038) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.7), s = Vector3.new(0.39, 0.09, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.421), s = Vector3.new(0.0468, 0.1044, 2.418) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8419), s = Vector3.new(0.6883, 0.1331, 0.2094) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
 	},
 	["Forest_Uncommon"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 0.7), s = Vector3.new(0.39, 0.09, 3.1) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.421), s = Vector3.new(0.0468, 0.1044, 2.418) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.832), s = Vector3.new(0.7283, 0.1331, 0.2292) },
+		Blade = { c = Vector3.new(-0.062, 0.0, 0.7), s = Vector3.new(0.3641, 0.09, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.297), s = Vector3.new(0.0288, 0.1042, 2.17) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8946), s = Vector3.new(0.86, 0.15, 0.1838) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.149), s = Vector3.new(0.276, 0.1522, 0.318) },
 	},
 	["Forest_Rare"] = {
-		Blade = { c = Vector3.new(0.1718, 0.0, 0.7005), s = Vector3.new(0.5037, 0.09, 3.1011) },
-		Edge = { c = Vector3.new(0.0808, 0.0, 0.4425), s = Vector3.new(0.2733, 0.0774, 2.3988) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8054), s = Vector3.new(0.9, 0.15, 0.3038) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.75), s = Vector3.new(0.2915, 0.09, 3.2) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.462), s = Vector3.new(0.06, 0.1043, 2.496) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8122), s = Vector3.new(0.7685, 0.1331, 0.2688) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
 	},
 	["Forest_Legendary"] = {
-		Blade = { c = Vector3.new(0.0983, 0.0, 0.8767), s = Vector3.new(0.3766, 0.084, 3.4534) },
-		Edge = { c = Vector3.new(0.1452, 0.0, 0.7698), s = Vector3.new(0.2428, 0.0696, 2.9663) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.442, 0.442, 0.175) },
-		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
-		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
-		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.8), s = Vector3.new(0.3, 0.1, 3.3) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.536), s = Vector3.new(0.048, 0.1145, 2.508) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8131), s = Vector3.new(0.8, 0.18, 0.3063) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
 	},
 	["Forest_Godly"] = {
-		Blade = { c = Vector3.new(0.1537, 0.0, 0.9526), s = Vector3.new(0.4975, 0.084, 3.6052) },
-		Edge = { c = Vector3.new(0.1992, 0.0, 0.8394), s = Vector3.new(0.3468, 0.0696, 3.0949) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.5008, 0.4224, 0.175) },
-		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
-		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
-		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.83), s = Vector3.new(0.264, 0.1188, 3.6) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.575), s = Vector3.new(0.07, 0.07, 2.85) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7823), s = Vector3.new(0.8482, 0.1331, 0.3285) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
 	},
 	["Ocean_Common"] = {
-		Blade = { c = Vector3.new(0.0502, 0.0, 0.65), s = Vector3.new(0.2764, 0.1, 3.0) },
-		Edge = { c = Vector3.new(-0.0506, 0.0, 0.395), s = Vector3.new(0.0308, 0.0835, 2.31) },
+		Blade = { c = Vector3.new(0.0547, 0.0, 0.65), s = Vector3.new(0.3015, 0.1, 3.0) },
+		Edge = { c = Vector3.new(-0.0552, 0.0, 0.395), s = Vector3.new(0.0336, 0.0835, 2.31) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.8154), s = Vector3.new(0.94, 0.15, 0.2838) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
@@ -543,21 +565,21 @@ return {
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
 	},
 	["Ocean_Rare"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 1.05), s = Vector3.new(0.12, 0.07, 3.8) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.309), s = Vector3.new(0.024, 0.0881, 2.242) },
-		Guard = { c = Vector3.new(0.0514, 0.0, -1.456), s = Vector3.new(0.6428, 0.54, 1.1919) },
+		Blade = { c = Vector3.new(0.0015, 0.0, 0.7), s = Vector3.new(0.3666, 0.1, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.4055), s = Vector3.new(0.07, 0.1129, 2.325) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7854), s = Vector3.new(0.86, 0.15, 0.3438) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
-		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
 	},
 	["Ocean_Legendary"] = {
-		Blade = { c = Vector3.new(0.2146, 0.0, 0.7007), s = Vector3.new(0.5892, 0.09, 3.1013) },
-		Edge = { c = Vector3.new(0.1116, 0.0, 0.4439), s = Vector3.new(0.3348, 0.0774, 2.4015) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8122), s = Vector3.new(0.7685, 0.1331, 0.2688) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.725), s = Vector3.new(0.4335, 0.09, 3.1501) },
+		Edge = { c = Vector3.new(0.0, 0.0, -0.0011), s = Vector3.new(0.0336, 0.105, 1.5939) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.2814, 0.15, 0.3575) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
-		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.56), s = Vector3.new(0.2, 0.26, 1.46) },
 	},
 	["Ocean_Godly"] = {
 		Blade = { c = Vector3.new(0.0866, 0.0, 0.8002), s = Vector3.new(0.2931, 0.117, 3.3013) },
@@ -569,42 +591,43 @@ return {
 		Gem = { c = Vector3.new(0.0, 0.0, -0.815), s = Vector3.new(0.18, 0.18, 0.03) },
 	},
 	["Inferno_Common"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 0.725), s = Vector3.new(0.32, 0.09, 3.15) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.3155), s = Vector3.new(0.0384, 0.1042, 2.205) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8654), s = Vector3.new(0.98, 0.15, 0.1838) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.8), s = Vector3.new(0.3, 0.09, 3.3) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.371), s = Vector3.new(0.036, 0.1042, 2.31) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8654), s = Vector3.new(1.02, 0.15, 0.1838) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
 	},
 	["Inferno_Uncommon"] = {
-		Blade = { c = Vector3.new(0.1927, 0.0, 0.7007), s = Vector3.new(0.5614, 0.09, 3.1013) },
-		Edge = { c = Vector3.new(0.0921, 0.0, 0.4439), s = Vector3.new(0.3069, 0.0774, 2.4015) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.7854), s = Vector3.new(0.9, 0.15, 0.3438) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.75), s = Vector3.new(0.3148, 0.09, 3.2) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.462), s = Vector3.new(0.06, 0.1043, 2.496) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.832), s = Vector3.new(0.7283, 0.1331, 0.2292) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
 		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
 	},
 	["Inferno_Rare"] = {
-		Blade = { c = Vector3.new(0.1197, 0.0, 0.877), s = Vector3.new(0.4194, 0.084, 3.4541) },
-		Edge = { c = Vector3.new(0.165, 0.0, 0.7695), s = Vector3.new(0.2819, 0.0696, 2.9662) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.442, 0.3832, 0.175) },
-		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
-		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
-		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+		Blade = { c = Vector3.new(-0.071, 0.0, 0.7), s = Vector3.new(0.4221, 0.09, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.297), s = Vector3.new(0.0336, 0.1042, 2.17) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7788), s = Vector3.new(1.2814, 0.15, 0.3575) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
+		Gem = { c = Vector3.new(0.0, 0.0, -0.88), s = Vector3.new(0.1, 0.26, 0.1) },
 	},
 	["Inferno_Legendary"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 0.85), s = Vector3.new(0.34, 0.09, 3.4) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.408), s = Vector3.new(0.0408, 0.1042, 2.38) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8031), s = Vector3.new(0.84, 0.18, 0.3263) },
+		Blade = { c = Vector3.new(0.3814, 0.0, 0.7011), s = Vector3.new(0.9389, 0.09, 3.1023) },
+		Edge = { c = Vector3.new(0.2155, 0.0, 0.4495), s = Vector3.new(0.5535, 0.0774, 2.4125) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8031), s = Vector3.new(0.8, 0.18, 0.3263) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
 		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
 	},
 	["Inferno_Godly"] = {
-		Blade = { c = Vector3.new(0.1451, 0.0, 0.9525), s = Vector3.new(0.4801, 0.084, 3.6049) },
-		Edge = { c = Vector3.new(0.1912, 0.0, 0.8396), s = Vector3.new(0.331, 0.0696, 3.095) },
+		Blade = { c = Vector3.new(0.1626, 0.0, 1.0027), s = Vector3.new(0.5151, 0.084, 3.7053) },
+		Edge = { c = Vector3.new(0.2072, 0.0, 0.8864), s = Vector3.new(0.3626, 0.0696, 3.1809) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.5008, 0.4224, 0.175) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
@@ -619,25 +642,25 @@ return {
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
 	},
 	["Frost_Uncommon"] = {
-		Blade = { c = Vector3.new(0.1026, 0.0, 0.8768), s = Vector3.new(0.3852, 0.084, 3.4535) },
-		Edge = { c = Vector3.new(0.1491, 0.0, 0.7697), s = Vector3.new(0.2506, 0.0696, 2.9663) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.442, 0.3832, 0.175) },
+		Blade = { c = Vector3.new(0.0438, 0.0, 0.8508), s = Vector3.new(0.2575, 0.084, 3.4016) },
+		Edge = { c = Vector3.new(0.0917, 0.0, 0.7472), s = Vector3.new(0.1398, 0.0696, 2.9237) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.4224, 0.3636, 0.175) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
 	},
 	["Frost_Rare"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 0.85), s = Vector3.new(0.3, 0.09, 3.4) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.408), s = Vector3.new(0.036, 0.1042, 2.38) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8254), s = Vector3.new(0.98, 0.15, 0.2638) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.83), s = Vector3.new(0.242, 0.1089, 3.6) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.575), s = Vector3.new(0.07, 0.07, 2.85) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8354), s = Vector3.new(0.9, 0.15, 0.2438) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
 		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
 	},
 	["Frost_Legendary"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 1.1), s = Vector3.new(0.12, 0.07, 3.9) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.3395), s = Vector3.new(0.024, 0.0881, 2.301) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.95), s = Vector3.new(0.28, 0.1, 3.6) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.662), s = Vector3.new(0.0448, 0.1145, 2.736) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.87), s = Vector3.new(0.6, 0.6, 0.1) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
@@ -656,14 +679,14 @@ return {
 	["Shadow_Common"] = {
 		Blade = { c = Vector3.new(0.0502, 0.0, 0.65), s = Vector3.new(0.2764, 0.1, 3.0) },
 		Edge = { c = Vector3.new(-0.0506, 0.0, 0.395), s = Vector3.new(0.0308, 0.0835, 2.31) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8946), s = Vector3.new(0.9, 0.15, 0.1838) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.9046), s = Vector3.new(0.86, 0.15, 0.2038) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
 	},
 	["Shadow_Uncommon"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 0.8), s = Vector3.new(0.12, 0.117, 3.3) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.8), s = Vector3.new(0.054, 0.054, 3.3) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.7), s = Vector3.new(0.11, 0.1072, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.7), s = Vector3.new(0.0495, 0.0495, 3.1) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.885), s = Vector3.new(0.28, 0.28, 0.11) },
 		Grip = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.18, 0.18, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.49), s = Vector3.new(0.2, 0.2, 0.88) },
@@ -671,33 +694,33 @@ return {
 		Gem = { c = Vector3.new(0.0, 0.0, -0.815), s = Vector3.new(0.18, 0.18, 0.03) },
 	},
 	["Shadow_Rare"] = {
-		Blade = { c = Vector3.new(0.1633, 0.0, 0.8777), s = Vector3.new(0.5065, 0.084, 3.4554) },
-		Edge = { c = Vector3.new(0.205, 0.0, 0.7688), s = Vector3.new(0.3608, 0.0696, 2.9659) },
+		Blade = { c = Vector3.new(0.1722, 0.0, 0.8778), s = Vector3.new(0.5245, 0.084, 3.4556) },
+		Edge = { c = Vector3.new(0.213, 0.0, 0.7687), s = Vector3.new(0.3765, 0.0696, 2.9659) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.442, 0.3832, 0.175) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
 	},
 	["Shadow_Legendary"] = {
-		Blade = { c = Vector3.new(0.2589, 0.0, 0.7009), s = Vector3.new(0.6938, 0.09, 3.1017) },
-		Edge = { c = Vector3.new(0.1383, 0.0, 0.4461), s = Vector3.new(0.3993, 0.0774, 2.4059) },
+		Blade = { c = Vector3.new(0.4524, 0.0, 0.6514), s = Vector3.new(1.0968, 0.09, 3.0028) },
+		Edge = { c = Vector3.new(0.258, 0.0, 0.4116), s = Vector3.new(0.6495, 0.0774, 2.3425) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.8023), s = Vector3.new(0.7686, 0.1331, 0.2886) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.16), s = Vector3.new(0.2, 0.2, 0.34) },
 	},
 	["Shadow_Godly"] = {
-		Blade = { c = Vector3.new(0.1714, 0.0, 0.9529), s = Vector3.new(0.5327, 0.084, 3.6057) },
-		Edge = { c = Vector3.new(0.2151, 0.0, 0.8392), s = Vector3.new(0.3783, 0.0696, 3.0948) },
+		Blade = { c = Vector3.new(0.1984, 0.0, 1.0531), s = Vector3.new(0.5868, 0.084, 3.8062) },
+		Edge = { c = Vector3.new(0.2395, 0.0, 0.9329), s = Vector3.new(0.4262, 0.0696, 3.2667) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.5204, 0.442, 0.175) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
 	},
 	["Celestial_Common"] = {
-		Blade = { c = Vector3.new(0.2146, 0.0, 0.7007), s = Vector3.new(0.5892, 0.09, 3.1013) },
-		Edge = { c = Vector3.new(0.1116, 0.0, 0.4439), s = Vector3.new(0.3348, 0.0774, 2.4015) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.832), s = Vector3.new(0.7283, 0.1331, 0.2292) },
+		Blade = { c = Vector3.new(0.1925, 0.0, 0.7006), s = Vector3.new(0.5451, 0.09, 3.1012) },
+		Edge = { c = Vector3.new(0.0962, 0.0, 0.4432), s = Vector3.new(0.304, 0.0774, 2.4002) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.8419), s = Vector3.new(0.6883, 0.1331, 0.2094) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, -0.0, -2.07), s = Vector3.new(0.26, 0.2535, 0.234) },
@@ -721,21 +744,22 @@ return {
 		Gem = { c = Vector3.new(0.0, 0.0, -0.815), s = Vector3.new(0.18, 0.18, 0.03) },
 	},
 	["Celestial_Legendary"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 0.9), s = Vector3.new(0.3, 0.09, 3.5) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.445), s = Vector3.new(0.036, 0.1042, 2.45) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8031), s = Vector3.new(0.84, 0.18, 0.3263) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.9), s = Vector3.new(0.39, 0.09, 3.5) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.585), s = Vector3.new(0.0468, 0.1044, 2.73) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7931), s = Vector3.new(0.84, 0.18, 0.3463) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
 		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
 		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
 	},
 	["Celestial_Godly"] = {
-		Blade = { c = Vector3.new(0.1192, 0.0, 0.9521), s = Vector3.new(0.4284, 0.084, 3.6041) },
-		Edge = { c = Vector3.new(0.1671, 0.0, 0.84), s = Vector3.new(0.2836, 0.0696, 3.0951) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.5008, 0.4224, 0.175) },
-		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
-		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
-		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.83), s = Vector3.new(0.2728, 0.1228, 3.6) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.575), s = Vector3.new(0.07, 0.07, 2.85) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7831), s = Vector3.new(0.88, 0.18, 0.3663) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
 	},
 	["Divine_Common"] = {
 		Blade = { c = Vector3.new(0.0, 0.0, 0.725), s = Vector3.new(0.32, 0.09, 3.15) },
@@ -747,8 +771,8 @@ return {
 		Gem = { c = Vector3.new(0.0, 0.0, -2.18), s = Vector3.new(0.2, 0.1732, 0.22) },
 	},
 	["Divine_Uncommon"] = {
-		Blade = { c = Vector3.new(0.0, 0.0, 0.7), s = Vector3.new(0.39, 0.09, 3.1) },
-		Edge = { c = Vector3.new(0.0, 0.0, 0.421), s = Vector3.new(0.0468, 0.1044, 2.418) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.7), s = Vector3.new(0.364, 0.09, 3.1) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.421), s = Vector3.new(0.0437, 0.1044, 2.418) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.87), s = Vector3.new(0.6, 0.6, 0.1) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
@@ -756,8 +780,8 @@ return {
 		Gem = { c = Vector3.new(0.0, 0.0, -1.555), s = Vector3.new(0.2, 0.34, 1.47) },
 	},
 	["Divine_Rare"] = {
-		Blade = { c = Vector3.new(0.1731, 0.0, 0.7006), s = Vector3.new(0.5222, 0.09, 3.1012) },
-		Edge = { c = Vector3.new(0.0767, 0.0, 0.4431), s = Vector3.new(0.2761, 0.0774, 2.3999) },
+		Blade = { c = Vector3.new(0.0, 0.0, 0.75), s = Vector3.new(0.3141, 0.09, 3.2) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.462), s = Vector3.new(0.06, 0.1043, 2.496) },
 		Guard = { c = Vector3.new(0.0, 0.0, -0.7954), s = Vector3.new(0.94, 0.15, 0.3238) },
 		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
 		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
@@ -774,12 +798,13 @@ return {
 		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
 	},
 	["Divine_Godly"] = {
-		Blade = { c = Vector3.new(0.1364, 0.0, 0.9523), s = Vector3.new(0.4628, 0.084, 3.6047) },
-		Edge = { c = Vector3.new(0.1831, 0.0, 0.8397), s = Vector3.new(0.3152, 0.0696, 3.095) },
-		Guard = { c = Vector3.new(0.0, 0.0, -0.8275), s = Vector3.new(0.5008, 0.4224, 0.175) },
-		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.21, 0.1474, 1.05) },
-		Wrap = { c = Vector3.new(0.0, 0.0, -1.48), s = Vector3.new(0.24, 0.184, 0.8742) },
-		Pommel = { c = Vector3.new(0.0, -0.0, -2.05), s = Vector3.new(0.22, 0.1587, 0.12) },
+		Blade = { c = Vector3.new(0.0, 0.0, 1.0), s = Vector3.new(0.32, 0.1, 3.7) },
+		Edge = { c = Vector3.new(0.0, 0.0, 0.704), s = Vector3.new(0.0512, 0.1145, 2.812) },
+		Guard = { c = Vector3.new(0.0, 0.0, -0.7731), s = Vector3.new(0.96, 0.18, 0.3863) },
+		Grip = { c = Vector3.new(0.0, -0.0, -1.475), s = Vector3.new(0.19, 0.1852, 1.05) },
+		Wrap = { c = Vector3.new(0.0, 0.0, -1.475), s = Vector3.new(0.216, 0.216, 0.8842) },
+		Pommel = { c = Vector3.new(0.0, 0.0, -2.045), s = Vector3.new(0.22, 0.22, 0.11) },
+		Gem = { c = Vector3.new(0.0, 0.0, -1.549), s = Vector3.new(0.2, 0.31, 1.482) },
 	},
 }
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">SwordModel</string><ProtectedString name="Source"><![CDATA[-- SwordModel (ModuleScript in ReplicatedStorage)
@@ -6743,11 +6768,9 @@ end
 return Inventory
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">KillFx</string><ProtectedString name="Source"><![CDATA[-- KillFx (ModuleScript under ClientMain)
 -- Plays sword kill effects on this device (smooth, nothing sent back to the server).
--- Each sword has def.Kill = { body, extra, extra... } in SwordConfig:
---   body  : Cubes, Shatter, Dissolve, Launch, Explode, Freeze, Melt, Vaporise, Ascend, Sink, Shrink, Poof
---   extra : SwordStorm, Rockets, Vortex, Comic, Confetti, Fireworks, Lightning, Slash, Shockwave,
---           Petals, Pillar, Meteor, BlackHole, Snow, Embers
--- Godlies (def.Big) play bigger.
+-- Every sword has its own kill: def.Kill = { "RecipeName" } in SwordConfig (see RECIPES at the
+-- bottom). Godlies summon something (an angel archer, a giant sword, a demon hand...), legendaries
+-- get their own kind of explosion. Effects and debris linger for a few seconds.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -6945,7 +6968,7 @@ local function confetti(pos, colors, n, spread, up)
 			CFrame = CFrame.new(pos) * CFrame.Angles(rnd(3), rnd(3), rnd(3)),
 			Color = colors[math.random(#colors)],
 		})
-		local t = 0.9 + math.random() * 0.5
+		local t = 2 + math.random() * 0.8
 		local mid = pos + Vector3.new(rnd(spread), math.random() * up, rnd(spread))
 		tween(c, t * 0.35, { Position = mid, Orientation = Vector3.new(math.random(360), math.random(360), 0) })
 		task.delay(t * 0.35, function()
@@ -7024,9 +7047,179 @@ local function fadeOut(list, t, extra)
 	end
 end
 
+-- more helpers -------------------------------------------------------------------------------
+local player = Players.LocalPlayer
+
+-- camera shake for anyone nearby
+local function shake(pos, power, dur)
+	local cam = workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	local dist = (cam.CFrame.Position - pos).Magnitude
+	local k = math.clamp(1 - dist / 120, 0, 1) * power
+	if k <= 0.02 then
+		return
+	end
+	local t0 = os.clock()
+	local name = "VengeanceShake" .. tostring(math.random(1, 1e6))
+	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + 1, function()
+		local t = (os.clock() - t0) / dur
+		if t >= 1 then
+			RunService:UnbindFromRenderStep(name)
+			return
+		end
+		local a = k * (1 - t) * 0.6
+		cam.CFrame = cam.CFrame * CFrame.Angles(rnd(a) * 0.05, rnd(a) * 0.05, 0) + Vector3.new(rnd(a), rnd(a), rnd(a)) * 0.35
+	end)
+end
+
+-- dark burn mark left on the ground
+local function scorch(base, radius, color, life)
+	local m = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.06, radius * 2, radius * 2), CFrame = CFrame.new(base + Vector3.new(0, 0.04, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(25, 22, 24), Material = Enum.Material.SmoothPlastic, Transparency = 0.25 })
+	local rim = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, radius * 1.3, radius * 1.3), CFrame = m.CFrame * CFrame.new(0.01, 0, 0), Color = color, Transparency = 0.35 })
+	tween(rim, life * 0.6, { Transparency = 1 })
+	task.delay(life, function()
+		tween(m, 0.8, { Transparency = 1 })
+	end)
+	Debris:AddItem(m, life + 0.9)
+	Debris:AddItem(rim, life)
+end
+
+-- smoke that hangs around after big hits
+local function lingerSmoke(pos, color, size, dur)
+	local e = emit(pos, 0, { Texture = Tex.get("smoke"), Color = ColorSequence.new(color), LightEmission = 0, Speed = NumberRange.new(0.5, 2), Acceleration = Vector3.new(0, 1.5, 0), Size = nsk({ { 0, size }, { 1, size * 2 } }), Transparency = nsk({ { 0, 0.5 }, { 1, 1 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30), Lifetime = NumberRange.new(2, 3) })
+	e.Shape = Enum.ParticleEmitterShape.Disc
+	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	e.Rate = 10
+	e.Enabled = true
+	task.delay(dur, function()
+		e.Enabled = false
+	end)
+	Debris:AddItem(e.Parent :: Instance, dur + 3.2)
+end
+
+local function ground(pos)
+	return Vector3.new(pos.X, groundY(pos), pos.Z)
+end
+
+-- a big explosion: double flash, three rings, fireball, sparks, debris, smoke, burn mark, shake
+local function bigBoom(pos, c1, c2, s)
+	local base = ground(pos)
+	flash(pos, c1, 14 * s, 0.45)
+	task.delay(0.08, flash, pos, WHITE, 8 * s, 0.3)
+	for k = 0, 2 do
+		task.delay(k * 0.1, shock, base + Vector3.new(0, 0.2, 0), if k == 1 then c2 else c1, (10 + k * 6) * s, 0.7 + k * 0.15)
+	end
+	emit(pos, 5, { Texture = Tex.get("boom"), Color = ColorSequence.new(WHITE:Lerp(c1, 0.3), c2), Size = nsk({ { 0, 4 * s }, { 1, 14 * s } }), Transparency = nsk({ { 0, 0 }, { 0.6, 0.3 }, { 1, 1 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40), Speed = NumberRange.new(2, 6), Lifetime = NumberRange.new(0.6, 0.9) })
+	emit(pos, math.floor(30 * s), { Texture = Tex.get("fire"), Color = ColorSequence.new(c1, c2), Speed = NumberRange.new(10, 22), Drag = 4, Acceleration = Vector3.new(0, 6, 0), Size = nsk({ { 0, 3 * s }, { 1, 0 } }), Lifetime = NumberRange.new(0.6, 1.1) })
+	sparks(pos, { WHITE, c1 }, math.floor(40 * s), 60, 1.4, 30)
+	for _ = 1, math.floor(10 * s) do
+		chunk(base + Vector3.new(rnd(2), 1, rnd(2)), 0.4 + math.random() * 0.6, if math.random() < 0.5 then c1 else Color3.fromRGB(60, 56, 54), if math.random() < 0.5 then Enum.Material.Neon else Enum.Material.Slate, Vector3.new(rnd(35), 25 + math.random() * 25, rnd(35)), 3)
+	end
+	smoke(pos, Color3.fromRGB(60, 56, 58), math.floor(14 * s), 4 * s, 3)
+	lingerSmoke(base + Vector3.new(0, 1, 0), Color3.fromRGB(70, 66, 68), 3 * s, 2.5)
+	scorch(base, 6 * s, c1, 4.5)
+	shake(pos, 1.2 * s, 0.6)
+end
+
+-- a column of light from the sky
+local function skyBeam(pos, color, width, dur, height)
+	local base = ground(pos)
+	height = height or 160
+	local b = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(height, 0.2, 0.2), CFrame = CFrame.new(base + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = color, Transparency = 0.05 })
+	local core = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(height, 0.1, 0.1), CFrame = b.CFrame, Color = WHITE })
+	tween(b, 0.12, { Size = Vector3.new(height, width, width) })
+	tween(core, 0.12, { Size = Vector3.new(height, width * 0.45, width * 0.45) })
+	local e = emit(CFrame.new(base + Vector3.new(0, 1, 0)), 0, { Texture = Tex.get("spark4"), Color = ColorSequence.new(WHITE, color), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(70, 70), Speed = NumberRange.new(10, 25), Drag = 2, Size = nsk({ { 0, 0.7 }, { 1, 0 } }), Lifetime = NumberRange.new(0.5, 1) })
+	e.Rate = 120
+	e.Enabled = true
+	light(base + Vector3.new(0, 3, 0), color, 40, 6, dur + 0.6)
+	task.delay(dur, function()
+		e.Enabled = false
+		tween(b, 0.35, { Size = Vector3.new(height, 0.05, 0.05), Transparency = 1 })
+		tween(core, 0.3, { Size = Vector3.new(height, 0.02, 0.02), Transparency = 1 })
+	end)
+	Debris:AddItem(b, dur + 0.4)
+	Debris:AddItem(core, dur + 0.4)
+	Debris:AddItem(e.Parent :: Instance, dur + 1.2)
+end
+
+-- a set of parts moved together: each part keeps an offset from a root CFrame
+local function newRig()
+	local rig = { parts = {} }
+	function rig.add(p, offset)
+		table.insert(rig.parts, { p = p, o = offset })
+		return p
+	end
+	function rig.set(cf)
+		for _, e in ipairs(rig.parts) do
+			if e.p.Parent then
+				e.p.CFrame = cf * e.o
+			end
+		end
+	end
+	function rig.alpha(a)
+		for _, e in ipairs(rig.parts) do
+			if e.p.Parent then
+				e.p.Transparency = 1 - (1 - (e.base or e.p.Transparency)) * a
+			end
+		end
+	end
+	function rig.fade(t)
+		for _, e in ipairs(rig.parts) do
+			if e.p.Parent then
+				tween(e.p, t, { Transparency = 1 })
+				Debris:AddItem(e.p, t + 0.05)
+			end
+		end
+	end
+	return rig
+end
+
+-- runs fn(t) every frame for `dur` seconds (t goes 0 -> 1), then calls done
+local function animate(dur, fn, done)
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local t = math.min((os.clock() - t0) / dur, 1)
+		local ok = pcall(fn, t)
+		if t >= 1 or not ok then
+			conn:Disconnect()
+			if done then
+				task.spawn(done)
+			end
+		end
+	end)
+end
+
+local function strip(handle)
+	for _, x in ipairs(handle:GetDescendants()) do
+		if x:IsA("ParticleEmitter") or x:IsA("Trail") or x:IsA("Light") or x:IsA("BillboardGui") then
+			x:Destroy()
+		elseif x:IsA("BasePart") then
+			x.Anchored = true
+			x.CanCollide = false
+			x.CanQuery = false
+		end
+	end
+	handle.Anchored = true
+	handle.Parent = FX
+	return handle
+end
+
+local function fadeModel(handle, t)
+	for _, x in ipairs(handle:GetDescendants()) do
+		if x:IsA("BasePart") and x.Transparency < 1 then
+			tween(x, t, { Transparency = 1 })
+		end
+	end
+	Debris:AddItem(handle, t + 0.05)
+end
+
+-- victim body effects ------------------------------------------------------------------------
 local Body = {}
 
--- the body breaks into lots of little cubes in its own colours and the sword's colours
 function Body.Cubes(char, pos, d, s)
 	for _, p in ipairs(bodyParts(char)) do
 		local n = math.clamp(math.floor(p.Size.Magnitude * 1.4), 2, 6)
@@ -7035,338 +7228,1186 @@ function Body.Cubes(char, pos, d, s)
 			local mat = if col == p.Color then Enum.Material.SmoothPlastic else Enum.Material.Neon
 			local at = p.CFrame * Vector3.new(rnd(p.Size.X / 2), rnd(p.Size.Y / 2), rnd(p.Size.Z / 2))
 			local dir = (at - pos + Vector3.new(0, 1.5, 0)).Unit
-			chunk(at, 0.45 + math.random() * 0.3, col, mat, dir * (18 + math.random() * 14) * s + Vector3.new(0, 14, 0), 1.6 + math.random() * 0.6)
+			chunk(at, 0.45 + math.random() * 0.3, col, mat, dir * (18 + math.random() * 14) * s + Vector3.new(0, 14, 0), 3 + math.random())
 		end
 	end
 	hideBody(char)
-	flash(pos, d.Edge, 5 * s, 0.25)
 end
 
-function Body.Shatter(char, pos, d, s)
+function Body.Shatter(char, pos, d, s, mat)
 	for _, p in ipairs(bodyParts(char)) do
 		for _ = 1, 3 do
 			local sh = Instance.new("WedgePart")
 			sh.Size = Vector3.new(0.15, 0.4 + math.random() * 0.6, 0.4 + math.random() * 0.6)
 			sh.CFrame = p.CFrame * CFrame.new(rnd(0.4), rnd(0.6), rnd(0.3)) * CFrame.Angles(rnd(3), rnd(3), rnd(3))
 			sh.Color = d.Blade
-			sh.Material = Enum.Material.Glass
-			sh.Transparency = 0.25
+			sh.Material = mat or Enum.Material.Glass
+			sh.Transparency = 0.2
 			sh.CanQuery = false
 			sh.CanTouch = false
 			sh.CastShadow = false
 			sh.Parent = FX
 			sh.AssemblyLinearVelocity = ((sh.Position - pos).Unit * 22 + Vector3.new(0, 16, 0)) * s
 			sh.AssemblyAngularVelocity = Vector3.new(rnd(15), rnd(15), rnd(15))
-			task.delay(1.4, function()
+			task.delay(3, function()
 				if sh.Parent then
 					sh.Anchored = true
-					tween(sh, 0.3, { Transparency = 1 })
+					tween(sh, 0.5, { Transparency = 1 })
 				end
 			end)
-			Debris:AddItem(sh, 1.8)
+			Debris:AddItem(sh, 3.6)
 		end
 	end
 	hideBody(char)
-	flash(pos, d.Edge, 6 * s)
-	emit(pos, math.floor(24 * s), { Texture = Tex.get("shard"), Color = ColorSequence.new(d.Edge, WHITE), Speed = NumberRange.new(10, 22), Drag = 4, Size = nsk({ { 0, 0.6 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-300, 300), Lifetime = NumberRange.new(0.4, 0.8) })
+	emit(pos, math.floor(24 * s), { Texture = Tex.get("shard"), Color = ColorSequence.new(d.Edge, WHITE), Speed = NumberRange.new(10, 22), Drag = 4, Size = nsk({ { 0, 0.6 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-300, 300), Lifetime = NumberRange.new(0.6, 1.2) })
 end
 
-function Body.Dissolve(char, pos, d, s)
+function Body.Dissolve(char, pos, d, s, tex)
 	local list = ghosts(char, d.Edge, Enum.Material.Neon, 0.1)
 	hideBody(char)
 	for _, g in ipairs(list) do
 		local e = Instance.new("ParticleEmitter")
-		e.Texture = Tex.get("spark4")
+		e.Texture = Tex.get(tex or "spark4")
 		e.Color = ColorSequence.new(d.Edge, d.Blade)
 		e.LightEmission = 1
 		e.LightInfluence = 0
 		e.Shape = Enum.ParticleEmitterShape.Box
 		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-		e.Rate = 40 * s
+		e.Rate = 30 * s
 		e.Speed = NumberRange.new(0.5, 1.5)
-		e.Acceleration = Vector3.new(0, 5, 0)
-		e.Size = nsk({ { 0, 0.35 }, { 1, 0 } })
-		e.Lifetime = NumberRange.new(0.6, 1.1)
+		e.Acceleration = Vector3.new(0, 4, 0)
+		e.Size = nsk({ { 0, 0.4 }, { 1, 0 } })
+		e.Rotation = NumberRange.new(0, 360)
+		e.Lifetime = NumberRange.new(0.9, 1.6)
 		e.Parent = g
-		task.delay(0.8, function()
+		task.delay(1.8, function()
 			e.Enabled = false
 		end)
 	end
-	fadeOut(list, 1.1, function(g)
-		return { Size = g.Size * 0.5, CFrame = g.CFrame + Vector3.new(0, 1.2, 0) }
+	fadeOut(list, 2.2, function(g)
+		return { Size = g.Size * 0.4, CFrame = g.CFrame + Vector3.new(0, 2, 0) }
+	end)
+	task.delay(2.2, function()
+		for _, g in ipairs(list) do
+			g.Parent = nil
+		end
 	end)
 end
 
-function Body.Launch(char, pos, d, s)
-	local list = ghosts(char)
+function Body.Ghosts(char, color, material)
+	local list = ghosts(char, color, material)
 	hideBody(char)
-	local h = 45 * s
-	for _, g in ipairs(list) do
-		tween(g, 0.7, { CFrame = (g.CFrame + Vector3.new(rnd(1), h, rnd(1))) * CFrame.Angles(rnd(4), rnd(4), rnd(4)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		Debris:AddItem(g, 0.72)
-	end
-	local trail = emit(pos, 0, { Texture = Tex.get("smoke"), Color = ColorSequence.new(Color3.fromRGB(200, 200, 200)), LightEmission = 0, Size = nsk({ { 0, 1 }, { 1, 2.5 } }), Transparency = nsk({ { 0, 0.4 }, { 1, 1 } }), Lifetime = NumberRange.new(0.6, 0.9) })
-	trail.Rate = 60
-	trail.Enabled = true
-	local a = trail.Parent :: Attachment
-	tween(a, 0.7, { CFrame = CFrame.new(pos + Vector3.new(0, h, 0)) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	task.delay(0.7, function()
-		trail.Enabled = false
-		local top = pos + Vector3.new(0, h, 0)
-		flash(top, d.Edge, 10 * s)
-		sparks(top, { d.Edge, d.Blade }, math.floor(40 * s), 40, 1.1, 15)
-		confetti(top, { d.Blade, d.Edge, WHITE }, math.floor(18 * s), 10 * s, 6)
-	end)
+	return list
 end
 
-function Body.Explode(char, pos, d, s)
-	flash(pos, d.Edge, 9 * s)
-	shock(Vector3.new(pos.X, groundY(pos) + 0.2, pos.Z), d.Edge, 10 * s, 0.5)
-	emit(pos, 3, { Texture = Tex.get("boom"), Color = ColorSequence.new(d.Edge, d.Blade), Size = nsk({ { 0, 3 * s }, { 1, 9 * s } }), Transparency = nsk({ { 0, 0 }, { 1, 1 } }), Rotation = NumberRange.new(0, 360), Lifetime = NumberRange.new(0.35, 0.5) })
-	smoke(pos, Color3.fromRGB(70, 66, 70), math.floor(10 * s), 3 * s, 3)
+-- recipes: one unique kill per sword ---------------------------------------------------------
+local R = {}
+
+-- COMMON / UNCOMMON / RARE ----------------------------------------------------------------------
+
+R.BlockBreak = function(char, pos, d, s)
+	Body.Cubes(char, pos, d, s)
+	smoke(pos, Color3.fromRGB(200, 195, 190), 10, 2, 1)
+	flash(pos, WHITE, 4, 0.2)
+end
+
+R.EmberFade = function(char, pos, d, s)
+	Body.Dissolve(char, pos, d, s, "embers")
+	emit(pos, 40, { Texture = Tex.get("embers"), Color = ColorSequence.new(d.Edge, Color3.fromRGB(255, 80, 30)), Speed = NumberRange.new(2, 6), Drag = 1, Acceleration = Vector3.new(0, 6, 0), Size = nsk({ { 0, 0.4 }, { 1, 0 } }), Lifetime = NumberRange.new(1.5, 2.5) })
+	scorch(ground(pos), 2.5, d.Edge, 3.5)
+end
+
+R.ThunderShatter = function(char, pos, d, s)
+	local base = ground(pos)
+	local top = base + Vector3.new(rnd(6), 70, rnd(6))
+	local last = top
+	for i = 1, 10 do
+		local nx = top:Lerp(base, i / 10) + (if i < 10 then Vector3.new(rnd(2.5), 0, rnd(2.5)) else Vector3.zero)
+		local sg = part({ Size = Vector3.new(0.4, 0.4, (nx - last).Magnitude), CFrame = CFrame.lookAt((last + nx) / 2, nx), Color = if i % 2 == 0 then WHITE else d.Edge })
+		tween(sg, 0.6, { Transparency = 1 })
+		Debris:AddItem(sg, 0.65)
+		last = nx
+	end
+	flash(pos, d.Edge, 9, 0.35)
+	Body.Shatter(char, pos, d, s)
+	shock(base + Vector3.new(0, 0.2, 0), d.Edge, 8, 0.6)
+	scorch(base, 3, d.Edge, 4)
+	shake(pos, 0.6, 0.3)
+end
+
+R.Wilt = function(char, pos, d, s)
+	local base = ground(pos)
+	local puddle = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 1, 1), CFrame = CFrame.new(base + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Blade, Material = Enum.Material.Grass })
+	tween(puddle, 1, { Size = Vector3.new(0.1, 7, 7) })
+	local list = Body.Ghosts(char, d.Blade, Enum.Material.Grass)
+	for _, g in ipairs(list) do
+		tween(g, 1.4, { Size = Vector3.new(g.Size.X * 1.3, 0.1, g.Size.Z * 1.3), CFrame = CFrame.new(g.Position.X, base.Y + 0.1, g.Position.Z) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(g, 1.5)
+	end
+	emit(base + Vector3.new(0, 0.5, 0), 30, { Texture = Tex.get("leaf"), Color = ColorSequence.new(d.Edge, d.Blade), LightEmission = 0.2, Speed = NumberRange.new(2, 5), Acceleration = Vector3.new(0, -1, 0), Size = ns(0.5), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Lifetime = NumberRange.new(2, 3) })
+	task.delay(3, function()
+		tween(puddle, 0.8, { Transparency = 1 })
+	end)
+	Debris:AddItem(puddle, 3.9)
+end
+
+R.LeafStorm = function(char, pos, d, s)
+	local list = Body.Ghosts(char, d.Edge, Enum.Material.Neon)
+	local base = ground(pos)
+	local starts = {}
+	for i, g in ipairs(list) do
+		starts[i] = g.CFrame
+	end
+	animate(2.2, function(t)
+		for i, g in ipairs(list) do
+			local a = i * 1.3 + t * 14
+			local r = 1.2 + t * 5
+			g.CFrame = CFrame.new(base + Vector3.new(math.cos(a) * r, 1 + t * 12, math.sin(a) * r)) * CFrame.Angles(t * 9, a, 0)
+			g.Transparency = t
+		end
+	end, function()
+		for _, g in ipairs(list) do
+			g:Destroy()
+		end
+	end)
+	local e = emit(base, 0, { Texture = Tex.get("leaf"), Color = ColorSequence.new(d.Edge, d.Blade), LightEmission = 0.3, Speed = NumberRange.new(4, 8), Acceleration = Vector3.new(0, 6, 0), Size = ns(0.6), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-300, 300), Lifetime = NumberRange.new(1.5, 2.2) })
+	e.Shape = Enum.ParticleEmitterShape.Disc
+	e.Rate = 70
+	e.Enabled = true
+	task.delay(2.2, function()
+		e.Enabled = false
+	end)
+	Debris:AddItem(e.Parent :: Instance, 5)
+end
+
+R.AcidRain = function(char, pos, d, s)
+	local base = ground(pos)
+	local cloud = emit(base + Vector3.new(0, 18, 0), 0, { Texture = Tex.get("smoke"), Color = ColorSequence.new(Color3.fromRGB(50, 70, 45)), LightEmission = 0, Size = ns(5), Transparency = nsk({ { 0, 0.4 }, { 1, 1 } }), Lifetime = NumberRange.new(2, 2.5), Speed = NumberRange.new(0.5) })
+	cloud.Shape = Enum.ParticleEmitterShape.Disc
+	cloud.Rate = 20
+	cloud.Enabled = true
+	local rain = emit(base + Vector3.new(0, 17, 0), 0, { Texture = Tex.get("streak"), Color = ColorSequence.new(d.Blade), Orientation = Enum.ParticleOrientation.VelocityParallel, EmissionDirection = Enum.NormalId.Bottom, SpreadAngle = Vector2.new(0, 0), Speed = NumberRange.new(30), Size = ns(0.5), Lifetime = NumberRange.new(0.55) })
+	rain.Shape = Enum.ParticleEmitterShape.Disc
+	rain.Rate = 160
+	rain.Enabled = true
+	task.delay(0.6, Body.Dissolve, char, pos, d, s, "bubble")
+	task.delay(2.4, function()
+		cloud.Enabled = false
+		rain.Enabled = false
+	end)
+	Debris:AddItem(cloud.Parent :: Instance, 5.2)
+	Debris:AddItem(rain.Parent :: Instance, 3.2)
+	scorch(base, 4, d.Blade, 4)
+end
+
+R.CoralBurst = function(char, pos, d, s)
 	for _, p in ipairs(bodyParts(char)) do
-		local c = chunk(p.Position, 0.6, p.Color, Enum.Material.SmoothPlastic, ((p.Position - pos).Unit * 30 + Vector3.new(0, 25, 0)) * s, 1.8)
+		local c = chunk(p.Position, 0.6, p.Color, Enum.Material.SmoothPlastic, ((p.Position - pos).Unit * 26 + Vector3.new(0, 22, 0)), 3)
 		c.Size = p.Size
 	end
 	hideBody(char)
-	sparks(pos, { d.Edge, d.Blade }, math.floor(30 * s), 45, 0.9, 25)
+	flash(pos, d.Edge, 8, 0.35)
+	emit(pos, 50, { Texture = Tex.get("bubble"), Color = ColorSequence.new(d.Edge, WHITE), Speed = NumberRange.new(4, 10), Drag = 2, Acceleration = Vector3.new(0, 5, 0), Size = nsk({ { 0, 0.3 }, { 1, 0.8 } }), Transparency = nsk({ { 0, 0 }, { 0.8, 0.2 }, { 1, 1 } }), Lifetime = NumberRange.new(1.5, 2.5) })
 end
 
-function Body.Freeze(char, pos, d, s)
-	local block = part({ Size = Vector3.new(4.5, 6.5, 4.5), CFrame = CFrame.new(pos), Color = d.Blade, Material = Enum.Material.Glass, Transparency = 0.4 })
-	for _, p in ipairs(char:GetDescendants()) do
-		if p:IsA("BasePart") then
-			p.Anchored = true
+R.Riptide = function(char, pos, d, s)
+	local base = ground(pos) + Vector3.new(0, 0.15, 0)
+	emit(CFrame.new(base), 1, { Texture = Tex.get("rune"), Color = ColorSequence.new(d.Edge), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(0, 0), Speed = NumberRange.new(0.01), Size = nsk({ { 0, 1 }, { 0.2, 9 }, { 1, 2 } }), RotSpeed = NumberRange.new(-260), Transparency = nsk({ { 0, 0.2 }, { 1, 1 } }), Lifetime = NumberRange.new(2.2) })
+	local list = Body.Ghosts(char, d.Blade, Enum.Material.Glass)
+	local starts = {}
+	for i, g in ipairs(list) do
+		starts[i] = g.Position - base
+	end
+	animate(1.6, function(t)
+		for i, g in ipairs(list) do
+			local v = starts[i]
+			local a = t * 10
+			local r = Vector3.new(v.X, 0, v.Z).Magnitude * (1 - t) + 0.01
+			local ang = math.atan2(v.Z, v.X) + a
+			g.CFrame = CFrame.new(base + Vector3.new(math.cos(ang) * r, v.Y * (1 - t), math.sin(ang) * r)) * CFrame.Angles(0, a, 0)
+			g.Size = g.Size * 0.985
+		end
+	end, function()
+		for _, g in ipairs(list) do
+			g:Destroy()
+		end
+		emit(base, 40, { Texture = Tex.get("bubble"), Color = ColorSequence.new(WHITE, d.Edge), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(20, 20), Speed = NumberRange.new(8, 16), Acceleration = Vector3.new(0, -10, 0), Size = nsk({ { 0, 0.5 }, { 1, 0.2 } }), Lifetime = NumberRange.new(1, 1.6) })
+	end)
+end
+
+R.SharkFrenzy = function(char, pos, d, s, def)
+	Body.Cubes(char, pos, d, s)
+	local base = ground(pos)
+	-- sword fins circling, then snapping in
+	local fins = {}
+	for i = 1, 5 do
+		local ok, h = pcall(SwordModel.build, def, 0.7)
+		if ok and h then
+			table.insert(fins, { h = strip(h), a = i / 5 * math.pi * 2 })
 		end
 	end
-	emit(pos, 30, { Texture = Tex.get("snowflake"), Color = ColorSequence.new(WHITE, d.Blade), Speed = NumberRange.new(2, 6), Drag = 2, Size = nsk({ { 0, 0.5 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90), Lifetime = NumberRange.new(0.8, 1.2) })
+	animate(1.4, function(t)
+		for _, f in ipairs(fins) do
+			local a = f.a + t * 9
+			local r = 8 * (1 - t * 0.85)
+			local p = base + Vector3.new(math.cos(a) * r, 0.6, math.sin(a) * r)
+			local tangent = Vector3.new(-math.sin(a), 0, math.cos(a))
+			SwordModel.place(f.h, CFrame.lookAt(p, p - Vector3.new(0, 1, 0), tangent) * CFrame.new(0, 0, -1.6))
+		end
+	end, function()
+		emit(base + Vector3.new(0, 1, 0), 60, { Texture = Tex.get("bubble"), Color = ColorSequence.new(WHITE, d.Edge), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(40, 40), Speed = NumberRange.new(10, 20), Acceleration = Vector3.new(0, -20, 0), Size = nsk({ { 0, 0.5 }, { 1, 0.2 } }), Lifetime = NumberRange.new(1, 1.6) })
+		shock(base + Vector3.new(0, 0.2, 0), d.Edge, 9, 0.7)
+		for _, f in ipairs(fins) do
+			fadeModel(f.h, 1.2)
+		end
+	end)
+end
+
+R.BurnOut = function(char, pos, d, s)
+	for _, p in ipairs(bodyParts(char)) do
+		for _ = 1, 3 do
+			chunk(p.CFrame * Vector3.new(rnd(0.4), rnd(0.6), rnd(0.3)), 0.5, Color3.fromRGB(40, 36, 36), Enum.Material.Slate, Vector3.new(rnd(8), 6 + math.random() * 6, rnd(8)), 3)
+		end
+	end
+	hideBody(char)
+	emit(pos, 60, { Texture = Tex.get("embers"), Color = ColorSequence.new(d.Edge, Color3.fromRGB(255, 60, 20)), Speed = NumberRange.new(3, 9), Drag = 1, Acceleration = Vector3.new(0, 7, 0), Size = nsk({ { 0, 0.45 }, { 1, 0 } }), Lifetime = NumberRange.new(1.6, 2.6) })
+	lingerSmoke(ground(pos) + Vector3.new(0, 1, 0), Color3.fromRGB(45, 40, 40), 1.5, 2)
+end
+
+R.Meltdown = function(char, pos, d, s)
+	local base = ground(pos)
+	local puddle = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 1, 1), CFrame = CFrame.new(base + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Edge, Material = Enum.Material.CrackedLava })
+	tween(puddle, 0.9, { Size = Vector3.new(0.1, 8, 8) })
+	local list = Body.Ghosts(char, d.Edge, Enum.Material.Neon)
+	for _, g in ipairs(list) do
+		tween(g, 1, { Size = Vector3.new(g.Size.X * 1.4, 0.1, g.Size.Z * 1.4), CFrame = CFrame.new(g.Position.X, base.Y + 0.1, g.Position.Z) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(g, 1.05)
+	end
 	task.delay(0.9, function()
-		block:Destroy()
-		Body.Cubes(char, pos, { Blade = d.Blade, Edge = WHITE }, s)
+		local fire = emit(base, 0, { Texture = Tex.get("fire"), Color = ColorSequence.new(d.Edge, d.Blade), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(8, 8), Speed = NumberRange.new(18, 26), Size = nsk({ { 0, 2.5 }, { 1, 0.5 } }), Lifetime = NumberRange.new(0.7, 1) })
+		fire.Rate = 90
+		fire.Enabled = true
+		light(base + Vector3.new(0, 4, 0), d.Edge, 25, 4, 2)
+		task.delay(1.4, function()
+			fire.Enabled = false
+		end)
+		Debris:AddItem(fire.Parent :: Instance, 2.6)
 	end)
+	task.delay(3.4, function()
+		tween(puddle, 0.8, { Transparency = 1 })
+	end)
+	Debris:AddItem(puddle, 4.3)
 end
 
-function Body.Melt(char, pos, d, s)
-	local gy = groundY(pos)
-	local puddle = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.12, 1, 1), CFrame = CFrame.new(pos.X, gy + 0.06, pos.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Blade })
-	tween(puddle, 0.8, { Size = Vector3.new(0.12, 7 * s, 7 * s) })
-	local list = ghosts(char, d.Blade, Enum.Material.Neon, 0)
-	hideBody(char)
-	for _, g in ipairs(list) do
-		tween(g, 0.8, { Size = Vector3.new(g.Size.X * 1.4, 0.1, g.Size.Z * 1.4), CFrame = CFrame.new(g.Position.X, gy + 0.1, g.Position.Z), Transparency = 0.4 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		Debris:AddItem(g, 0.85)
+R.HellBurst = function(char, pos, d, s)
+	for _, p in ipairs(bodyParts(char)) do
+		local c = chunk(p.Position, 0.6, d.Blade, Enum.Material.Neon, ((p.Position - pos).Unit * 30 + Vector3.new(0, 25, 0)), 3)
+		c.Size = p.Size
 	end
-	smoke(Vector3.new(pos.X, gy + 0.5, pos.Z), d.Edge, 12, 2, 4)
+	hideBody(char)
+	local base = ground(pos)
+	flash(pos, d.Edge, 10, 0.4)
+	for k = 1, 12 do
+		local a = k / 12 * math.pi * 2
+		local p = base + Vector3.new(math.cos(a) * 4, 0, math.sin(a) * 4)
+		local f = emit(p, 0, { Texture = Tex.get("fire"), Color = ColorSequence.new(d.Edge, d.Blade), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(10, 10), Speed = NumberRange.new(6, 10), Size = nsk({ { 0, 1.6 }, { 1, 0 } }), Lifetime = NumberRange.new(0.5, 0.8) })
+		f.Rate = 30
+		f.Enabled = true
+		task.delay(2, function()
+			f.Enabled = false
+		end)
+		Debris:AddItem(f.Parent :: Instance, 3)
+	end
+	shock(base + Vector3.new(0, 0.2, 0), d.Edge, 10, 0.7)
+	scorch(base, 5, d.Edge, 4)
+	shake(pos, 0.7, 0.4)
+end
+
+R.ColdSnap = function(char, pos, d, s)
+	local block = part({ Size = Vector3.new(4.5, 6.5, 4.5), CFrame = CFrame.new(pos), Color = d.Blade, Material = Enum.Material.Glass, Transparency = 0.4 })
+	local list = Body.Ghosts(char, d.Blade, Enum.Material.Ice)
 	task.delay(1.4, function()
-		tween(puddle, 0.6, { Transparency = 1 })
+		block:Destroy()
+		for _, g in ipairs(list) do
+			for _ = 1, 3 do
+				chunk(g.Position, 0.5 + math.random() * 0.3, if math.random() < 0.5 then d.Blade else WHITE, Enum.Material.Ice, Vector3.new(rnd(16), 12 + math.random() * 10, rnd(16)), 3)
+			end
+			g:Destroy()
+		end
+		flash(pos, WHITE, 6, 0.3)
 	end)
-	Debris:AddItem(puddle, 2.1)
 end
 
-function Body.Vaporise(char, pos, d, s)
-	local list = ghosts(char, WHITE, Enum.Material.Neon, 0)
-	hideBody(char)
-	for _, g in ipairs(list) do
-		tween(g, 0.12, { Color = d.Edge, Size = g.Size * 1.1 })
+R.FlashFreeze = function(char, pos, d, s)
+	local list = Body.Ghosts(char, d.Blade, Enum.Material.Glass)
+	local e = emit(pos, 0, { Texture = Tex.get("snowflake"), Color = ColorSequence.new(WHITE, d.Blade), Speed = NumberRange.new(1, 3), Size = nsk({ { 0, 0.6 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Lifetime = NumberRange.new(1.5, 2) })
+	e.Shape = Enum.ParticleEmitterShape.Box
+	e.Rate = 30
+	e.Enabled = true
+	task.delay(1.6, function()
+		e.Enabled = false
+		for _, g in ipairs(list) do
+			g:Destroy()
+		end
+		Body.Shatter(char, pos, { Blade = d.Blade, Edge = WHITE }, s)
+		flash(pos, WHITE, 6, 0.3)
+	end)
+	Debris:AddItem(e.Parent :: Instance, 4)
+end
+
+R.Glacier = function(char, pos, d, s)
+	local base = ground(pos)
+	Body.Cubes(char, pos, { Blade = d.Blade, Edge = WHITE }, s)
+	for i = 1, 9 do
+		local a = i / 9 * math.pi * 2
+		task.delay(i * 0.04, function()
+			local p = base + Vector3.new(math.cos(a) * (2 + i % 3), 0, math.sin(a) * (2 + i % 3))
+			local sp = part({ Size = Vector3.new(1, 0.2, 1), CFrame = CFrame.new(p) * CFrame.Angles(math.cos(a) * 0.4, a, math.sin(a) * -0.4), Color = d.Blade, Material = Enum.Material.Glass, Transparency = 0.15 })
+			local h = 4 + math.random() * 4
+			tween(sp, 0.18, { Size = Vector3.new(1, h, 1), CFrame = sp.CFrame * CFrame.new(0, h / 2, 0) })
+			task.delay(3, function()
+				tween(sp, 0.6, { Transparency = 1, Size = Vector3.new(0.2, h, 0.2) })
+			end)
+			Debris:AddItem(sp, 3.7)
+		end)
 	end
-	task.delay(0.12, function()
-		fadeOut(list, 0.35, function(g)
-			return { Size = g.Size * 0.2 }
+	shake(pos, 0.5, 0.3)
+end
+
+R.FadeAway = function(char, pos, d, s)
+	local base = ground(pos)
+	shock(base + Vector3.new(0, 0.15, 0), d.Edge, 4, 2.4, "rune")
+	local list = Body.Ghosts(char, Color3.fromRGB(20, 18, 24), Enum.Material.SmoothPlastic)
+	for _, g in ipairs(list) do
+		tween(g, 2, { CFrame = g.CFrame - Vector3.new(0, 7, 0) }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+		Debris:AddItem(g, 2)
+	end
+	lingerSmoke(base + Vector3.new(0, 0.5, 0), d.Blade, 1.5, 2)
+end
+
+R.Implode = function(char, pos, d, s)
+	local list = Body.Ghosts(char, d.Blade, Enum.Material.Neon)
+	for _, g in ipairs(list) do
+		tween(g, 0.9, { CFrame = CFrame.new(pos), Size = Vector3.new(0.05, 0.05, 0.05) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		Debris:AddItem(g, 0.92)
+	end
+	local orb = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.3, 0.3, 0.3), Position = pos, Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
+	tween(orb, 0.9, { Size = Vector3.new(3, 3, 3) })
+	emit(pos, 1, { Texture = Tex.get("implode"), Color = ColorSequence.new(d.Edge), Size = nsk({ { 0, 9 }, { 1, 0.5 } }), Transparency = nsk({ { 0, 0.4 }, { 1, 0 } }), Lifetime = NumberRange.new(0.9) })
+	task.delay(1.4, function()
+		tween(orb, 0.15, { Size = Vector3.new(0.1, 0.1, 0.1) })
+		task.delay(0.15, function()
+			flash(pos, d.Edge, 9, 0.4)
+			sparks(pos, { d.Edge, WHITE }, 40, 45, 1, 5)
+			shake(pos, 0.5, 0.3)
 		end)
 	end)
-	flash(pos, d.Edge, 7 * s)
-	emit(pos, math.floor(40 * s), { Texture = Tex.get("glow"), Color = ColorSequence.new(Color3.fromRGB(40, 38, 44)), LightEmission = 0, Speed = NumberRange.new(1, 4), Acceleration = Vector3.new(0, 3, 0), Drag = 1, Size = nsk({ { 0, 0.4 }, { 1, 0 } }), Lifetime = NumberRange.new(1, 1.8) })
+	Debris:AddItem(orb, 1.6)
 end
 
-function Body.Ascend(char, pos, d, s)
-	local list = ghosts(char, d.Edge, Enum.Material.Neon, 0.2)
-	hideBody(char)
-	fadeOut(list, 1.8, function(g)
-		return { CFrame = g.CFrame + Vector3.new(0, 14 * s, 0) }
-	end)
-	emit(pos + Vector3.new(0, 6, 0), 1, { Texture = Tex.get("glow"), Color = ColorSequence.new(d.Edge), Size = nsk({ { 0, 4 }, { 0.5, 6 * s }, { 1, 2 } }), Squash = ns(-2.5), Transparency = nsk({ { 0, 0.6 }, { 0.3, 0.2 }, { 1, 1 } }), Lifetime = NumberRange.new(1.8) })
-	emit(pos, math.floor(30 * s), { Texture = Tex.get("spark4"), Color = ColorSequence.new(WHITE, d.Edge), Speed = NumberRange.new(1, 3), Acceleration = Vector3.new(0, 8, 0), Size = nsk({ { 0, 0.4 }, { 1, 0 } }), Lifetime = NumberRange.new(1, 1.6) })
-end
-
-function Body.Sink(char, pos, d, s)
-	local gy = groundY(pos)
-	shock(Vector3.new(pos.X, gy + 0.15, pos.Z), d.Edge, 4 * s, 1.4, "rune")
-	local list = ghosts(char)
-	hideBody(char)
-	for _, g in ipairs(list) do
-		tween(g, 1, { CFrame = g.CFrame - Vector3.new(0, 7, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		Debris:AddItem(g, 1)
+R.Reap = function(char, pos, d, s)
+	for i, rot in ipairs({ 30, -40, 80, -10 }) do
+		task.delay((i - 1) * 0.12, function()
+			emit(pos + Vector3.new(0, 0.5, 0), 1, { Texture = Tex.get("slash"), Color = ColorSequence.new(WHITE, d.Edge), Size = nsk({ { 0, 3 }, { 0.4, 9 }, { 1, 10 } }), Rotation = NumberRange.new(rot), Transparency = nsk({ { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } }), Lifetime = NumberRange.new(0.5), ZOffset = 2 })
+			sparks(pos, { WHITE, d.Edge }, 12, 30, 0.6, 10)
+		end)
 	end
-	smoke(Vector3.new(pos.X, gy + 0.3, pos.Z), d.Blade, 10, 2, 3)
+	task.delay(0.5, Body.Dissolve, char, pos, { Blade = Color3.new(0, 0, 0), Edge = d.Edge }, s, "smoke")
 end
 
-function Body.Shrink(char, pos, d, s)
-	local list = ghosts(char, d.Blade, Enum.Material.Neon, 0)
-	hideBody(char)
+R.Stardust = function(char, pos, d, s)
+	Body.Cubes(char, pos, d, s)
+	emit(pos, 60, { Texture = Tex.get("star"), Color = ColorSequence.new(WHITE, d.Edge), Speed = NumberRange.new(4, 12), Drag = 2, Acceleration = Vector3.new(0, -2, 0), Size = nsk({ { 0, 0.6 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Lifetime = NumberRange.new(1.5, 2.5) })
+end
+
+R.Moonrise = function(char, pos, d, s)
+	local list = Body.Ghosts(char, d.Edge, Enum.Material.Neon)
+	fadeOut(list, 2.5, function(g)
+		return { CFrame = g.CFrame + Vector3.new(0, 16, 0) }
+	end)
+	emit(pos + Vector3.new(0, 18, 0), 1, { Texture = Tex.get("orb"), Color = ColorSequence.new(Color3.fromRGB(230, 235, 255)), Size = nsk({ { 0, 0 }, { 0.3, 7 }, { 1, 7 } }), Transparency = nsk({ { 0, 0.2 }, { 0.7, 0.3 }, { 1, 1 } }), Lifetime = NumberRange.new(3) })
+	emit(pos, 30, { Texture = Tex.get("spark4"), Color = ColorSequence.new(WHITE, d.Edge), Speed = NumberRange.new(1, 3), Acceleration = Vector3.new(0, 6, 0), Size = nsk({ { 0, 0.5 }, { 1, 0 } }), Lifetime = NumberRange.new(1.5, 2.5) })
+end
+
+R.CometStrike = function(char, pos, d, s)
+	local from = pos + Vector3.new(30, 40, 10)
+	local head = emit(from, 0, { Texture = Tex.get("glow"), Color = ColorSequence.new(WHITE, d.Edge), Size = nsk({ { 0, 3 }, { 1, 0 } }), Lifetime = NumberRange.new(0.3, 0.5) })
+	head.Rate = 200
+	head.Enabled = true
+	local a = head.Parent :: Attachment
+	tween(a, 0.4, { CFrame = CFrame.new(pos) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.4, function()
+		head.Enabled = false
+		Body.Shatter(char, pos, d, s)
+		flash(pos, d.Edge, 10, 0.4)
+		shock(ground(pos) + Vector3.new(0, 0.2, 0), d.Edge, 10, 0.7)
+		scorch(ground(pos), 3.5, d.Edge, 4)
+		shake(pos, 0.7, 0.3)
+	end)
+	Debris:AddItem(a, 1.2)
+end
+
+R.Blessed = function(char, pos, d, s)
+	Body.Dissolve(char, pos, d, s, "star")
+	local base = ground(pos) + Vector3.new(0, 0.2, 0)
+	shock(base, d.Edge, 8, 1)
+	task.delay(0.3, shock, base, WHITE, 6, 1)
+	emit(pos + Vector3.new(0, 4, 0), 1, { Texture = Tex.get("glow"), Color = ColorSequence.new(d.Edge), Size = nsk({ { 0, 2 }, { 0.5, 8 }, { 1, 3 } }), Squash = ns(-2), Transparency = nsk({ { 0, 0.5 }, { 1, 1 } }), Lifetime = NumberRange.new(2.4) })
+end
+
+R.HaloLift = function(char, pos, d, s)
+	local list = Body.Ghosts(char, d.Edge, Enum.Material.Neon)
+	fadeOut(list, 2.6, function(g)
+		return { CFrame = g.CFrame + Vector3.new(0, 18, 0) }
+	end)
+	local halo = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 2.2, 2.2), CFrame = CFrame.new(pos + Vector3.new(0, 3.3, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Guard })
+	tween(halo, 2.6, { CFrame = halo.CFrame + Vector3.new(0, 18, 0), Transparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+	Debris:AddItem(halo, 2.7)
+	emit(pos, 40, { Texture = Tex.get("petal"), Color = ColorSequence.new(WHITE), LightEmission = 0.5, Speed = NumberRange.new(2, 5), Acceleration = Vector3.new(0, -1, 0), Size = ns(0.5), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Lifetime = NumberRange.new(2, 3) })
+end
+
+R.Judgement = function(char, pos, d, s)
+	skyBeam(pos, d.Edge, 4, 1.4)
+	task.delay(0.15, Body.Shatter, char, pos, d, s, Enum.Material.Neon)
+	shock(ground(pos) + Vector3.new(0, 0.2, 0), d.Edge, 10, 0.8)
+	scorch(ground(pos), 3, d.Edge, 4)
+	shake(pos, 0.6, 0.4)
+end
+
+-- LEGENDARY: each has its own kind of explosion ---------------------------------------------
+
+-- a golden beam from the sky, then the blast
+R.GoldenBeam = function(char, pos, d, s)
+	local base = ground(pos)
+	shock(base + Vector3.new(0, 0.15, 0), d.Edge, 3, 0.7, "rune")
+	task.delay(0.45, function()
+		skyBeam(pos, d.Edge, 7, 1)
+		Body.Cubes(char, pos, d, s)
+		task.delay(0.5, bigBoom, pos, d.Edge, d.Guard, 1)
+	end)
+end
+
+-- a green mushroom cloud
+R.NatureBomb = function(char, pos, d, s)
+	local base = ground(pos)
+	Body.Cubes(char, pos, d, s)
+	flash(pos, d.Edge, 12, 0.5)
+	local col = emit(base, 0, { Texture = Tex.get("smoke"), Color = ColorSequence.new(d.Edge, d.Blade), LightEmission = 0.4, EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(6, 6), Speed = NumberRange.new(16, 20), Size = nsk({ { 0, 2.5 }, { 1, 4 } }), Transparency = nsk({ { 0, 0.2 }, { 1, 1 } }), Lifetime = NumberRange.new(1, 1.2) })
+	col.Rate = 60
+	col.Enabled = true
+	task.delay(0.7, function()
+		col.Enabled = false
+		local top = base + Vector3.new(0, 18, 0)
+		emit(top, 30, { Texture = Tex.get("smoke"), Color = ColorSequence.new(d.Edge, d.Blade), LightEmission = 0.4, Speed = NumberRange.new(6, 12), Drag = 2, Size = nsk({ { 0, 4 }, { 1, 7 } }), Transparency = nsk({ { 0, 0.2 }, { 1, 1 } }), Rotation = NumberRange.new(0, 360), Lifetime = NumberRange.new(2, 3) })
+		shock(top, d.Edge, 12, 1.2, "ringthin")
+		emit(top, 50, { Texture = Tex.get("leaf"), Color = ColorSequence.new(d.Edge, d.Blade), LightEmission = 0.2, Speed = NumberRange.new(10, 18), Drag = 2, Acceleration = Vector3.new(0, -4, 0), Size = ns(0.7), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-200, 200), Lifetime = NumberRange.new(2.5, 3.5) })
+	end)
+	shock(base + Vector3.new(0, 0.2, 0), d.Edge, 16, 0.9)
+	scorch(base, 6, d.Edge, 5)
+	shake(pos, 1, 0.6)
+	Debris:AddItem(col.Parent :: Instance, 3)
+end
+
+-- a geyser that blasts the body sky-high
+R.Geyser = function(char, pos, d, s)
+	local base = ground(pos)
+	local list = Body.Ghosts(char)
+	local col = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, 3, 3), CFrame = CFrame.new(base) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Blade, Material = Enum.Material.Glass, Transparency = 0.3 })
+	tween(col, 0.35, { Size = Vector3.new(36, 3.5, 3.5), CFrame = CFrame.new(base + Vector3.new(0, 18, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
 	for _, g in ipairs(list) do
-		tween(g, 0.5, { CFrame = CFrame.new(pos), Size = Vector3.new(0.05, 0.05, 0.05) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		tween(g, 0.5, { CFrame = (g.CFrame + Vector3.new(0, 36, 0)) * CFrame.Angles(rnd(3), rnd(3), rnd(3)) }, Enum.EasingStyle.Quad)
 		Debris:AddItem(g, 0.52)
 	end
-	emit(pos, 1, { Texture = Tex.get("implode"), Color = ColorSequence.new(d.Edge), Size = nsk({ { 0, 8 * s }, { 1, 0.5 } }), Transparency = nsk({ { 0, 0.4 }, { 1, 0 } }), Lifetime = NumberRange.new(0.5) })
 	task.delay(0.5, function()
-		flash(pos, d.Edge, 5 * s, 0.25)
-		sparks(pos, { d.Edge, WHITE }, 20, 30, 0.6, 10)
+		local top = base + Vector3.new(0, 36, 0)
+		bigBoom(top, d.Edge, d.Blade, 0.8)
+		emit(top, 80, { Texture = Tex.get("bubble"), Color = ColorSequence.new(WHITE, d.Edge), Speed = NumberRange.new(10, 20), Acceleration = Vector3.new(0, -25, 0), Size = nsk({ { 0, 0.5 }, { 1, 0.3 } }), Lifetime = NumberRange.new(1.8, 2.4) })
+	end)
+	task.delay(1.6, function()
+		tween(col, 0.6, { Size = Vector3.new(36, 0.2, 0.2), Transparency = 1 })
+	end)
+	Debris:AddItem(col, 2.3)
+	shock(base + Vector3.new(0, 0.2, 0), d.Edge, 10, 0.8)
+end
+
+-- three meteors, the last one right on top of them
+R.MeteorShower = function(char, pos, d, s)
+	local base = ground(pos)
+	local spots = { base + Vector3.new(7, 0, -4), base + Vector3.new(-6, 0, 5), base }
+	for i, hit in ipairs(spots) do
+		task.delay((i - 1) * 0.35, function()
+			local from = hit + Vector3.new(30, 60, 12)
+			local rock = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(2.5, 2.5, 2.5), Position = from, Color = Color3.fromRGB(70, 55, 50), Material = Enum.Material.CrackedLava })
+			local fire = Instance.new("ParticleEmitter")
+			fire.Texture = Tex.get("fire")
+			fire.Color = ColorSequence.new(d.Edge, d.Blade)
+			fire.LightEmission = 1
+			fire.Rate = 90
+			fire.Size = nsk({ { 0, 3 }, { 1, 0 } })
+			fire.Lifetime = NumberRange.new(0.3, 0.5)
+			fire.Speed = NumberRange.new(0)
+			fire.Parent = rock
+			tween(rock, 0.45, { Position = hit + Vector3.new(0, 1, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			task.delay(0.45, function()
+				rock:Destroy()
+				if i == #spots then
+					Body.Cubes(char, pos, d, s)
+					bigBoom(hit + Vector3.new(0, 1, 0), d.Edge, d.Blade, 1)
+				else
+					flash(hit, d.Edge, 8, 0.35)
+					shock(hit + Vector3.new(0, 0.2, 0), d.Edge, 8, 0.6)
+					scorch(hit, 3, d.Edge, 4)
+					smoke(hit, Color3.fromRGB(60, 55, 55), 8, 2.5, 3)
+					shake(hit, 0.6, 0.3)
+				end
+			end)
+		end)
+	end
+end
+
+-- a wave of ice spikes racing outwards
+R.FrostNova = function(char, pos, d, s)
+	local base = ground(pos)
+	Body.Cubes(char, pos, { Blade = d.Blade, Edge = WHITE }, s)
+	flash(pos, WHITE, 12, 0.4)
+	for ring = 1, 3 do
+		local r = ring * 4
+		local n = 6 + ring * 4
+		task.delay(ring * 0.12, function()
+			for i = 1, n do
+				local a = i / n * math.pi * 2 + ring
+				local p = base + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+				local h = 6 - ring + math.random() * 2
+				local sp = part({ Size = Vector3.new(1.1, 0.2, 1.1), CFrame = CFrame.new(p) * CFrame.Angles(math.cos(a) * 0.5, a, math.sin(a) * -0.5), Color = if i % 2 == 0 then d.Blade else WHITE, Material = Enum.Material.Glass, Transparency = 0.15 })
+				tween(sp, 0.15, { Size = Vector3.new(1.1, h, 1.1), CFrame = sp.CFrame * CFrame.new(0, h / 2, 0) })
+				task.delay(3, function()
+					tween(sp, 0.6, { Transparency = 1 })
+				end)
+				Debris:AddItem(sp, 3.7)
+			end
+			shock(base + Vector3.new(0, 0.2, 0), d.Blade, r + 3, 0.6)
+		end)
+	end
+	local snow = emit(base + Vector3.new(0, 1, 0), 0, { Texture = Tex.get("snowflake"), Color = ColorSequence.new(WHITE, d.Blade), Speed = NumberRange.new(8, 14), Drag = 1, Size = nsk({ { 0, 0.6 }, { 1, 0.2 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-200, 200), Lifetime = NumberRange.new(1.5, 2) })
+	snow.Rate = 80
+	snow.Enabled = true
+	task.delay(2.5, function()
+		snow.Enabled = false
+	end)
+	Debris:AddItem(snow.Parent :: Instance, 4.6)
+	shake(pos, 0.9, 0.5)
+end
+
+-- a black hole that eats everything, then bursts
+R.VoidCollapse = function(char, pos, d, s)
+	local c = pos + Vector3.new(0, 2, 0)
+	local list = Body.Ghosts(char, d.Blade, Enum.Material.Neon)
+	local hole = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.5, 0.5, 0.5), Position = c, Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
+	tween(hole, 0.4, { Size = Vector3.new(6, 6, 6) })
+	for _, g in ipairs(list) do
+		tween(g, 1.4, { CFrame = CFrame.new(c) * CFrame.Angles(rnd(6), rnd(6), rnd(6)), Size = Vector3.new(0.05, 0.05, 0.05) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(g, 1.42)
+	end
+	local holder = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(20, 20, 20), Position = c, Transparency = 1 })
+	local pull = Instance.new("ParticleEmitter")
+	pull.Texture = Tex.get("streak")
+	pull.Color = ColorSequence.new(d.Edge, WHITE)
+	pull.LightEmission = 1
+	pull.Shape = Enum.ParticleEmitterShape.Sphere
+	pull.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
+	pull.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	pull.Orientation = Enum.ParticleOrientation.VelocityParallel
+	pull.Speed = NumberRange.new(18, 24)
+	pull.Rate = 140
+	pull.Size = nsk({ { 0, 0.6 }, { 1, 0 } })
+	pull.Lifetime = NumberRange.new(0.4, 0.5)
+	pull.Parent = holder
+	emit(c, 1, { Texture = Tex.get("glow"), Color = ColorSequence.new(d.Edge), Size = ns(12), Transparency = nsk({ { 0, 0.3 }, { 1, 1 } }), Lifetime = NumberRange.new(1.8) })
+	shake(pos, 0.4, 1.6)
+	task.delay(1.6, function()
+		pull.Enabled = false
+		tween(hole, 0.15, { Size = Vector3.new(0.1, 0.1, 0.1) })
+		task.delay(0.15, bigBoom, c, d.Edge, d.Blade, 1.1)
+	end)
+	Debris:AddItem(hole, 1.9)
+	Debris:AddItem(holder, 2.2)
+end
+
+-- a falling star crashes into them
+R.StarFall = function(char, pos, d, s)
+	local from = pos + Vector3.new(-40, 70, 20)
+	local holder = part({ Size = Vector3.new(0.2, 0.2, 0.2), Position = from, Transparency = 1 })
+	local at = Instance.new("Attachment")
+	at.Parent = holder
+	local star = Instance.new("ParticleEmitter")
+	star.Texture = Tex.get("star")
+	star.Color = ColorSequence.new(WHITE, d.Edge)
+	star.LightEmission = 1
+	star.Rate = 30
+	star.Size = nsk({ { 0, 6 }, { 1, 1 } })
+	star.RotSpeed = NumberRange.new(200)
+	star.Lifetime = NumberRange.new(0.25)
+	star.Speed = NumberRange.new(0)
+	star.Parent = at
+	local trail = star:Clone()
+	trail.Texture = Tex.get("glow")
+	trail.Rate = 150
+	trail.Size = nsk({ { 0, 3 }, { 1, 0 } })
+	trail.Lifetime = NumberRange.new(0.5, 0.8)
+	trail.Parent = at
+	tween(holder, 0.7, { Position = pos }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(0.7, function()
+		holder:Destroy()
+		Body.Cubes(char, pos, d, s)
+		bigBoom(pos, d.Edge, d.Blade, 1)
+		emit(pos, 40, { Texture = Tex.get("star"), Color = ColorSequence.new(WHITE, d.Edge), Speed = NumberRange.new(20, 35), Drag = 3, Size = nsk({ { 0, 1.2 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-200, 200), Lifetime = NumberRange.new(1.2, 2) })
 	end)
 end
 
-function Body.Poof(char, pos, d, s)
-	smoke(pos, Color3.fromRGB(235, 235, 240), math.floor(14 * s), 2.5, 1)
+-- a burning cross of light
+R.HolyCross = function(char, pos, d, s)
+	local base = ground(pos)
+	local v = part({ Size = Vector3.new(2, 0.2, 2), CFrame = CFrame.new(base), Color = d.Edge })
+	local h = part({ Size = Vector3.new(0.2, 2, 2), CFrame = CFrame.new(base + Vector3.new(0, 9, 0)), Color = d.Edge, Transparency = 1 })
+	tween(v, 0.3, { Size = Vector3.new(2, 24, 2), CFrame = CFrame.new(base + Vector3.new(0, 12, 0)) })
+	task.delay(0.3, function()
+		h.Transparency = 0
+		tween(h, 0.2, { Size = Vector3.new(14, 2, 2) })
+		Body.Shatter(char, pos, d, s, Enum.Material.Neon)
+		bigBoom(pos, d.Edge, WHITE, 1)
+	end)
+	light(base + Vector3.new(0, 10, 0), d.Edge, 40, 5, 2.5)
+	task.delay(2, function()
+		tween(v, 0.6, { Transparency = 1, Size = Vector3.new(0.2, 24, 0.2) })
+		tween(h, 0.6, { Transparency = 1, Size = Vector3.new(14, 0.2, 0.2) })
+	end)
+	Debris:AddItem(v, 2.7)
+	Debris:AddItem(h, 2.7)
+end
+
+-- GODLY: summons ------------------------------------------------------------------------------
+
+-- an angel flies down, fires a holy arrow, and the hit explodes
+R.AngelArcher = function(char, pos, d, s)
+	local list = Body.Ghosts(char)
+	local camDir = Vector3.new(rnd(1), 0, rnd(1))
+	camDir = if camDir.Magnitude < 0.1 then Vector3.new(1, 0, 0) else camDir.Unit
+	local hover = pos + camDir * 10 + Vector3.new(0, 13, 0)
+	local startP = hover + Vector3.new(0, 22, 0)
+	local rig = newRig()
+	local robe, gold, skin = Color3.fromRGB(250, 250, 255), Color3.fromRGB(255, 215, 90), Color3.fromRGB(255, 224, 196)
+	rig.add(part({ Size = Vector3.new(2, 2.2, 1.1), Color = robe, Material = Enum.Material.SmoothPlastic }), CFrame.new(0, 0.6, 0))
+	local skirt = part({ Size = Vector3.new(2.4, 2.4, 1.6), Color = robe, Material = Enum.Material.SmoothPlastic })
+	rig.add(skirt, CFrame.new(0, -1.7, 0))
+	rig.add(part({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.3, 1.3, 1.3), Color = skin, Material = Enum.Material.SmoothPlastic }), CFrame.new(0, 2.4, 0))
+	rig.add(part({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.4, 1.2, 1.4), Color = gold, Material = Enum.Material.SmoothPlastic }), CFrame.new(0, 2.7, 0.15))
+	for i = 1, 12 do
+		local a = i / 12 * math.pi * 2
+		rig.add(part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.28, 0.28, 0.28), Color = gold }), CFrame.new(math.cos(a) * 0.8, 3.55, math.sin(a) * 0.8))
+	end
+	-- arms: left holds the bow out front, right draws
+	rig.add(part({ Size = Vector3.new(0.5, 0.5, 1.8), Color = robe, Material = Enum.Material.SmoothPlastic }), CFrame.new(-0.6, 1.2, -1))
+	rig.add(part({ Size = Vector3.new(0.5, 0.5, 1.2), Color = robe, Material = Enum.Material.SmoothPlastic }), CFrame.new(0.6, 1.2, -0.5))
+	-- bow: a golden arc in front of the left hand
+	local tips = {}
+	for i = 0, 6 do
+		local y0, y1 = -1.5 + i * 0.5, -1.5 + (i + 1) * 0.5
+		local z0, z1 = -2 - 0.55 * (1 - (y0 / 1.75) ^ 2), -2 - 0.55 * (1 - (y1 / 1.75) ^ 2)
+		local p0, p1 = Vector3.new(-0.6, 1.2 + y0, z0), Vector3.new(-0.6, 1.2 + y1, z1)
+		rig.add(part({ Size = Vector3.new(0.18, 0.18, (p1 - p0).Magnitude + 0.05), Color = gold }), CFrame.lookAt((p0 + p1) / 2, p1))
+		if i == 0 then
+			tips[1] = p0
+		end
+		if i == 6 then
+			tips[2] = p1
+		end
+	end
+	rig.add(part({ Size = Vector3.new(0.05, 0.05, (tips[2] - tips[1]).Magnitude), Color = WHITE }), CFrame.lookAt((tips[1] + tips[2]) / 2, tips[2]))
+	-- wings: three feathers each side
+	local wings = {}
+	for _, side in ipairs({ -1, 1 }) do
+		for f = 1, 3 do
+			local w = part({ Size = Vector3.new(0.2, 3.6 - f * 0.6, 1.1), Color = robe, Material = Enum.Material.SmoothPlastic })
+			table.insert(wings, { p = w, side = side, f = f })
+			rig.add(w, CFrame.new())
+		end
+	end
+	local arrow = part({ Size = Vector3.new(0.15, 0.15, 2.6), Color = gold, Transparency = 1 })
+	local arrowGlow = Instance.new("ParticleEmitter")
+	arrowGlow.Texture = Tex.get("glow")
+	arrowGlow.Color = ColorSequence.new(WHITE, d.Edge)
+	arrowGlow.LightEmission = 1
+	arrowGlow.Rate = 0
+	arrowGlow.Size = nsk({ { 0, 1.6 }, { 1, 0 } })
+	arrowGlow.Lifetime = NumberRange.new(0.25, 0.4)
+	arrowGlow.Speed = NumberRange.new(0)
+	arrowGlow.Parent = arrow
+	for _, e in ipairs(rig.parts) do
+		e.base = e.p.Transparency
+	end
+	emit(startP, 40, { Texture = Tex.get("petal"), Color = ColorSequence.new(WHITE), LightEmission = 0.6, Speed = NumberRange.new(2, 6), Acceleration = Vector3.new(0, -3, 0), Size = ns(0.6), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-150, 150), Lifetime = NumberRange.new(2.5, 3.5) })
+	light(startP, gold, 30, 4, 3)
+	local function wingOffsets(t)
+		local flap = math.sin(t * 18) * 0.35
+		for _, w in ipairs(wings) do
+			local e
+			for _, x in ipairs(rig.parts) do
+				if x.p == w.p then
+					e = x
+				end
+			end
+			if e then
+				local spread = 0.55 + flap + w.f * 0.25
+				e.o = CFrame.new(w.side * (0.8 + w.f * 0.35), 1.2 + w.f * 0.15, 0.7) * CFrame.Angles(0, w.side * 0.45, -w.side * spread) * CFrame.new(0, (3.6 - w.f * 0.6) / 2, 0)
+			end
+		end
+	end
+	local function aim(p)
+		return CFrame.lookAt(p, pos)
+	end
+	rig.alpha(0)
+	animate(1.0, function(t)
+		local e = 1 - (1 - t) ^ 3
+		wingOffsets(t * 1.5)
+		rig.set(aim(startP:Lerp(hover, e)))
+		rig.alpha(math.min(1, t * 2))
+	end, function()
+		-- draw the arrow
+		arrow.Transparency = 0
+		arrowGlow.Rate = 60
+		animate(0.6, function(t)
+			wingOffsets(1.5 + t)
+			local cf = aim(hover + Vector3.new(0, math.sin(t * 6) * 0.15, 0))
+			rig.set(cf)
+			arrow.CFrame = cf * CFrame.new(-0.6, 1.2, -1.7 + t * 0.6)
+		end, function()
+			-- fire
+			local from = arrow.Position
+			arrowGlow.Rate = 200
+			animate(0.22, function(t)
+				local p = from:Lerp(pos, t)
+				arrow.CFrame = CFrame.lookAt(p, pos)
+			end, function()
+				arrow:Destroy()
+				for _, g in ipairs(list) do
+					g:Destroy()
+				end
+				Body.Cubes(char, pos, { Blade = gold, Edge = d.Edge }, s)
+				bigBoom(pos, d.Edge, gold, 1.5)
+				skyBeam(pos, gold, 5, 0.8)
+				emit(pos, 60, { Texture = Tex.get("petal"), Color = ColorSequence.new(WHITE, gold), LightEmission = 0.6, Speed = NumberRange.new(14, 26), Drag = 2, Acceleration = Vector3.new(0, -3, 0), Size = ns(0.7), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-200, 200), Lifetime = NumberRange.new(2.5, 3.5) })
+				-- the angel hovers, then flies back up
+				animate(1.6, function(t)
+					wingOffsets(2.1 + t * 1.5)
+					local up = if t > 0.4 then (t - 0.4) / 0.6 else 0
+					rig.set(aim(hover + Vector3.new(0, up * up * 30, 0)))
+					rig.alpha(1 - up)
+				end, function()
+					for _, e in ipairs(rig.parts) do
+						e.p:Destroy()
+					end
+				end)
+			end)
+		end)
+	end)
+end
+
+-- a giant copy of the sword drops from the sky and impales the ground
+R.TitanSword = function(char, pos, d, s, def)
+	local base = ground(pos)
+	local scale = 6
+	local ok, handle = pcall(SwordModel.build, def, scale)
+	if not ok or not handle then
+		return R.GoldenBeam(char, pos, d, s)
+	end
+	strip(handle)
+	local lo, hi = SwordModel.bounds(def)
+	local landY = base.Y + hi * scale - 2.5
+	local function cfAt(y)
+		local p = Vector3.new(base.X, y, base.Z)
+		return CFrame.lookAt(p, p + Vector3.new(0, 1, 0), Vector3.new(1, 0, 0))
+	end
+	shock(base + Vector3.new(0, 0.15, 0), d.Edge, 5, 0.9, "rune")
+	local startY = landY + 80
+	SwordModel.place(handle, cfAt(startY))
+	animate(0.55, function(t)
+		SwordModel.place(handle, cfAt(startY + (landY - startY) * t * t))
+	end, function()
+		Body.Cubes(char, pos, d, s)
+		bigBoom(base + Vector3.new(0, 1, 0), d.Edge, d.Blade, 1.5)
+		for i = 1, 16 do
+			local a = i / 16 * math.pi * 2
+			chunk(base + Vector3.new(math.cos(a) * 3, 1, math.sin(a) * 3), 1 + math.random() * 0.8, Color3.fromRGB(110, 100, 90), Enum.Material.Slate, Vector3.new(math.cos(a) * 25, 30 + math.random() * 20, math.sin(a) * 25), 3.5)
+		end
+		shake(base, 2, 0.8)
+		task.delay(3.2, function()
+			local y0 = landY
+			animate(0.9, function(t)
+				SwordModel.place(handle, cfAt(y0 - t * hi * scale * 0.9))
+			end, function()
+				handle:Destroy()
+			end)
+		end)
+		local _ = lo
+	end)
+end
+
+-- a giant demon hand rises from the ground, crushes them and drags them under
+R.DemonHand = function(char, pos, d, s)
+	local base = ground(pos)
+	local list = Body.Ghosts(char)
+	local rig = newRig()
+	local dark = Color3.fromRGB(35, 18, 24)
+	rig.add(part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.5, 7, 7), Color = dark, Material = Enum.Material.CrackedLava }), CFrame.Angles(0, 0, math.rad(90)))
+	local fingers = {}
+	for i = 1, 5 do
+		local a = i / 5 * math.pi * 2
+		local segs = {}
+		for k = 1, 3 do
+			local sg = part({ Size = Vector3.new(1.1 - k * 0.15, 1.1 - k * 0.15, 2.6), Color = dark, Material = Enum.Material.CrackedLava })
+			rig.add(sg, CFrame.new())
+			table.insert(segs, sg)
+		end
+		local claw = part({ Size = Vector3.new(0.4, 0.4, 1.2), Color = d.Edge })
+		rig.add(claw, CFrame.new())
+		table.insert(fingers, { a = a, segs = segs, claw = claw })
+	end
+	local function pose(curl)
+		for _, f in ipairs(fingers) do
+			local cf = CFrame.Angles(0, -f.a, 0) * CFrame.new(3, 0.5, 0) * CFrame.Angles(0, 0, math.rad(90 - curl * 40))
+			for k, sg in ipairs(f.segs) do
+				for _, e in ipairs(rig.parts) do
+					if e.p == sg then
+						e.o = cf * CFrame.new(1.3, 0, 0) * CFrame.Angles(0, math.rad(90), 0)
+					end
+				end
+				cf = cf * CFrame.new(2.6, 0, 0) * CFrame.Angles(0, 0, math.rad(curl * 38 + k * 4))
+			end
+			for _, e in ipairs(rig.parts) do
+				if e.p == f.claw then
+					e.o = cf * CFrame.new(0.6, 0, 0) * CFrame.Angles(0, math.rad(90), 0)
+				end
+			end
+		end
+	end
+	shock(base + Vector3.new(0, 0.15, 0), d.Edge, 6, 1.2, "rune")
+	lingerSmoke(base + Vector3.new(0, 0.5, 0), d.Blade, 2.5, 3)
+	local fire = emit(base, 0, { Texture = Tex.get("fire"), Color = ColorSequence.new(d.Edge, Color3.new(0, 0, 0)), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(30, 30), Speed = NumberRange.new(4, 10), Size = nsk({ { 0, 2 }, { 1, 0 } }), Lifetime = NumberRange.new(0.6, 1) })
+	fire.Shape = Enum.ParticleEmitterShape.Disc
+	fire.Rate = 60
+	fire.Enabled = true
+	shake(base, 0.8, 0.6)
+	local ghostStart = {}
+	for i, g in ipairs(list) do
+		ghostStart[i] = g.CFrame
+	end
+	animate(0.6, function(t)
+		pose(0)
+		rig.set(CFrame.new(base + Vector3.new(0, -9 + t * 9, 0)))
+	end, function()
+		animate(0.35, function(t)
+			pose(t)
+			rig.set(CFrame.new(base))
+		end, function()
+			shake(base, 1.2, 0.4)
+			flash(pos, d.Edge, 8, 0.3)
+			sparks(pos, { d.Edge, Color3.new(0, 0, 0) }, 20, 30, 0.6, 20)
+			task.delay(0.5, function()
+				animate(0.9, function(t)
+					pose(1)
+					rig.set(CFrame.new(base + Vector3.new(0, -t * t * 12, 0)))
+					for i, g in ipairs(list) do
+						g.CFrame = ghostStart[i] - Vector3.new(0, t * t * 12, 0)
+					end
+				end, function()
+					fire.Enabled = false
+					for _, e in ipairs(rig.parts) do
+						e.p:Destroy()
+					end
+					for _, g in ipairs(list) do
+						g:Destroy()
+					end
+					bigBoom(base + Vector3.new(0, 1, 0), d.Edge, Color3.fromRGB(30, 0, 20), 1.3)
+				end)
+			end)
+		end)
+	end)
+	Debris:AddItem(fire.Parent :: Instance, 4)
+end
+
+-- a phoenix made of fire dives into them
+R.Phoenix = function(char, pos, d, s)
+	local p0 = pos + Vector3.new(-45, 40, -25)
+	local p1 = pos + Vector3.new(10, 30, 15)
+	local holder = part({ Size = Vector3.new(0.2, 0.2, 0.2), Position = p0, Transparency = 1 })
+	local points = {}
+	local function fireAt(offset, size, rate)
+		local a = Instance.new("Attachment")
+		a.Position = offset
+		a.Parent = holder
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = Tex.get("fire")
+		e.Color = ColorSequence.new(Color3.fromRGB(255, 240, 160), d.Edge)
+		e.LightEmission = 1
+		e.LightInfluence = 0
+		e.Rate = rate
+		e.Size = nsk({ { 0, size }, { 1, 0 } })
+		e.Lifetime = NumberRange.new(0.35, 0.6)
+		e.Speed = NumberRange.new(0)
+		e.Parent = a
+		table.insert(points, { a = a, base = offset })
+		return e
+	end
+	fireAt(Vector3.new(0, 0, 0), 3.5, 90)
+	fireAt(Vector3.new(0, 0.3, -2), 2, 50)
+	for k = 1, 4 do
+		fireAt(Vector3.new(k * 1.8, 0, 0.3 * k), 2.6 - k * 0.3, 60)
+		fireAt(Vector3.new(-k * 1.8, 0, 0.3 * k), 2.6 - k * 0.3, 60)
+	end
+	for k = 1, 3 do
+		fireAt(Vector3.new(0, 0, 1.8 * k), 2 - k * 0.4, 50)
+	end
+	local glow = Instance.new("PointLight")
+	glow.Color = d.Edge
+	glow.Range = 30
+	glow.Brightness = 4
+	glow.Parent = holder
+	animate(1.3, function(t)
+		local a = p0:Lerp(p1, t)
+		local b = p1:Lerp(pos, t)
+		local p = a:Lerp(b, t)
+		local nxt = p0:Lerp(p1, math.min(1, t + 0.02)):Lerp(p1:Lerp(pos, math.min(1, t + 0.02)), math.min(1, t + 0.02))
+		holder.CFrame = CFrame.lookAt(p, if (nxt - p).Magnitude > 0.01 then nxt else pos)
+		for _, pt in ipairs(points) do
+			if pt.base.X ~= 0 then
+				pt.a.Position = pt.base + Vector3.new(0, math.sin(t * 20) * math.abs(pt.base.X) * 0.35, 0)
+			end
+		end
+	end, function()
+		holder:Destroy()
+		Body.Cubes(char, pos, { Blade = d.Blade, Edge = Color3.fromRGB(255, 240, 160) }, s)
+		bigBoom(pos, d.Edge, d.Blade, 1.5)
+		local base = ground(pos)
+		for k = 1, 3 do
+			local spin = Instance.new("Attachment")
+			spin.Parent = workspace.Terrain
+			local e = Instance.new("ParticleEmitter")
+			e.Texture = Tex.get("fire")
+			e.Color = ColorSequence.new(d.Edge, d.Blade)
+			e.LightEmission = 1
+			e.Rate = 60
+			e.Size = nsk({ { 0, 2.5 }, { 1, 0 } })
+			e.Lifetime = NumberRange.new(0.5, 0.8)
+			e.Speed = NumberRange.new(2)
+			e.Parent = spin
+			animate(2, function(t)
+				local a = k * 2.1 + t * 16
+				local r = 2 + t * 2
+				spin.CFrame = CFrame.new(base + Vector3.new(math.cos(a) * r, t * 16, math.sin(a) * r))
+			end, function()
+				e.Enabled = false
+				Debris:AddItem(spin, 1)
+			end)
+		end
+	end)
+end
+
+-- a tidal wave crashes through, then a whirlpool
+R.Tsunami = function(char, pos, d, s)
+	local base = ground(pos)
+	local dir = Vector3.new(rnd(1), 0, rnd(1))
+	dir = if dir.Magnitude < 0.1 then Vector3.new(1, 0, 0) else dir.Unit
+	local side = Vector3.new(-dir.Z, 0, dir.X)
+	local wall = {}
+	for i = -5, 5 do
+		local h = 12 - math.abs(i) * 0.8
+		local w = part({ Size = Vector3.new(3.2, h, 3), Color = d.Blade, Material = Enum.Material.Glass, Transparency = 0.25 })
+		local foam = part({ Size = Vector3.new(3.4, 1, 3.4), Color = WHITE, Material = Enum.Material.SmoothPlastic, Transparency = 0.2 })
+		table.insert(wall, { w = w, foam = foam, i = i, h = h })
+	end
+	local spray = emit(base, 0, { Texture = Tex.get("smoke"), Color = ColorSequence.new(WHITE), LightEmission = 0.2, Speed = NumberRange.new(4, 8), Acceleration = Vector3.new(0, -10, 0), Size = nsk({ { 0, 2 }, { 1, 3 } }), Transparency = nsk({ { 0, 0.3 }, { 1, 1 } }), Lifetime = NumberRange.new(0.8, 1.2) })
+	spray.Shape = Enum.ParticleEmitterShape.Box
+	spray.Rate = 80
+	spray.Enabled = true
+	local sa = spray.Parent :: Attachment
+	local list = Body.Ghosts(char)
+	local swept = false
+	animate(1.5, function(t)
+		local center = base - dir * 28 + dir * 56 * t
+		for _, e in ipairs(wall) do
+			local p = center + side * e.i * 3 + Vector3.new(0, e.h / 2, 0)
+			local cf = CFrame.lookAt(p, p + dir) * CFrame.Angles(math.rad(-15), 0, 0)
+			e.w.CFrame = cf
+			e.foam.CFrame = cf * CFrame.new(0, e.h / 2, -0.8)
+		end
+		sa.CFrame = CFrame.new(center + Vector3.new(0, 10, 0))
+		if not swept and (center - base):Dot(dir) > 0 then
+			swept = true
+			shake(base, 1, 0.6)
+			for _, g in ipairs(list) do
+				tween(g, 0.8, { CFrame = (g.CFrame + dir * 22 + Vector3.new(0, 4, 0)) * CFrame.Angles(rnd(4), rnd(4), rnd(4)), Transparency = 1 })
+				Debris:AddItem(g, 0.85)
+			end
+		end
+	end, function()
+		spray.Enabled = false
+		Debris:AddItem(sa, 1.5)
+		for _, e in ipairs(wall) do
+			tween(e.w, 0.5, { Transparency = 1, Size = Vector3.new(3.2, 0.2, 3) })
+			tween(e.foam, 0.5, { Transparency = 1 })
+			Debris:AddItem(e.w, 0.55)
+			Debris:AddItem(e.foam, 0.55)
+		end
+		local b2 = base + Vector3.new(0, 0.15, 0)
+		emit(CFrame.new(b2), 1, { Texture = Tex.get("rune"), Color = ColorSequence.new(d.Edge), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(0, 0), Speed = NumberRange.new(0.01), Size = nsk({ { 0, 2 }, { 0.3, 14 }, { 1, 3 } }), RotSpeed = NumberRange.new(-240), Transparency = nsk({ { 0, 0.2 }, { 1, 1 } }), Lifetime = NumberRange.new(2.5) })
+		for k = 0, 2 do
+			task.delay(k * 0.2, shock, b2, d.Edge, 12 - k * 3, 1)
+		end
+		emit(b2 + Vector3.new(0, 1, 0), 80, { Texture = Tex.get("bubble"), Color = ColorSequence.new(WHITE, d.Edge), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(30, 30), Speed = NumberRange.new(10, 22), Acceleration = Vector3.new(0, -14, 0), Size = nsk({ { 0, 0.6 }, { 1, 0.2 } }), Lifetime = NumberRange.new(1.5, 2.2) })
+	end)
+end
+
+-- giant vines burst up and wrap them, then everything blossoms
+R.WorldTree = function(char, pos, d, s)
+	local base = ground(pos)
+	local list = Body.Ghosts(char, d.Blade, Enum.Material.Grass)
+	local vines = {}
+	for v = 1, 5 do
+		local segs = {}
+		for k = 1, 14 do
+			table.insert(segs, part({ Size = Vector3.new(0.9 - k * 0.04, 0.9 - k * 0.04, 1.4), Color = if k % 3 == 0 then d.Edge else Color3.fromRGB(70, 110, 45), Material = Enum.Material.Grass, Transparency = 1 }))
+		end
+		table.insert(vines, { a0 = v / 5 * math.pi * 2, segs = segs })
+	end
+	shake(base, 0.6, 1)
+	animate(1.2, function(t)
+		for _, vn in ipairs(vines) do
+			local last = base + Vector3.new(math.cos(vn.a0) * 3, 0, math.sin(vn.a0) * 3)
+			for k, sg in ipairs(vn.segs) do
+				local u = k / #vn.segs
+				if u <= t then
+					local a = vn.a0 + u * 7
+					local r = 3 - u * 1.6
+					local p = base + Vector3.new(math.cos(a) * r, u * 12, math.sin(a) * r)
+					sg.Transparency = 0
+					sg.CFrame = CFrame.lookAt((last + p) / 2, p)
+					sg.Size = Vector3.new(sg.Size.X, sg.Size.Y, (p - last).Magnitude + 0.2)
+					last = p
+				end
+			end
+		end
+	end, function()
+		for _, g in ipairs(list) do
+			g:Destroy()
+		end
+		hideBody(char)
+		local top = base + Vector3.new(0, 12, 0)
+		flash(top, d.Edge, 14, 0.5)
+		shock(base + Vector3.new(0, 0.2, 0), d.Edge, 18, 1)
+		shock(top, Color3.fromRGB(255, 160, 210), 14, 1.2, "ringthin")
+		emit(top, 120, { Texture = Tex.get("petal"), Color = ColorSequence.new(Color3.fromRGB(255, 170, 215), WHITE), LightEmission = 0.4, Speed = NumberRange.new(12, 26), Drag = 2, Acceleration = Vector3.new(0, -4, 0), Size = nsk({ { 0, 0.9 }, { 1, 0.5 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-200, 200), Lifetime = NumberRange.new(3, 4) })
+		emit(top, 60, { Texture = Tex.get("leaf"), Color = ColorSequence.new(d.Edge, d.Blade), LightEmission = 0.2, Speed = NumberRange.new(10, 20), Drag = 2, Acceleration = Vector3.new(0, -5, 0), Size = ns(0.8), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-200, 200), Lifetime = NumberRange.new(3, 4) })
+		light(top, d.Edge, 40, 5, 2.5)
+		shake(base, 1, 0.5)
+		task.delay(2.2, function()
+			for _, vn in ipairs(vines) do
+				for _, sg in ipairs(vn.segs) do
+					tween(sg, 0.8, { Transparency = 1, Size = sg.Size * 0.3 })
+					Debris:AddItem(sg, 0.85)
+				end
+			end
+		end)
+	end)
+end
+
+-- an ice cage closes around them, then explodes into a blizzard
+R.IcePrison = function(char, pos, d, s)
+	local base = ground(pos)
+	local list = Body.Ghosts(char, d.Blade, Enum.Material.Glass)
+	local spikes = {}
+	for i = 1, 10 do
+		local a = i / 10 * math.pi * 2
+		local p = base + Vector3.new(math.cos(a) * 3.2, 0, math.sin(a) * 3.2)
+		local sp = part({ Size = Vector3.new(0.9, 0.2, 0.9), CFrame = CFrame.lookAt(p, base), Color = if i % 2 == 0 then d.Blade else WHITE, Material = Enum.Material.Glass, Transparency = 0.15 })
+		table.insert(spikes, { p = sp, base = p, a = a })
+	end
+	animate(0.35, function(t)
+		for _, sp in ipairs(spikes) do
+			local h = 9 * t
+			local lean = CFrame.lookAt(sp.base, base) * CFrame.Angles(math.rad(-25 * t), 0, 0)
+			sp.p.Size = Vector3.new(0.9, h + 0.2, 0.9)
+			sp.p.CFrame = lean * CFrame.new(0, h / 2, 0)
+		end
+	end)
+	local snowIn = emit(base + Vector3.new(0, 3, 0), 0, { Texture = Tex.get("snowflake"), Color = ColorSequence.new(WHITE), Speed = NumberRange.new(1, 2), Size = ns(0.4), Rotation = NumberRange.new(0, 360), Lifetime = NumberRange.new(1, 1.5) })
+	snowIn.Shape = Enum.ParticleEmitterShape.Box
+	snowIn.Rate = 40
+	snowIn.Enabled = true
+	shake(base, 0.6, 0.3)
+	task.delay(1.6, function()
+		snowIn.Enabled = false
+		for _, sp in ipairs(spikes) do
+			for _ = 1, 3 do
+				chunk(sp.p.Position + Vector3.new(0, rnd(3), 0), 0.6 + math.random() * 0.5, sp.p.Color, Enum.Material.Glass, ((sp.p.Position - base).Unit * 30 + Vector3.new(0, 25, 0)), 3.5)
+			end
+			sp.p:Destroy()
+		end
+		for _, g in ipairs(list) do
+			g:Destroy()
+		end
+		bigBoom(pos, d.Blade, WHITE, 1.4)
+		local storm = emit(base + Vector3.new(0, 2, 0), 0, { Texture = Tex.get("snowflake"), Color = ColorSequence.new(WHITE, d.Blade), Speed = NumberRange.new(14, 24), Drag = 1.5, Size = nsk({ { 0, 0.8 }, { 1, 0.2 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-300, 300), Lifetime = NumberRange.new(1.5, 2.5) })
+		storm.Rate = 120
+		storm.Enabled = true
+		task.delay(2.2, function()
+			storm.Enabled = false
+		end)
+		Debris:AddItem(storm.Parent :: Instance, 5)
+	end)
+	Debris:AddItem(snowIn.Parent :: Instance, 3.2)
+end
+
+-- a target locks on, then a laser from orbit
+R.OrbitalStrike = function(char, pos, d, s)
+	local base = ground(pos) + Vector3.new(0, 0.15, 0)
+	emit(CFrame.new(base), 1, { Texture = Tex.get("rune"), Color = ColorSequence.new(Color3.fromRGB(255, 60, 60)), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(0, 0), Speed = NumberRange.new(0.01), Size = nsk({ { 0, 12 }, { 0.5, 6 }, { 1, 5 } }), RotSpeed = NumberRange.new(180), Transparency = nsk({ { 0, 0.1 }, { 0.9, 0.1 }, { 1, 1 } }), Lifetime = NumberRange.new(1.1) })
+	for k = 0, 2 do
+		task.delay(k * 0.3, flash, base + Vector3.new(0, 0.5, 0), Color3.fromRGB(255, 60, 60), 3, 0.15)
+	end
+	local list = Body.Ghosts(char)
+	task.delay(1, function()
+		skyBeam(pos, d.Edge, 1, 0.12, 400)
+		task.delay(0.12, function()
+			skyBeam(pos, d.Edge, 9, 1.3, 400)
+			for _, g in ipairs(list) do
+				tween(g, 0.4, { Color = WHITE, Transparency = 1, Size = g.Size * 0.2 })
+				Debris:AddItem(g, 0.45)
+			end
+			hideBody(char)
+			shake(base, 1.4, 1.3)
+			task.delay(1.3, bigBoom, base + Vector3.new(0, 1, 0), d.Edge, d.Blade, 1.6)
+		end)
+	end)
+end
+
+R.Poof = function(char, pos, d, s)
+	smoke(pos, Color3.fromRGB(235, 235, 240), 14, 2.5, 1)
 	flash(pos, WHITE, 3, 0.2)
 	hideBody(char)
 	local _ = d
 end
 
--- extras -------------------------------------------------------------------------------------
-local Extra = {}
-
--- copies of the killer's own sword burst out in a ring and stick into the ground
-function Extra.SwordStorm(pos, d, s, def)
-	local gy = groundY(pos)
-	local n = math.floor(14 * s)
-	local swords = {}
-	for i = 1, n do
-		local ok, handle = pcall(SwordModel.build, def, 0.75)
-		if ok and handle then
-			for _, x in ipairs(handle:GetDescendants()) do
-				if x:IsA("ParticleEmitter") or x:IsA("Trail") or x:IsA("Light") or x:IsA("BillboardGui") then
-					x:Destroy()
-				elseif x:IsA("BasePart") then
-					x.Anchored = true
-					x.CanCollide = false
-					x.CanQuery = false
-				end
-			end
-			handle.Anchored = true
-			handle.Parent = FX
-			local a = (i / n) * math.pi * 2 + rnd(0.15)
-			local dir = Vector3.new(math.cos(a), 0, math.sin(a))
-			local dist = (9 + math.random() * 6) * s
-			local tip = Vector3.new(pos.X, gy, pos.Z) + dir * dist
-			table.insert(swords, { h = handle, dir = dir, tip = tip, start = pos + dir * 0.5 })
-		end
-	end
-	local t0 = os.clock()
-	local dur = 0.28
-	local conn
-	conn = RunService.RenderStepped:Connect(function()
-		local t = math.min((os.clock() - t0) / dur, 1)
-		local e = 1 - (1 - t) ^ 3
-		for _, sw in ipairs(swords) do
-			if sw.h.Parent then
-				-- blade (+Z) points outwards and dips into the ground as it lands
-				local p = sw.start:Lerp(sw.tip - sw.dir * 1.8 + Vector3.new(0, 1.3, 0), e)
-				local aim = (sw.dir + Vector3.new(0, -0.15 - 0.55 * e, 0)).Unit
-				SwordModel.place(sw.h, CFrame.lookAt(p, p - aim) * CFrame.new(0, 0, 0.6))
-			end
-		end
-		if t >= 1 then
-			conn:Disconnect()
-		end
-	end)
-	task.delay(dur, function()
-		for _, sw in ipairs(swords) do
-			emit(sw.tip + Vector3.new(0, 0.2, 0), 4, { Texture = Tex.get("smoke"), Color = ColorSequence.new(Color3.fromRGB(150, 140, 130)), LightEmission = 0, Speed = NumberRange.new(1, 3), Size = nsk({ { 0, 0.4 }, { 1, 1.2 } }), Transparency = nsk({ { 0, 0.5 }, { 1, 1 } }), Lifetime = NumberRange.new(0.4, 0.7) })
-		end
-	end)
-	task.delay(1.7, function()
-		for _, sw in ipairs(swords) do
-			for _, x in ipairs(sw.h:GetDescendants()) do
-				if x:IsA("BasePart") and x.Transparency < 1 then
-					tween(x, 0.5, { Transparency = 1 })
-				end
-			end
-			Debris:AddItem(sw.h, 0.55)
-		end
-	end)
-end
-
--- thin coloured rockets that streak out low and pop into confetti
-function Extra.Rockets(pos, d, s)
-	local colors = { d.Edge, d.Blade, WHITE, Color3.fromRGB(255, 220, 80) }
-	for i = 1, math.floor(4 * s) do
-		task.delay((i - 1) * 0.12, function()
-			local col = colors[(i - 1) % #colors + 1]
-			local a = math.random() * math.pi * 2
-			local target = pos + Vector3.new(math.cos(a) * (10 + math.random() * 6) * s, 3 + math.random() * 7, math.sin(a) * (10 + math.random() * 6) * s)
-			local line = part({ Size = Vector3.new(0.14, 0.14, 0.1), CFrame = CFrame.lookAt(pos, target), Color = col })
-			local head = emit(pos, 0, { Texture = Tex.get("glow"), Color = ColorSequence.new(WHITE, col), Size = nsk({ { 0, 1.4 }, { 1, 0 } }), Lifetime = NumberRange.new(0.15, 0.25) })
-			head.Rate = 120
-			head.Enabled = true
-			local ha = head.Parent :: Attachment
-			local t0 = os.clock()
-			local conn
-			conn = RunService.RenderStepped:Connect(function()
-				local t = math.min((os.clock() - t0) / 0.4, 1)
-				local p = pos:Lerp(target, 1 - (1 - t) ^ 2)
-				local len = (p - pos).Magnitude
-				if len > 0.05 then
-					line.Size = Vector3.new(0.14, 0.14, len)
-					line.CFrame = CFrame.lookAt((pos + p) / 2, p)
-				end
-				ha.CFrame = CFrame.new(p)
-				if t >= 1 then
-					conn:Disconnect()
-				end
-			end)
-			task.delay(0.4, function()
-				head.Enabled = false
-				flash(target, col, 3, 0.25)
-				confetti(target, { col, WHITE, d.Edge }, 14, 4, 3)
-				emit(target, 18, { Texture = Tex.get("spark4"), Color = ColorSequence.new(col, WHITE), Speed = NumberRange.new(6, 12), Drag = 4, Size = nsk({ { 0, 0.5 }, { 1, 0 } }), Lifetime = NumberRange.new(0.5, 0.9) })
-				tween(line, 0.5, { Transparency = 1 })
-				Debris:AddItem(line, 0.55)
-			end)
-		end)
-	end
-end
-
--- glowing magic rings on the ground and a spiral of orbs flying outwards
-function Extra.Vortex(pos, d, s)
-	local gy = groundY(pos) + 0.15
-	local base = Vector3.new(pos.X, gy, pos.Z)
-	emit(CFrame.new(base), 1, { Texture = Tex.get("rune"), Color = ColorSequence.new(d.Edge), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(0, 0), Speed = NumberRange.new(0.01), Size = nsk({ { 0, 2 }, { 0.2, 9 * s }, { 1, 10 * s } }), RotSpeed = NumberRange.new(120), Transparency = nsk({ { 0, 0.1 }, { 0.7, 0.2 }, { 1, 1 } }), Lifetime = NumberRange.new(1.5) })
-	for k = 0, 2 do
-		task.delay(k * 0.15, shock, base, if k % 2 == 0 then d.Edge else d.Blade, (6 + k * 3) * s, 0.8, "ringthin")
-	end
-	local n = math.floor(22 * s)
-	for i = 1, n do
-		local orb = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.7, 0.7, 0.7), Position = base + Vector3.new(0, 1, 0), Color = if i % 3 == 0 then WHITE else d.Edge })
-		local a0 = i / n * math.pi * 2
-		local t0 = os.clock()
-		local conn
-		conn = RunService.RenderStepped:Connect(function()
-			local t = (os.clock() - t0) / 0.9
-			if t >= 1 or not orb.Parent then
-				conn:Disconnect()
-				return
-			end
-			local a = a0 + t * 4
-			local r = 1 + t * 11 * s
-			orb.Position = base + Vector3.new(math.cos(a) * r, 1 + t * 1.5, math.sin(a) * r)
-			orb.Transparency = math.max(0, t - 0.5) * 2
-		end)
-		Debris:AddItem(orb, 0.95)
-	end
-	light(base + Vector3.new(0, 2, 0), d.Edge, 16 * s, 3, 1.2)
-end
-
--- chunky comic text pop ("BOOM!", "WOW!"...)
-local WORDS = { "BOOM!", "WOW!", "POW!", "OOF!", "OK", "K.O.!", "WHAM!", "SLICED!" }
-function Extra.Comic(pos, d, s, def)
-	local word = (def.Comic and def.Comic[math.random(#def.Comic)]) or WORDS[math.random(#WORDS)]
+-- comic word for legendary and godly kills
+local WORDS = { "BOOM!", "WOW!", "POW!", "K.O.!", "WHAM!", "SLICED!", "BYE!", "OOF!" }
+local function comic(pos, color, big)
 	local a = Instance.new("Attachment")
-	a.CFrame = CFrame.new(pos + Vector3.new(rnd(1.5), 3.5, rnd(1.5)))
+	a.CFrame = CFrame.new(pos + Vector3.new(rnd(1.5), 4, rnd(1.5)))
 	a.Parent = workspace.Terrain
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromScale(7 * s, 3.2 * s)
+	gui.Size = UDim2.fromScale(if big then 10 else 7, if big then 4.5 else 3.2)
 	gui.LightInfluence = 0
 	gui.AlwaysOnTop = true
-	gui.MaxDistance = 220
+	gui.MaxDistance = 250
 	gui.Adornee = a
 	gui.Parent = a
 	local lbl = Instance.new("TextLabel")
@@ -7375,7 +8416,7 @@ function Extra.Comic(pos, d, s, def)
 	lbl.Size = UDim2.fromScale(0.1, 0.1)
 	lbl.BackgroundTransparency = 1
 	lbl.Font = Enum.Font.LuckiestGuy
-	lbl.Text = word
+	lbl.Text = WORDS[math.random(#WORDS)]
 	lbl.TextScaled = true
 	lbl.TextColor3 = WHITE
 	lbl.Rotation = rnd(14)
@@ -7385,170 +8426,15 @@ function Extra.Comic(pos, d, s, def)
 	st.Color = Color3.fromRGB(20, 14, 30)
 	st.Parent = lbl
 	local gr = Instance.new("UIGradient")
-	gr.Color = ColorSequence.new(WHITE:Lerp(d.Edge, 0.35), d.Edge)
+	gr.Color = ColorSequence.new(WHITE:Lerp(color, 0.3), color)
 	gr.Rotation = 90
 	gr.Parent = lbl
 	tween(lbl, 0.25, { Size = UDim2.fromScale(1, 1) }, Enum.EasingStyle.Back)
-	task.delay(0.9, function()
-		tween(lbl, 0.35, { TextTransparency = 1, Position = UDim2.fromScale(0.5, 0.2) })
-		tween(st, 0.35, { Transparency = 1 })
+	task.delay(1.8, function()
+		tween(lbl, 0.4, { TextTransparency = 1, Position = UDim2.fromScale(0.5, 0.2) })
+		tween(st, 0.4, { Transparency = 1 })
 	end)
-	Debris:AddItem(a, 1.3)
-end
-
-function Extra.Confetti(pos, d, s)
-	confetti(pos + Vector3.new(0, 1, 0), { d.Edge, d.Blade, WHITE, Color3.fromRGB(255, 120, 200), Color3.fromRGB(255, 220, 80) }, math.floor(30 * s), 7 * s, 8)
-	emit(pos, math.floor(20 * s), { Texture = Tex.get("star"), Color = ColorSequence.new(d.Edge, WHITE), Speed = NumberRange.new(5, 10), Drag = 3, Size = nsk({ { 0, 0.5 }, { 1, 0 } }), Rotation = NumberRange.new(0, 360), Lifetime = NumberRange.new(0.6, 1) })
-end
-
-function Extra.Fireworks(pos, d, s)
-	local colors = { d.Edge, d.Blade, WHITE }
-	for i = 1, math.floor(3 * s) do
-		task.delay((i - 1) * 0.18, function()
-			local col = colors[(i - 1) % #colors + 1]
-			local top = pos + Vector3.new(rnd(5), 16 + math.random() * 8, rnd(5))
-			local trail = emit(pos, 0, { Texture = Tex.get("spark4"), Color = ColorSequence.new(col), Size = nsk({ { 0, 0.5 }, { 1, 0 } }), Lifetime = NumberRange.new(0.3, 0.5), Speed = NumberRange.new(0.5) })
-			trail.Rate = 80
-			trail.Enabled = true
-			local ta = trail.Parent :: Attachment
-			tween(ta, 0.5, { CFrame = CFrame.new(top) })
-			task.delay(0.5, function()
-				trail.Enabled = false
-				flash(top, col, 5, 0.3)
-				emit(top, 50, { Texture = Tex.get("spark4"), Color = ColorSequence.new(col, WHITE), Speed = NumberRange.new(14, 18), Drag = 2.5, Acceleration = Vector3.new(0, -6, 0), Size = nsk({ { 0, 0.6 }, { 1, 0 } }), Lifetime = NumberRange.new(0.9, 1.3) })
-			end)
-		end)
-	end
-end
-
-function Extra.Lightning(pos, d, s)
-	local gy = groundY(pos)
-	for n = 1, if s > 1 then 3 else 2 do
-		task.delay((n - 1) * 0.12, function()
-			local hit = Vector3.new(pos.X + rnd(2), gy, pos.Z + rnd(2))
-			local top = hit + Vector3.new(rnd(8), 70, rnd(8))
-			local segs = {}
-			local last = top
-			for i = 1, 10 do
-				local nx = top:Lerp(hit, i / 10) + (if i < 10 then Vector3.new(rnd(2.5), 0, rnd(2.5)) else Vector3.zero)
-				table.insert(segs, part({ Size = Vector3.new(0.35, 0.35, (nx - last).Magnitude), CFrame = CFrame.lookAt((last + nx) / 2, nx), Color = if i % 2 == 0 then WHITE else d.Edge }))
-				last = nx
-			end
-			flash(hit + Vector3.new(0, 1, 0), d.Edge, 8 * s, 0.3)
-			shock(hit + Vector3.new(0, 0.2, 0), d.Edge, 6 * s, 0.4)
-			sparks(hit + Vector3.new(0, 0.5, 0), { WHITE, d.Edge }, 20, 30, 0.6, 30)
-			for _, sg in ipairs(segs) do
-				task.delay(0.06, function()
-					sg.Transparency = 0.7
-				end)
-				task.delay(0.1, function()
-					sg.Transparency = 0
-				end)
-				tween(sg, 0.35, { Transparency = 1, Size = Vector3.new(0.05, 0.05, sg.Size.Z) })
-				Debris:AddItem(sg, 0.4)
-			end
-		end)
-	end
-end
-
-function Extra.Slash(pos, d, s)
-	for i, rot in ipairs({ 35, -35, 90 }) do
-		if i <= (if s > 1 then 3 else 2) then
-			task.delay((i - 1) * 0.08, function()
-				emit(pos + Vector3.new(0, 0.5, 0), 1, { Texture = Tex.get("slash"), Color = ColorSequence.new(WHITE, d.Edge), Size = nsk({ { 0, 3 * s }, { 0.4, 8 * s }, { 1, 9 * s } }), Rotation = NumberRange.new(rot), Transparency = nsk({ { 0, 0 }, { 0.5, 0.1 }, { 1, 1 } }), Lifetime = NumberRange.new(0.35), ZOffset = 2 })
-				sparks(pos, { WHITE, d.Edge }, 10, 30, 0.5, 10)
-			end)
-		end
-	end
-end
-
-function Extra.Shockwave(pos, d, s)
-	local base = Vector3.new(pos.X, groundY(pos) + 0.2, pos.Z)
-	shock(base, d.Edge, 12 * s, 0.6)
-	task.delay(0.12, shock, base, d.Blade, 8 * s, 0.6)
-	emit(base, math.floor(20 * s), { Texture = Tex.get("smoke"), Color = ColorSequence.new(Color3.fromRGB(170, 160, 150)), LightEmission = 0, EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(85, 85), Speed = NumberRange.new(10, 16), Drag = 5, Size = nsk({ { 0, 1 }, { 1, 2.5 } }), Transparency = nsk({ { 0, 0.5 }, { 1, 1 } }), Lifetime = NumberRange.new(0.6, 0.9) })
-end
-
-function Extra.Petals(pos, d, s)
-	emit(pos, math.floor(40 * s), { Texture = Tex.get("petal"), Color = ColorSequence.new(d.Edge, d.Blade), LightEmission = 0.3, Speed = NumberRange.new(6, 12), Drag = 2.5, Acceleration = Vector3.new(0, -2, 0), Size = nsk({ { 0, 0.5 }, { 1, 0.3 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-200, 200), Transparency = nsk({ { 0, 0 }, { 0.8, 0 }, { 1, 1 } }), Lifetime = NumberRange.new(1.4, 2) })
-end
-
-function Extra.Pillar(pos, d, s)
-	local gy = groundY(pos)
-	local col = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, 2.4 * s, 2.4 * s), CFrame = CFrame.new(pos.X, gy, pos.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = d.Edge, Transparency = 0.2 })
-	tween(col, 0.25, { Size = Vector3.new(60, 2.4 * s, 2.4 * s), CFrame = CFrame.new(pos.X, gy + 30, pos.Z) * CFrame.Angles(0, 0, math.rad(90)) })
-	task.delay(0.35, function()
-		tween(col, 0.5, { Size = Vector3.new(60, 0.1, 0.1), Transparency = 1 })
-	end)
-	Debris:AddItem(col, 0.9)
-	shock(Vector3.new(pos.X, gy + 0.2, pos.Z), d.Edge, 7 * s, 0.6)
-	emit(Vector3.new(pos.X, gy + 1, pos.Z), math.floor(30 * s), { Texture = Tex.get("spark4"), Color = ColorSequence.new(WHITE, d.Edge), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(12, 12), Speed = NumberRange.new(15, 30), Size = nsk({ { 0, 0.6 }, { 1, 0 } }), Lifetime = NumberRange.new(0.6, 1) })
-end
-
-function Extra.Meteor(pos, d, s)
-	local gy = groundY(pos)
-	local hit = Vector3.new(pos.X, gy + 1, pos.Z)
-	local from = hit + Vector3.new(25, 55, 15)
-	local rock = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(2.5, 2.5, 2.5) * s, Position = from, Color = Color3.fromRGB(70, 55, 50), Material = Enum.Material.Slate })
-	local fire = Instance.new("ParticleEmitter")
-	fire.Texture = Tex.get("fire")
-	fire.Color = ColorSequence.new(d.Edge, d.Blade)
-	fire.LightEmission = 1
-	fire.Rate = 80
-	fire.Size = nsk({ { 0, 2.5 * s }, { 1, 0 } })
-	fire.Lifetime = NumberRange.new(0.3, 0.5)
-	fire.Speed = NumberRange.new(0)
-	fire.Parent = rock
-	tween(rock, 0.45, { Position = hit }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	task.delay(0.45, function()
-		rock:Destroy()
-		flash(hit, d.Edge, 12 * s, 0.4)
-		shock(hit - Vector3.new(0, 0.8, 0), d.Edge, 14 * s, 0.6)
-		smoke(hit, Color3.fromRGB(60, 55, 55), math.floor(14 * s), 3 * s, 3)
-		for _ = 1, math.floor(12 * s) do
-			chunk(hit, 0.5 + math.random() * 0.6, Color3.fromRGB(80, 65, 58), Enum.Material.Slate, Vector3.new(rnd(30), 20 + math.random() * 15, rnd(30)), 1.6)
-		end
-	end)
-end
-
-function Extra.BlackHole(pos, d, s)
-	local c = pos + Vector3.new(0, 1.5, 0)
-	local hole = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.5, 0.5, 0.5), Position = c, Color = Color3.new(0, 0, 0), Material = Enum.Material.SmoothPlastic })
-	tween(hole, 0.3, { Size = Vector3.new(5, 5, 5) * s })
-	local holder = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(14, 14, 14) * s, Position = c, Transparency = 1 })
-	local pull = Instance.new("ParticleEmitter")
-	pull.Texture = Tex.get("streak")
-	pull.Color = ColorSequence.new(d.Edge, WHITE)
-	pull.LightEmission = 1
-	pull.Shape = Enum.ParticleEmitterShape.Sphere
-	pull.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
-	pull.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
-	pull.Orientation = Enum.ParticleOrientation.VelocityParallel
-	pull.Speed = NumberRange.new(14, 18)
-	pull.Rate = 80 * s
-	pull.Size = nsk({ { 0, 0.5 }, { 1, 0 } })
-	pull.Lifetime = NumberRange.new(0.35, 0.45)
-	pull.Parent = holder
-	emit(c, 1, { Texture = Tex.get("glow"), Color = ColorSequence.new(d.Edge), Size = ns(8 * s), Transparency = nsk({ { 0, 0.4 }, { 1, 1 } }), Lifetime = NumberRange.new(1.2) })
-	task.delay(1.1, function()
-		pull.Enabled = false
-		tween(hole, 0.2, { Size = Vector3.new(0.1, 0.1, 0.1) })
-		task.delay(0.2, function()
-			flash(c, d.Edge, 8 * s)
-			sparks(c, { d.Edge, WHITE }, 30, 40, 0.7, 5)
-		end)
-	end)
-	Debris:AddItem(hole, 1.4)
-	Debris:AddItem(holder, 1.6)
-end
-
-function Extra.Snow(pos, d, s)
-	emit(pos + Vector3.new(0, 1, 0), math.floor(40 * s), { Texture = Tex.get("snowflake"), Color = ColorSequence.new(WHITE, d.Blade), Speed = NumberRange.new(6, 14), Drag = 3, Acceleration = Vector3.new(0, -3, 0), Size = nsk({ { 0, 0.6 }, { 1, 0.2 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Lifetime = NumberRange.new(1, 1.6) })
-end
-
-function Extra.Embers(pos, d, s)
-	emit(pos, math.floor(50 * s), { Texture = Tex.get("embers"), Color = ColorSequence.new(d.Edge, d.Blade), Speed = NumberRange.new(4, 10), Drag = 2, Acceleration = Vector3.new(0, 8, 0), Size = nsk({ { 0, 0.4 }, { 1, 0 } }), Lifetime = NumberRange.new(0.8, 1.4) })
-	smoke(pos, Color3.fromRGB(50, 40, 40), 8, 2, 4)
+	Debris:AddItem(a, 2.3)
 end
 
 -- quick zoom kick for the player who got the kill
@@ -7569,31 +8455,26 @@ function KillFx.play(swordId, character, pos, killerId)
 	if not def then
 		return
 	end
-	local kill = def.Kill or { "Poof" }
+	local name = (def.Kill and def.Kill[1]) or "Poof"
+	local recipe = R[name] or R.Poof
 	local d = { Blade = def.Blade, Edge = def.Edge or def.Blade, Guard = def.Guard or def.Blade }
-	local s = if def.Big then 1.5 else 1
-	if killerId == Players.LocalPlayer.UserId then
+	local s = if def.Big then 1.3 else 1
+	if killerId == player.UserId then
 		killerKick()
 	end
-	if character and character.Parent then
-		task.spawn(function()
-			local ok, err = pcall(Body[kill[1]] or Body.Poof, character, pos, d, s)
-			if not ok then
-				warn("[KillFx] " .. tostring(err))
-				pcall(hideBody, character)
-			end
-		end)
+	if not character or not character.Parent then
+		character = Instance.new("Model")
 	end
-	for i = 2, #kill do
-		local f = Extra[kill[i]]
-		if f then
-			task.spawn(function()
-				local ok, err = pcall(f, pos, d, s, def)
-				if not ok then
-					warn("[KillFx] " .. kill[i] .. ": " .. tostring(err))
-				end
-			end)
+	task.spawn(function()
+		local ok, err = pcall(recipe, character, pos, d, s, def)
+		if not ok then
+			warn("[KillFx] " .. name .. ": " .. tostring(err))
+			pcall(hideBody, character)
 		end
+	end)
+	local order = Config.Rarities[def.Rarity] and Config.Rarities[def.Rarity].Order or 1
+	if order >= 4 then
+		task.delay(if order == 5 then 1.6 else 0.9, comic, pos, d.Edge, order == 5)
 	end
 end
 
@@ -7601,8 +8482,7 @@ function KillFx.init(remote)
 	remote.OnClientEvent:Connect(KillFx.play)
 end
 
-KillFx.Bodies = Body
-KillFx.Extras = Extra
+KillFx.Recipes = R
 
 return KillFx
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001C"><Properties><string name="Name">PlayerList</string><ProtectedString name="Source"><![CDATA[-- PlayerList (ModuleScript under ClientMain)

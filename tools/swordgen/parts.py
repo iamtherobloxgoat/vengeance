@@ -119,9 +119,9 @@ def bl_runeblade(w=0.26, L=3.3, th=0.05):
     runes.append(strip_on_faces(p, lambda t: -0.02, lambda t: 0.02, lambda t: T(t) * 0.92, 0.04, 0.8))
     return b, merge(*runes), L
 
-def bl_crystal(L=3.1):
+def bl_crystal(L=3.1, k=1.0):
     shards = []
-    sizes = [0.16, 0.2, 0.22, 0.2, 0.18, 0.15, 0.12, 0.09]
+    sizes = [x * k for x in (0.16, 0.2, 0.22, 0.2, 0.18, 0.15, 0.12, 0.09)]
     for i, s in enumerate(sizes):
         z = -0.75 + i * 0.36
         shards.append(bipyramid((0, 0, z), s, s * 0.45, 0.42 + s, 0.22, sides=4, rot=math.radians(45 * (i % 2))))

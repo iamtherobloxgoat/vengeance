@@ -106,31 +106,83 @@ function CrateUi.build(gui, remotes, notify)
 
 	local root = Ui.make("Frame", { Name = "CrateStation", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 50, Parent = gui })
 
-	-- the card ---------------------------------------------------------------------------------
-	local CARD_Y, CARD_W, CARD_H = 138, 304, 196
-	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y), Size = UDim2.new(0, CARD_W, 0, CARD_H), BackgroundColor3 = Color3.fromRGB(26, 32, 74), BackgroundTransparency = 0.25, Parent = root })
-	Ui.corner(card, 18)
-	local border = Ui.make("UIStroke", { Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1), Parent = card })
+	-- the card: coloured header with the crate name, a row of sword tiles, two wide buttons -------
+	local CARD_W, CARD_H = 452, 252
+	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 96), Size = UDim2.new(0, CARD_W, 0, CARD_H), BackgroundColor3 = Color3.fromRGB(22, 26, 52), BackgroundTransparency = 0.06, Parent = root })
+	Ui.corner(card, 16)
+	local border = Ui.make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1), Parent = card })
 	local borderGrad = Ui.make("UIGradient", { Rotation = 45, Parent = border })
-	local grid = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 8, 0, 14), Size = UDim2.new(1, -16, 1, -20), Parent = card })
-	Ui.make("UIGridLayout", { CellSize = UDim2.new(0, 92, 0, 84), CellPadding = UDim2.new(0, 2, 0, 2), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
+	-- shrink to fit short phone screens
+	local fit = Ui.make("UIScale", { Scale = 1, Parent = card })
+	local function refit()
+		local cam = workspace.CurrentCamera
+		if cam then
+			local v = cam.ViewportSize
+			fit.Scale = math.clamp(math.min((v.Y - 110) / CARD_H, (v.X - 20) / CARD_W), 0.55, 1.15)
+		end
+	end
+	refit()
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(refit)
+	end
 
-	-- browse mode controls (top bar button): crate name, arrows and close, just above the card
-	local browseBar = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, CARD_Y - 8), Size = UDim2.new(0, CARD_W, 0, 28), Parent = root })
-	local browseName = chunky(browseBar, "", { Size = UDim2.new(1, -110, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, Font = ROUND, TextColor3 = Color3.new(1, 1, 1), Stroke = 2 })
-	local prevB = Ui.button(browseBar, "<", Color3.fromRGB(26, 32, 74), { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -96, 0, 0), TextScaled = false, TextSize = 18, Font = CHUNKY })
-	local nextB = Ui.button(browseBar, ">", Color3.fromRGB(26, 32, 74), { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -64, 0, 0), TextScaled = false, TextSize = 18, Font = CHUNKY })
-	local closeB = Ui.button(browseBar, "", Color3.fromRGB(26, 32, 74), { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -30, 0, 0) })
+	-- header
+	local header = Ui.make("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 2, Parent = card })
+	Ui.corner(header, 16)
+	local headerFill = Ui.make("Frame", { Position = UDim2.new(0, 0, 1, -16), Size = UDim2.new(1, 0, 0, 16), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 2, Parent = header })
+	local headerLine = Ui.make("Frame", { Position = UDim2.new(0, 0, 1, -3), Size = UDim2.new(1, 0, 0, 3), BorderSizePixel = 0, ZIndex = 3, Parent = header })
+	local browseName = chunky(header, "", { Position = UDim2.new(0, 14, 0, 6), Size = UDim2.new(1, -130, 0, 28), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.new(1, 1, 1), ZIndex = 4, Stroke = 2.5 })
+	local browseBar = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.new(0, 104, 0, 30), ZIndex = 4, Parent = header })
+	local function headBtn(x, onText)
+		local b = Ui.button(browseBar, onText or "", Color3.fromRGB(16, 18, 36), { Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(0, x, 0, 0), BackgroundTransparency = 0.35, TextScaled = false, TextSize = 18, Font = CHUNKY, TextColor3 = Color3.new(1, 1, 1), ZIndex = 5 })
+		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 9)
+		return b
+	end
+	local prevB = headBtn(0, "<")
+	local nextB = headBtn(36, ">")
+	local closeB = headBtn(72)
 	Ui.cross(closeB, 12, Color3.new(1, 1, 1))
 
-	-- buttons (overlapping the bottom of the card, like the reference) ---------------------------
-	local buttons = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y + CARD_H + 22), Size = UDim2.new(0, 260, 0, 124), ZIndex = 3, Parent = root })
+	-- sword tiles
+	local grid = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 10, 0, 50), Size = UDim2.new(1, -20, 0, 124), Parent = card })
+	Ui.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
+
+	-- chunky 3D buttons: a darker base peeks out underneath, the top sinks when pressed
 	local keyboard = UserInputService.KeyboardEnabled
-	local _, buy3Price = roundButton(buttons, "BUY 3", if keyboard then "Q" else "3", Color3.fromRGB(232, 52, 52), -62, function()
-		CrateUi.buy3()
-	end)
-	local _, buy1Price = roundButton(buttons, "BUY 1", if keyboard then "E" else "1", Color3.fromRGB(44, 110, 240), 62, function()
+	local function wideButton(label, key, color, x, onClick)
+		local holder = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, x, 1, -64), Size = UDim2.new(0, 210, 0, 52), Parent = card })
+		local base = Ui.make("Frame", { Position = UDim2.new(0, 0, 0, 6), Size = UDim2.new(1, 0, 1, -6), BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.45), Parent = holder })
+		Ui.corner(base, 12)
+		local b = Ui.button(holder, "", color, { Size = UDim2.new(1, 0, 1, -6), ZIndex = 2 }, onClick)
+		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 12)
+		Ui.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(205, 205, 205)), Parent = b })
+		Ui.make("UIStroke", { Color = Color3.fromRGB(14, 14, 24), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
+		b.MouseButton1Down:Connect(function()
+			b.Position = UDim2.new(0, 0, 0, 4)
+		end)
+		local function up()
+			b.Position = UDim2.new(0, 0, 0, 0)
+		end
+		b.MouseButton1Up:Connect(up)
+		b.MouseLeave:Connect(up)
+		local left = 12
+		if keyboard then
+			local k = Ui.make("Frame", { Position = UDim2.new(0, 9, 0.5, -13), Size = UDim2.new(0, 26, 0, 26), BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.4), ZIndex = 3, Parent = b })
+			Ui.corner(k, 7)
+			chunky(k, key, { Size = UDim2.fromScale(1, 1), TextColor3 = Color3.new(1, 1, 1), ZIndex = 4, Stroke = 1.5 })
+			left = 42
+		end
+		chunky(b, label, { Position = UDim2.new(0, left, 0, 9), Size = UDim2.new(0, 84, 0, 28), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.new(1, 1, 1), ZIndex = 3, Stroke = 2 })
+		local chip = Ui.make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.new(0, 78, 0, 30), BackgroundColor3 = Color3.fromRGB(14, 16, 32), BackgroundTransparency = 0.35, ZIndex = 3, Parent = b })
+		Ui.corner(chip, 9)
+		local price = chunky(chip, "", { Size = UDim2.new(1, -8, 1, -8), Position = UDim2.new(0, 4, 0, 4), Font = ROUND, TextColor3 = Color3.fromRGB(255, 226, 92), ZIndex = 4, Stroke = 1.5 })
+		return holder, price
+	end
+	local _, buy1Price = wideButton("OPEN 1", "E", Color3.fromRGB(46, 120, 245), 10, function()
 		CrateUi.buy1()
+	end)
+	local _, buy3Price = wideButton("OPEN 3", "Q", Color3.fromRGB(38, 178, 86), CARD_W - 220, function()
+		CrateUi.buy3()
 	end)
 
 	function CrateUi.refreshToggle() end
@@ -166,23 +218,34 @@ function CrateUi.build(gui, remotes, notify)
 		-- border in the crate's colour (the top crates get a shimmering two-tone border)
 		local second = if current.Id == "Divine" then Color3.fromRGB(255, 120, 220) elseif current.Id == "Celestial" then Color3.fromRGB(80, 230, 255) elseif current.Id == "Shadow" then Color3.fromRGB(255, 80, 200) else col:Lerp(Color3.new(1, 1, 1), 0.35)
 		borderGrad.Color = ColorSequence.new(col, second)
+		header.BackgroundColor3 = col:Lerp(Color3.new(0, 0, 0), 0.12)
+		headerFill.BackgroundColor3 = col:Lerp(Color3.new(0, 0, 0), 0.12)
+		headerLine.BackgroundColor3 = col:Lerp(Color3.new(0, 0, 0), 0.45)
 		local have = owned()
 		for i, id in ipairs(current.Pool) do
 			local def = Config.getSword(id)
 			local rc = Config.Rarities[def.Rarity].Color
 			local hidden = (def.Rarity == "Godly" or def.Rarity == "Legendary") and not have[id]
-			local cell = Ui.make("Frame", { BackgroundTransparency = 1, LayoutOrder = i, Parent = grid })
-			chunky(cell, if hidden then "???" else def.Name, { Size = UDim2.new(1, -4, 0, 13), Position = UDim2.new(0, 2, 0, 0), Font = ROUND, TextColor3 = Color3.new(1, 1, 1), Stroke = 1.5 })
-			local tile = Icons.sword(cell, def, UDim2.new(0, 72, 0, 50), UDim2.new(0.5, -36, 0, 13), hidden)
+			local cell = Ui.make("Frame", { BackgroundColor3 = Color3.fromRGB(16, 19, 40), Size = UDim2.new(0, 79, 0, 124), LayoutOrder = i, Parent = grid })
+			Ui.corner(cell, 10)
+			Ui.make("UIStroke", { Color = rc, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = cell })
+			-- rarity glow rising from the bottom of the tile
+			local glow = Ui.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rc, Parent = cell })
+			Ui.corner(glow, 10)
+			Ui.make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.9), NumberSequenceKeypoint.new(1, 0.45) }), Parent = glow })
+			local tile = Icons.sword(cell, def, UDim2.new(0, 66, 0, 66), UDim2.new(0.5, -33, 0, 8), hidden)
 			tile.BackgroundTransparency = 1
+			tile.ZIndex = 2
 			for _, c in ipairs(tile:GetChildren()) do
 				if c:IsA("UIStroke") or (c:IsA("Frame") and not c:IsA("ViewportFrame")) then
 					c:Destroy()
 				end
 			end
-			local pill = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 65), Size = UDim2.new(0, 40, 0, 15), BackgroundColor3 = rc:Lerp(Color3.new(0, 0, 0), 0.45), Parent = cell })
-			Ui.corner(pill, 5)
-			chunky(pill, chance(def.Rarity), { Size = UDim2.new(1, -4, 1, -3), Position = UDim2.new(0, 2, 0, 1), Font = ROUND, TextColor3 = rc:Lerp(Color3.new(1, 1, 1), 0.2), Stroke = 1 })
+			chunky(cell, if hidden then "???" else def.Name, { Size = UDim2.new(1, -8, 0, 15), Position = UDim2.new(0, 4, 0, 76), Font = ROUND, TextColor3 = Color3.new(1, 1, 1), ZIndex = 3, Stroke = 1.5 })
+			chunky(cell, string.upper(def.Rarity), { Size = UDim2.new(1, -8, 0, 11), Position = UDim2.new(0, 4, 0, 92), Font = ROUND, TextColor3 = rc:Lerp(Color3.new(1, 1, 1), 0.25), ZIndex = 3, Stroke = 1 })
+			local pill = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Size = UDim2.new(0, 46, 0, 15), BackgroundColor3 = Color3.fromRGB(10, 12, 26), BackgroundTransparency = 0.25, ZIndex = 3, Parent = cell })
+			Ui.corner(pill, 6)
+			chunky(pill, chance(def.Rarity), { Size = UDim2.new(1, -6, 1, -3), Position = UDim2.new(0, 3, 0, 1), Font = ROUND, TextColor3 = Color3.new(1, 1, 1), ZIndex = 4, Stroke = 1 })
 		end
 		buy1Price.Text = "$" .. commas(current.Price)
 		buy3Price.Text = if current.ProductId ~= 0 then ("R$" .. current.Robux) else "SOON"

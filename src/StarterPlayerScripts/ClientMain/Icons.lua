@@ -44,9 +44,9 @@ function Icons.sword(parent, def, size, pos, hidden)
 				p.Anchored = true
 			end
 		end
-		SwordModel.place(handle, SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45)))
+		SwordModel.place(handle, SwordModel.uprightCFrame(Vector3.zero, grip, math.rad(-45)) * CFrame.Angles(0, 0, math.rad(90))) -- flat side to the camera
 		handle.Parent = vp
-		local extent = 4.6
+		local extent = 3.9
 		local cam = Instance.new("Camera")
 		cam.FieldOfView = 30
 		local dist = (extent / 2) / math.tan(math.rad(15)) * 1.05

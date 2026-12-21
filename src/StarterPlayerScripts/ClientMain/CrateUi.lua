@@ -88,19 +88,10 @@ local function roundButton(parent, label, key, color, xOffset, onClick)
 	local holder = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, xOffset, 0, 0), Size = UDim2.new(0, 130, 0, 150), Parent = parent })
 	local b = Ui.button(holder, "", color, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26), Size = UDim2.new(0, 92, 0, 92), ZIndex = 2 }, onClick)
 	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-	Ui.make("UIStroke", { Color = color:Lerp(Color3.new(0, 0, 0), 0.6), Thickness = 5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
-	Ui.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(175, 175, 185)), Parent = b })
-	-- inner ring
-	local ring = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -14, 1, -14), BackgroundTransparency = 1, ZIndex = 3, Parent = b })
-	Ui.corner(ring, 100)
-	Ui.make("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.75, Thickness = 2, Parent = ring })
-	-- diagonal shine
-	local shine = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.62, 0.42), Size = UDim2.new(0, 6, 0, 110), Rotation = 40, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.35, ZIndex = 4, Parent = b })
-	Ui.corner(shine, 3)
-	b.ClipsDescendants = true
-	chunky(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 50, 0, 50), TextColor3 = color:Lerp(Color3.new(0, 0, 0), 0.35), ZIndex = 5, Stroke = 0 })
-	chunky(holder, label, { Size = UDim2.new(1, 0, 0, 30), TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.1), ZIndex = 6, Stroke = 3 })
-	local price = chunky(holder, "", { Size = UDim2.new(1, 20, 0, 28), Position = UDim2.new(0, -10, 0, 118), TextColor3 = Color3.new(1, 1, 1), ZIndex = 6, Stroke = 3 })
+	Ui.make("UIStroke", { Color = color:Lerp(Color3.new(0, 0, 0), 0.5), Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
+	chunky(b, key, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 50, 0, 50), TextColor3 = Color3.new(1, 1, 1), ZIndex = 5, Stroke = 0 })
+	chunky(holder, label, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 0, 2), TextColor3 = Color3.new(1, 1, 1), ZIndex = 6, Stroke = 2 })
+	local price = chunky(holder, "", { Size = UDim2.new(1, 20, 0, 28), Position = UDim2.new(0, -10, 0, 120), TextColor3 = Color3.new(1, 1, 1), ZIndex = 6, Stroke = 2 })
 	return holder, price
 end
 
@@ -120,16 +111,15 @@ function CrateUi.build(gui, remotes, notify)
 	local busy = false
 	local cardShown = true
 
-	local root = Ui.make("Frame", { Name = "CrateStation", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = gui })
+	local root = Ui.make("Frame", { Name = "CrateStation", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 50, Parent = gui })
 
 	-- the card ---------------------------------------------------------------------------------
 	local CARD_Y, CARD_W, CARD_H = 92, 470, 268
 	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y), Size = UDim2.new(0, CARD_W, 0, CARD_H), BackgroundColor3 = Color3.new(1, 1, 1), ClipsDescendants = true, Parent = root })
 	Ui.corner(card, 20)
 	Ui.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(44, 46, 120), Color3.fromRGB(22, 26, 62)), Parent = card })
-	local border = Ui.make("UIStroke", { Thickness = 5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1), Parent = card })
+	local border = Ui.make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1), Parent = card })
 	local borderGrad = Ui.make("UIGradient", { Rotation = 45, Parent = border })
-	starfield(card)
 	local title = chunky(card, "", { Size = UDim2.new(1, -120, 0, 22), Position = UDim2.new(0, 16, 0, 10), TextXAlignment = Enum.TextXAlignment.Left, Stroke = 2 })
 	local grid = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 8, 0, 36), Size = UDim2.new(1, -16, 1, -40), Parent = card })
 	Ui.make("UIGridLayout", { CellSize = UDim2.new(0, 146, 0, 112), CellPadding = UDim2.new(0, 4, 0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
@@ -164,7 +154,7 @@ function CrateUi.build(gui, remotes, notify)
 	local overlay = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 560, 0, 300), BackgroundColor3 = Color3.new(1, 1, 1), Visible = false, ZIndex = 30, Parent = gui })
 	Ui.corner(overlay, 20)
 	Ui.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(44, 46, 120), Color3.fromRGB(22, 26, 62)), Parent = overlay })
-	local overlayBorder = Ui.make("UIStroke", { Thickness = 5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = overlay })
+	local overlayBorder = Ui.make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = overlay })
 	local overlayStroke = {} -- setting .BackgroundColor3 recolours the border
 	setmetatable(overlayStroke, { __newindex = function(_, _, v) overlayBorder.Color = v end })
 	local stage = Ui.make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.new(1, -20, 0, 140), Position = UDim2.new(0, 10, 0, 22), ZIndex = 31, Parent = overlay })

@@ -289,6 +289,43 @@ def crescent(name):
     save(s, name, blur=1.5, glow=10)
 
 
+def halftone(name):
+    # comic-book dots: tiny at the top, big at the bottom (tinted and laid over the sword cards)
+    s, c = surface()
+    step = 16
+    for row in range(S // step + 1):
+        y = row * step + (step / 2 if row % 2 else 0) * 0
+        k = row / (S / step)
+        r = 0.6 + (step * 0.46) * k ** 1.3
+        for col in range(S // step + 2):
+            x = col * step + (step / 2 if row % 2 else 0)
+            c.arc(x, y + step / 2, r, 0, math.tau)
+            c.fill()
+    save(s, name)
+
+
+def rays(name):
+    # sunburst: 14 wedges fading out from the middle (spins behind Godly and Legendary swords)
+    s, c = surface()
+    n = 14
+    for i in range(n):
+        a = i * math.tau / n
+        w = math.tau / n * 0.28
+        c.move_to(C, C)
+        c.line_to(C + math.cos(a - w) * C * 1.5, C + math.sin(a - w) * C * 1.5)
+        c.line_to(C + math.cos(a + w) * C * 1.5, C + math.sin(a + w) * C * 1.5)
+        c.close_path()
+    c.fill()
+    s.flush()
+    a = np.frombuffer(s.get_data(), np.uint8).reshape(S, S, 4)[:, :, 3].astype(np.float32)
+    y, x = np.mgrid[0:S, 0:S]
+    r = np.hypot(x - C + 0.5, y - C + 0.5) / C
+    fade = np.clip(1 - r, 0, 1) ** 0.8 * np.clip(r / 0.12, 0, 1)
+    alpha = (a * fade).astype(np.uint8)
+    rgba = np.dstack([np.full((S, S), 255, np.uint8)] * 3 + [alpha])
+    Image.fromarray(rgba, "RGBA").save(os.path.join(OUT, name + ".png"))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     radial("glow", 0.0, 2.2)
@@ -311,6 +348,8 @@ def main():
     rune("rune")
     butterfly("butterfly")
     crescent("crescent")
+    halftone("halftone")
+    rays("rays")
     print("wrote", len(os.listdir(OUT)), "textures to", OUT)
 
 

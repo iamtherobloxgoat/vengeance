@@ -1,11 +1,10 @@
 -- SwordModel (ModuleScript in ReplicatedStorage)
--- Builds every sword from parts (no free models): an invisible "Handle" with the blade, guard,
--- grip and pommel welded on, plus the sword's glow, trail and particle aura.
+-- Builds every sword from the smooth classic Roblox sword mesh (built into Roblox, not a free model),
+-- stretched to each sword type's proportions and coloured: metal-tinted for commons/uncommons,
+-- glowing for rares and up, plus a glow outline (legendary+), halo and orbs (godly), trail and aura.
 -- Used for the sword in your hand, the floating swords on the crates and the menu pictures.
 --   Shape  : Long, Broad, Saber, Katana, Jagged, Twin, Crystal, Energy, Flame, Greatblade, Runeblade
---            (Classic = the classic Roblox mesh)
---   Hilt   : Cross, Curved, Wings, Spiked, Disc
---   Pommel : Ball, Gem, Spike, Ring
+--            (sets the sword's proportions; Classic = untouched classic sword)
 --   Aura   : None, Embers, Electric, Sparkles, Void, Leaves, Toxic, Bubbles, Fire, Snow, Smoke, Stars, Rainbow
 -- SwordModel.build returns (handle, grip). Handle space: the hand holds at z = -1.5, the blade points +Z.
 
@@ -19,13 +18,6 @@ SwordModel.CLASSIC_GRIP = CFrame.new(0, 0, -1.5, 0, 0, 1, 1, 0, 0, 0, 1, 0)
 local CLASSIC_LUNGE = CFrame.new(0, 0, -1.5, 0, -1, 0, -1, 0, 0, 0, 0, -1)
 SwordModel.LUNGE_TURN = SwordModel.CLASSIC_GRIP:Inverse() * CLASSIC_LUNGE
 
-local MATERIALS = {
-	Metal = Enum.Material.Metal,
-	Neon = Enum.Material.Neon,
-	Glass = Enum.Material.Glass,
-	ForceField = Enum.Material.ForceField,
-	Wood = Enum.Material.Wood,
-}
 
 local TEX = {
 	sparkle = "rbxasset://textures/particles/sparkles_main.dds",
@@ -35,16 +27,6 @@ local TEX = {
 	glow = "rbxasset://textures/particles/forcefield_glow_main.dds",
 }
 
-local function classicHandle()
-	local handle = Instance.new("Part")
-	handle.Size = Vector3.new(1, 0.8, 4)
-	local mesh = Instance.new("SpecialMesh")
-	mesh.MeshType = Enum.MeshType.FileMesh
-	mesh.MeshId = SwordModel.MESH
-	mesh.TextureId = SwordModel.TEXTURE
-	mesh.Parent = handle
-	return handle
-end
 
 -- Builder: every piece is welded to the handle at an offset (kept in the Weld so place() can move it)
 local function newBuilder(handle, scale)
@@ -100,223 +82,6 @@ local function newBuilder(handle, scale)
 end
 
 local Z0 = -0.8 -- where the blade starts (just above the guard)
-
--- Blades ---------------------------------------------------------------------------------------
-local Blades = {}
-
-local function fuller(b, F, len, color, mat, w)
-	b.box(Vector3.new(w or 0.09, 0.135, len), F * CFrame.new(0, 0, Z0 + len / 2 + 0.05), color, mat)
-end
-
-function Blades.Long(b, d, bm, em)
-	local F = CFrame.new()
-	b.box(Vector3.new(0.42, 0.12, 2.5), CFrame.new(0, 0, Z0 + 1.25), d.Blade, bm)
-	fuller(b, F, 2.3, d.Edge, em)
-	b.tip(F, Z0 + 2.5, 0.42, 0.62, 0.12, d.Blade, bm)
-	return 3.1
-end
-
-function Blades.Broad(b, d, bm, em)
-	local F = CFrame.new()
-	b.box(Vector3.new(0.74, 0.14, 2.4), CFrame.new(0, 0, Z0 + 1.2), d.Blade, bm)
-	b.box(Vector3.new(0.08, 0.155, 2.1), CFrame.new(0.16, 0, Z0 + 1.1), d.Edge, em)
-	b.box(Vector3.new(0.08, 0.155, 2.1), CFrame.new(-0.16, 0, Z0 + 1.1), d.Edge, em)
-	b.tip(F, Z0 + 2.4, 0.74, 0.7, 0.14, d.Blade, bm)
-	return 3.1
-end
-
--- curved blades: segments along an arc bending toward +X
-local function curved(b, d, bm, em, segs, segLen, width, bend, edgeSide)
-	local F = CFrame.new(0, 0, Z0)
-	for i = 1, segs do
-		local mid = F * CFrame.new(0, 0, segLen / 2)
-		b.box(Vector3.new(width, 0.11, segLen + 0.04), mid, d.Blade, bm)
-		if edgeSide then
-			b.box(Vector3.new(0.06, 0.12, segLen + 0.04), mid * CFrame.new(width / 2, 0, 0), d.Edge, em)
-		else
-			b.box(Vector3.new(0.08, 0.125, segLen + 0.04), mid, d.Edge, em)
-		end
-		F = F * CFrame.new(0, 0, segLen) * CFrame.Angles(0, math.rad(bend), 0)
-	end
-	b.tip(F, 0, width, 0.55, 0.11, d.Blade, bm)
-	if edgeSide then
-		b.half(F, 0, 0.12, 0.5, 0.12, 1, width / 2 - 0.06, d.Edge, em)
-	end
-	return segs * segLen + 0.55
-end
-
-function Blades.Saber(b, d, bm, em)
-	return curved(b, d, bm, em, 6, 0.42, 0.36, 3.2, false)
-end
-
-function Blades.Katana(b, d, bm, em)
-	return curved(b, d, bm, em, 8, 0.36, 0.26, 1.7, true)
-end
-
-function Blades.Jagged(b, d, bm, em)
-	local F = CFrame.new()
-	b.box(Vector3.new(0.4, 0.12, 2.4), CFrame.new(0, 0, Z0 + 1.2), d.Blade, bm)
-	fuller(b, F, 2.1, d.Edge, em, 0.07)
-	for i = 0, 3 do
-		local z = Z0 + 0.35 + i * 0.52
-		b.half(F, z, 0.38, 0.42, 0.11, 1, 0.2, d.Edge, em)
-		b.half(F, z, 0.38, 0.42, 0.11, -1, -0.2, d.Edge, em)
-	end
-	b.tip(F, Z0 + 2.4, 0.4, 0.75, 0.12, d.Blade, bm)
-	return 3.15
-end
-
-function Blades.Twin(b, d, bm, em)
-	b.box(Vector3.new(0.5, 0.12, 1.5), CFrame.new(0, 0, Z0 + 0.75), d.Blade, bm)
-	fuller(b, CFrame.new(), 1.3, d.Edge, em)
-	for _, side in ipairs({ 1, -1 }) do
-		local F = CFrame.new(0.16 * side, 0, Z0 + 1.45) * CFrame.Angles(0, math.rad(5 * side), 0)
-		b.box(Vector3.new(0.17, 0.11, 1.2), F * CFrame.new(0, 0, 0.6), d.Blade, bm)
-		b.box(Vector3.new(0.05, 0.12, 1.1), F * CFrame.new(0, 0, 0.55), d.Edge, em)
-		b.tip(F, 1.2, 0.17, 0.45, 0.11, d.Blade, bm)
-	end
-	return 3.1
-end
-
-function Blades.Crystal(b, d, bm, em)
-	local F = CFrame.new()
-	b.box(Vector3.new(0.1, 0.1, 2.5), CFrame.new(0, 0, Z0 + 1.25), d.Edge, em)
-	local sizes = { 0.5, 0.56, 0.52, 0.47, 0.42, 0.36, 0.3 }
-	for i, s in ipairs(sizes) do
-		local z = Z0 + 0.25 + (i - 1) * 0.36
-		b.box(Vector3.new(s, 0.14, s), CFrame.new(0, 0, z) * CFrame.Angles(0, math.rad(45), 0), d.Blade, bm, if bm == Enum.Material.Glass then 0.15 else 0)
-	end
-	b.tip(F, Z0 + 2.4, 0.26, 0.6, 0.13, d.Blade, bm)
-	return 3.0
-end
-
-function Blades.Energy(b, d, bm, em)
-	local F = CFrame.new()
-	b.box(Vector3.new(0.14, 0.07, 2.6), CFrame.new(0, 0, Z0 + 1.3), d.Edge, Enum.Material.Neon)
-	b.tip(F, Z0 + 2.6, 0.14, 0.4, 0.07, d.Edge, Enum.Material.Neon)
-	local shell = if bm == Enum.Material.ForceField then 0 else 0.45
-	b.box(Vector3.new(0.34, 0.16, 2.6), CFrame.new(0, 0, Z0 + 1.3), d.Blade, bm, shell)
-	b.tip(F, Z0 + 2.6, 0.34, 0.55, 0.16, d.Blade, bm, shell)
-	-- emitter ring at the base of the blade
-	b.cyl(0.12, 0.42, CFrame.new(0, 0, Z0 + 0.02) * CFrame.Angles(0, math.rad(90), 0), d.Edge, Enum.Material.Neon)
-	return 3.15
-end
-
-function Blades.Flame(b, d, bm, em)
-	local F = CFrame.new(0, 0, Z0)
-	for i = 1, 6 do
-		local ang = if i % 2 == 0 then -9 else 9
-		local seg = F * CFrame.Angles(0, math.rad(ang), 0)
-		b.box(Vector3.new(0.4, 0.12, 0.46), seg * CFrame.new(0, 0, 0.23), d.Blade, bm)
-		b.box(Vector3.new(0.08, 0.13, 0.46), seg * CFrame.new(0, 0, 0.23), d.Edge, em)
-		F = F * CFrame.new(math.sin(math.rad(ang)) * 0.06, 0, 0.42)
-	end
-	b.tip(F, 0, 0.4, 0.62, 0.12, d.Blade, bm)
-	return 3.15
-end
-
--- godly-only shapes
-function Blades.Greatblade(b, d, bm, em)
-	local F = CFrame.new()
-	b.box(Vector3.new(0.82, 0.15, 2.4), CFrame.new(0, 0, Z0 + 1.2), d.Blade, bm)
-	b.box(Vector3.new(0.16, 0.17, 2.5), CFrame.new(0, 0, Z0 + 1.25), d.Edge, Enum.Material.Neon)
-	for i = 0, 2 do
-		local z = Z0 + 0.5 + i * 0.62
-		b.half(F, z, 0.42, 0.5, 0.13, 1, 0.41, d.Edge, em)
-		b.half(F, z, 0.42, 0.5, 0.13, -1, -0.41, d.Edge, em)
-	end
-	b.tip(F, Z0 + 2.4, 0.82, 0.8, 0.15, d.Blade, bm)
-	b.tip(F, Z0 + 2.45, 0.16, 0.6, 0.17, d.Edge, Enum.Material.Neon)
-	return 3.2
-end
-
-function Blades.Runeblade(b, d, bm, em)
-	local F = CFrame.new()
-	b.box(Vector3.new(0.5, 0.13, 2.5), CFrame.new(0, 0, Z0 + 1.25), d.Blade, bm)
-	b.box(Vector3.new(0.12, 0.14, 2.6), CFrame.new(0, 0, Z0 + 1.3), d.Edge, Enum.Material.Neon)
-	for i = 0, 3 do -- glowing rune notches down the blade
-		b.box(Vector3.new(0.3, 0.145, 0.06), CFrame.new(0, 0, Z0 + 0.4 + i * 0.5), d.Edge, Enum.Material.Neon)
-	end
-	b.tip(F, Z0 + 2.5, 0.5, 0.7, 0.13, d.Blade, bm)
-	-- floating crystal shards beside the blade
-	for _, side in ipairs({ 1, -1 }) do
-		for i = 0, 1 do
-			b.box(Vector3.new(0.2, 0.1, 0.2), CFrame.new(0.5 * side, 0, Z0 + 0.9 + i * 0.9 + (if side > 0 then 0.3 else 0)) * CFrame.Angles(0, math.rad(45), 0), d.Edge, Enum.Material.Neon)
-		end
-	end
-	return 3.2
-end
-
--- extra pieces every godly gets: a glowing halo around the blade and two floating shards by the tip
-local function godlyDecor(b, d, len)
-	b.cyl(0.07, 0.95, CFrame.new(0, 0, Z0 + len * 0.42) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(math.rad(20), 0, 0), d.Edge, Enum.Material.Neon, 0.1)
-	for _, side in ipairs({ 1, -1 }) do
-		b.box(Vector3.new(0.16, 0.08, 0.16), CFrame.new(0.42 * side, 0, Z0 + len * 0.78) * CFrame.Angles(0, math.rad(45), 0), d.Edge, Enum.Material.Neon)
-	end
-end
-
--- Hilts (guards) --------------------------------------------------------------------------------
-local Hilts = {}
-local GZ = -0.88
-
-function Hilts.Cross(b, d)
-	b.box(Vector3.new(1.2, 0.2, 0.22), CFrame.new(0, 0, GZ), d.Guard, Enum.Material.Metal)
-	b.ball(0.26, CFrame.new(0.6, 0, GZ), d.Guard, Enum.Material.Metal)
-	b.ball(0.26, CFrame.new(-0.6, 0, GZ), d.Guard, Enum.Material.Metal)
-end
-
-function Hilts.Curved(b, d)
-	b.box(Vector3.new(0.36, 0.22, 0.24), CFrame.new(0, 0, GZ), d.Guard, Enum.Material.Metal)
-	b.box(Vector3.new(0.62, 0.18, 0.18), CFrame.new(0.42, 0, GZ + 0.1) * CFrame.Angles(0, math.rad(-28), 0), d.Guard, Enum.Material.Metal)
-	b.box(Vector3.new(0.62, 0.18, 0.18), CFrame.new(-0.42, 0, GZ + 0.1) * CFrame.Angles(0, math.rad(28), 0), d.Guard, Enum.Material.Metal)
-end
-
-function Hilts.Wings(b, d, em)
-	-- two blades swept up towards the sword like wings
-	for _, side in ipairs({ 1, -1 }) do
-		local F = CFrame.new(0.14 * side, 0, GZ - 0.04) * CFrame.Angles(0, math.rad(58 * side), 0)
-		b.tip(F, 0, 0.34, 0.8, 0.15, d.Guard, Enum.Material.Metal)
-		b.half(F, 0.05, 0.12, 0.55, 0.16, 1, 0, d.Edge, em)
-	end
-	b.box(Vector3.new(0.42, 0.22, 0.3), CFrame.new(0, 0, GZ), d.Guard, Enum.Material.Metal)
-	b.ball(0.22, CFrame.new(0, 0.08, GZ), d.Edge, em)
-end
-
-function Hilts.Spiked(b, d)
-	b.box(Vector3.new(0.9, 0.2, 0.24), CFrame.new(0, 0, GZ), d.Guard, Enum.Material.Metal)
-	for _, side in ipairs({ 1, -1 }) do
-		b.tip(CFrame.new(0.45 * side, 0, GZ) * CFrame.Angles(0, math.rad(90 * side), 0), 0, 0.2, 0.36, 0.18, d.Guard, Enum.Material.Metal)
-	end
-	b.tip(CFrame.new(0, 0, GZ + 0.05), 0, 0.22, 0.32, 0.16, d.Guard, Enum.Material.Metal)
-end
-
-function Hilts.Disc(b, d, em)
-	b.cyl(0.14, 0.9, CFrame.new(0, 0, GZ) * CFrame.Angles(0, math.rad(90), 0), d.Guard, Enum.Material.Metal)
-	b.cyl(0.16, 0.5, CFrame.new(0, 0, GZ) * CFrame.Angles(0, math.rad(90), 0), d.Edge, em)
-end
-
--- Pommels ---------------------------------------------------------------------------------------
-local Pommels = {}
-local PZ = -2.08
-
-function Pommels.Ball(b, d)
-	b.ball(0.32, CFrame.new(0, 0, PZ), d.Guard, Enum.Material.Metal)
-end
-
-function Pommels.Gem(b, d, em)
-	b.box(Vector3.new(0.22, 0.22, 0.12), CFrame.new(0, 0, PZ + 0.08), d.Guard, Enum.Material.Metal)
-	b.ball(0.28, CFrame.new(0, 0, PZ - 0.06), d.Edge, em)
-end
-
-function Pommels.Spike(b, d)
-	b.box(Vector3.new(0.24, 0.24, 0.12), CFrame.new(0, 0, PZ + 0.08), d.Guard, Enum.Material.Metal)
-	b.tip(CFrame.new(0, 0, PZ + 0.04) * CFrame.Angles(0, math.pi, 0), 0, 0.26, 0.34, 0.2, d.Guard, Enum.Material.Metal)
-end
-
-function Pommels.Ring(b, d, em)
-	b.cyl(0.08, 0.42, CFrame.new(0, 0, PZ - 0.08) * CFrame.Angles(0, 0, math.rad(90)), d.Guard, Enum.Material.Metal)
-	b.ball(0.18, CFrame.new(0, 0, PZ - 0.08), d.Edge, em)
-end
 
 -- Auras (particles along the blade) -----------------------------------------------------------
 local function seq(a, b2)
@@ -424,47 +189,86 @@ local function addAura(b, handle, d, order, len, scale)
 	local _ = handle
 end
 
+-- proportions of the classic sword mesh for each sword type: (width, thickness, length)
+local PROFILES = {
+	Classic = Vector3.new(1, 1, 1),
+	Long = Vector3.new(1, 1, 1.05),
+	Broad = Vector3.new(1.35, 1.1, 1.05),
+	Saber = Vector3.new(0.85, 1, 1.12),
+	Katana = Vector3.new(0.65, 0.9, 1.28),
+	Jagged = Vector3.new(1.15, 1, 1.08),
+	Twin = Vector3.new(1.2, 1, 1.1),
+	Crystal = Vector3.new(1.05, 1.1, 1.12),
+	Energy = Vector3.new(0.8, 0.9, 1.18),
+	Flame = Vector3.new(1.1, 1, 1.12),
+	Greatblade = Vector3.new(1.55, 1.2, 1.22),
+	Runeblade = Vector3.new(1.25, 1.1, 1.2),
+}
+
+-- one copy of the classic sword mesh, stretched to the sword's proportions with the hilt kept
+-- in the hand (the mesh is centred, so longer swords are shifted forward)
+local function swordMesh(part, prof, scale, textured, tint, grow)
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.FileMesh
+	m.MeshId = SwordModel.MESH
+	m.TextureId = if textured then SwordModel.TEXTURE else ""
+	if textured and tint then
+		local mx = math.max(tint.R, tint.G, tint.B, 0.01)
+		m.VertexColor = Vector3.new(tint.R / mx, tint.G / mx, tint.B / mx) * 1.1
+	end
+	m.Scale = prof * scale * (grow or 1)
+	m.Offset = Vector3.new(0, 0, (prof.Z - 1) * 1.5 * scale)
+	m.Parent = part
+	return m
+end
+
 function SwordModel.build(def, scale)
 	scale = scale or 1
 	local order = Config.Rarities[def.Rarity].Order
-	local handle
-	local len = 3.1
+	local prof = PROFILES[def.Shape or "Classic"] or PROFILES.Long
+	local handle = Instance.new("Part")
+	handle.Size = Vector3.new(1, 0.8, 4) * scale
+	handle.CFrame = CFrame.new()
+	local edge = def.Edge or def.Blade
 	if def.Shape == "Classic" or not def.Shape then
-		handle = classicHandle()
-		handle.Size *= scale
-		local m = handle:FindFirstChildOfClass("SpecialMesh")
-		if m then
-			m.Scale = Vector3.new(scale, scale, scale)
-		end
+		swordMesh(handle, prof, scale, true, nil)
+	elseif order <= 2 then
+		-- commons and uncommons: the metal sword, tinted in its colour
+		swordMesh(handle, prof, scale, true, def.Blade)
 	else
-		handle = Instance.new("Part")
-		handle.Size = Vector3.new(1, 0.8, 4) * scale
-		handle.Transparency = 1
-		handle.CFrame = CFrame.new()
-		local b = newBuilder(handle, scale)
-		local bm = MATERIALS[def.Material] or Enum.Material.Metal
-		local em = if order >= 2 then Enum.Material.Neon else Enum.Material.Metal
-		local d = { Blade = def.Blade, Edge = def.Edge or def.Blade, Guard = def.Guard }
-		len = (Blades[def.Shape] or Blades.Long)(b, d, bm, em)
-		;(Hilts[def.Hilt] or Hilts.Cross)(b, d, em)
-		;(Pommels[def.Pommel] or Pommels.Ball)(b, d, em)
-		if order == 5 and def.Shape ~= "Runeblade" then
-			godlyDecor(b, d, len)
+		-- rares and up glow in their colour
+		swordMesh(handle, prof, scale, false)
+		handle.Color = def.Blade
+		handle.Material = if def.Material == "ForceField" then Enum.Material.ForceField elseif def.Material == "Glass" then Enum.Material.Glass else Enum.Material.Neon
+		if handle.Material == Enum.Material.Glass then
+			handle.Transparency = 0.15
 		end
-		-- grip: wrapped handle
-		local wrap = def.Guard:Lerp(Color3.new(0, 0, 0), 0.55)
-		b.cyl(1.05, 0.22, CFrame.new(0, 0, -1.48) * CFrame.Angles(0, math.rad(90), 0), wrap, Enum.Material.Fabric)
-		for _, z in ipairs({ -1.15, -1.48, -1.81 }) do
-			b.cyl(0.06, 0.25, CFrame.new(0, 0, z) * CFrame.Angles(0, math.rad(90), 0), def.Guard, Enum.Material.Metal)
+	end
+	local b = newBuilder(handle, scale)
+	local len = 3.1 * prof.Z
+	if order >= 4 then
+		-- shimmering glow outline
+		local shell = b.box(Vector3.new(1, 0.8, 4), CFrame.new(), edge, Enum.Material.ForceField)
+		shell.Name = "Glow"
+		swordMesh(shell, prof, scale, false, nil, 1.08)
+	end
+	if order == 5 then
+		-- smooth halo ring and two floating orbs
+		local halo = b.cyl(0.08, 1.1, CFrame.new(0, 0, Z0 + len * 0.45) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(math.rad(18), 0, 0), edge, Enum.Material.Neon, 0.15)
+		halo.Name = "Halo"
+		for _, side in ipairs({ 1, -1 }) do
+			b.ball(0.32, CFrame.new(0.55 * side, 0, Z0 + len * 0.75), edge, Enum.Material.Neon)
 		end
+	end
+	if def.Aura and def.Aura ~= "None" then
 		addAura(b, handle, def, order, len, scale)
-		if order >= 4 or def.Shape == "Energy" or bm == Enum.Material.Neon then
-			local light = Instance.new("PointLight")
-			light.Color = def.Edge or def.Blade
-			light.Range = (if order == 5 then 10 else 6) * scale
-			light.Brightness = if order == 5 then 1.6 else 0.9
-			light.Parent = handle
-		end
+	end
+	if order >= 3 then
+		local light = Instance.new("PointLight")
+		light.Color = edge
+		light.Range = (if order == 5 then 10 else 6) * scale
+		light.Brightness = if order == 5 then 1.6 else 0.9
+		light.Parent = handle
 	end
 	handle.Name = "Handle"
 	handle.CanCollide = false
@@ -483,7 +287,7 @@ function SwordModel.build(def, scale)
 		trail.Attachment0 = a0
 		trail.Attachment1 = a1
 		trail.Lifetime = 0.1 + order * 0.04
-		trail.Color = ColorSequence.new(def.Edge or def.Blade, def.Blade)
+		trail.Color = ColorSequence.new(edge, def.Blade)
 		trail.Transparency = seq(if order >= 4 then 0.15 else 0.5, 1)
 		trail.LightEmission = 1
 		trail.FaceCamera = true

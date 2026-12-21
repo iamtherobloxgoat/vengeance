@@ -14,6 +14,7 @@ local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local Tex = require(game:GetService("ReplicatedStorage"):WaitForChild("FxTextures"))
+local CrateModel = require(game:GetService("ReplicatedStorage"):WaitForChild("CrateModel"))
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -144,8 +145,11 @@ function CrateUi.build(gui, remotes, notify)
 	end
 
 	-- header: crate name, small grey line under it, arrows + close on the right (browse only)
-	local browseName = label(card, "", { Position = UDim2.new(0, 18, 0, 12), Size = UDim2.new(1, -150, 0, 24), TextSize = 22 })
-	local subtitle = label(card, "", { Position = UDim2.new(0, 18, 0, 36), Size = UDim2.new(1, -150, 0, 16), TextSize = 14, TextColor3 = GREY, Weight = Enum.FontWeight.Medium })
+	local iconBox = Ui.make("Frame", { Position = UDim2.new(0, 12, 0, 7), Size = UDim2.new(0, 48, 0, 48), BackgroundColor3 = TILE, Parent = card })
+	Ui.corner(iconBox, 10)
+	local crateIcon = Ui.make("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(160, 160, 170), LightColor = Color3.new(1, 1, 1), LightDirection = Vector3.new(-0.5, -1, 0.6), Parent = iconBox })
+	local browseName = label(card, "", { Position = UDim2.new(0, 72, 0, 11), Size = UDim2.new(1, -196, 0, 24), TextSize = 22 })
+	local subtitle = label(card, "", { Position = UDim2.new(0, 72, 0, 35), Size = UDim2.new(1, -196, 0, 16), TextSize = 14, TextColor3 = GREY, Weight = Enum.FontWeight.Medium })
 	local browseBar = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 14), Size = UDim2.new(0, 112, 0, 32), Parent = card })
 	local function iconBtn(x)
 		local b = Ui.button(browseBar, "", TILE, { Size = UDim2.new(0, 32, 0, 32), Position = UDim2.new(0, x, 0, 0), TextScaled = false, TextSize = 18, TextColor3 = Color3.new(1, 1, 1) })
@@ -159,7 +163,7 @@ function CrateUi.build(gui, remotes, notify)
 	nextB.Text = ">"
 	local closeB = iconBtn(80)
 	Ui.cross(closeB, 11, GREY)
-	Ui.make("Frame", { Position = UDim2.new(0, 0, 0, 62), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = LINE, BorderSizePixel = 0, Parent = card })
+	local divider = Ui.make("Frame", { Position = UDim2.new(0, 0, 0, 62), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = LINE, BorderSizePixel = 0, Parent = card })
 
 	-- tiles
 	local grid = Ui.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 14, 0, 76), Size = UDim2.new(1, -28, 0, 132), Parent = card })
@@ -223,19 +227,32 @@ function CrateUi.build(gui, remotes, notify)
 			end
 		end
 		browseName.Text = current.Name
+		divider.BackgroundColor3 = current.Color:Lerp(LINE, 0.35)
+		crateIcon:ClearAllChildren()
+		pcall(function()
+			local m = CrateModel.build(current, 1)
+			m.Parent = crateIcon
+			local cam = Instance.new("Camera")
+			cam.FieldOfView = 40
+			cam.CFrame = CFrame.lookAt(Vector3.new(4.6, 4.4, -8.6), Vector3.new(0, 0.55, 0))
+			cam.Parent = crateIcon
+			crateIcon.CurrentCamera = cam
+		end)
 		subtitle.Text = #current.Pool .. " swords · one per rarity"
 		local have = owned()
 		for i, id in ipairs(current.Pool) do
 			local def = Config.getSword(id)
 			local rc = Config.Rarities[def.Rarity].Color
 			local hidden = (def.Rarity == "Godly" or def.Rarity == "Legendary") and not have[id]
-			local cell = Ui.make("Frame", { BackgroundColor3 = TILE, Size = UDim2.new(0, 82, 0, 132), LayoutOrder = i, Parent = grid })
+			local cell = Ui.make("Frame", { BackgroundColor3 = TILE:Lerp(rc, 0.07), Size = UDim2.new(0, 82, 0, 132), LayoutOrder = i, ClipsDescendants = true, Parent = grid })
 			Ui.corner(cell, 8)
-			local tile = Icons.sword(cell, def, UDim2.new(0, 70, 0, 70), UDim2.new(0.5, -35, 0, 6), hidden)
+			-- thin rarity strip across the top
+			Ui.make("Frame", { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = rc, BorderSizePixel = 0, ZIndex = 3, Parent = cell })
+			local tile = Icons.sword(cell, def, UDim2.new(0, 70, 0, 70), UDim2.new(0.5, -35, 0, 7), hidden)
 			tile.BackgroundTransparency = 1
 			for _, c in ipairs(tile:GetChildren()) do
-				if c:IsA("UIStroke") or (c:IsA("Frame") and not c:IsA("ViewportFrame")) then
-					c:Destroy()
+				if c:IsA("UIStroke") then
+					c:Destroy() -- keep the soft rarity glow behind the sword
 				end
 			end
 			label(cell, if hidden then "???" else def.Name, { Position = UDim2.new(0, 8, 0, 80), Size = UDim2.new(1, -16, 0, 16), TextSize = 14 })
@@ -353,43 +370,21 @@ function CrateUi.build(gui, remotes, notify)
 			crateCam.CFrame = CFrame.lookAt(Vector3.new(7.5, 6.5, 12), Vector3.new(0, 0.6, 0))
 			crateCam.Parent = crateView
 			crateView.CurrentCamera = crateCam
-			local wood = crate.Color:Lerp(Color3.fromRGB(40, 30, 25), 0.35)
-			local trim = Color3.fromRGB(46, 44, 52)
-			local partsInCrate = {}
-			local function piece(size, cf, color, mat, name)
-				local p = Instance.new("Part")
-				p.Name = name or "Piece"
-				p.Anchored = true
-				p.Size = size
-				p.Color = color
-				p.Material = mat or Enum.Material.SmoothPlastic
-				p.TopSurface = Enum.SurfaceType.Smooth
-				p.BottomSurface = Enum.SurfaceType.Smooth
-				p.Parent = crateView
-				table.insert(partsInCrate, { p = p, o = cf })
-				return p
-			end
-			-- body with darker edge bands and a gold lock
-			piece(Vector3.new(4, 2.6, 4), CFrame.new(0, 0, 0), wood, Enum.Material.WoodPlanks)
-			for _, x in ipairs({ -1.95, 1.95 }) do
-				for _, z in ipairs({ -1.95, 1.95 }) do
-					piece(Vector3.new(0.3, 2.7, 0.3), CFrame.new(x, 0, z), trim, Enum.Material.Metal)
+			-- the same themed crate as in the lobby, lock turned towards the camera
+			local model = CrateModel.build(crate, 1)
+			model.Parent = crateView
+			local turn = CFrame.Angles(0, math.pi, 0)
+			local partsInCrate, lid = {}, {}
+			local lidModel = model:FindFirstChild("Lid")
+			for _, p in ipairs(model:GetDescendants()) do
+				if p:IsA("BasePart") then
+					local e = { p = p, o = turn * p.CFrame }
+					table.insert(partsInCrate, e)
+					if lidModel and p:IsDescendantOf(lidModel) then
+						table.insert(lid, e)
+					end
 				end
 			end
-			piece(Vector3.new(4.12, 0.3, 4.12), CFrame.new(0, -1.2, 0), trim, Enum.Material.Metal)
-			piece(Vector3.new(4.12, 0.22, 4.12), CFrame.new(0, 0.2, 0), crate.Color, Enum.Material.SmoothPlastic)
-			piece(Vector3.new(0.7, 0.8, 0.2), CFrame.new(0, 0.85, 2.08), Color3.fromRGB(255, 200, 70), Enum.Material.Metal)
-			-- lid (moves on its own at the end)
-			local lid = {}
-			local function lidPiece(size, cf, color, mat)
-				local p = piece(size, cf, color, mat, "Lid")
-				table.insert(lid, partsInCrate[#partsInCrate])
-				return p
-			end
-			lidPiece(Vector3.new(4.3, 0.7, 4.3), CFrame.new(0, 1.65, 0), wood, Enum.Material.WoodPlanks)
-			lidPiece(Vector3.new(4.4, 0.24, 4.4), CFrame.new(0, 1.35, 0), trim, Enum.Material.Metal)
-			lidPiece(Vector3.new(4.4, 0.18, 0.6), CFrame.new(0, 2.05, 0), crate.Color, Enum.Material.SmoothPlastic)
-			lidPiece(Vector3.new(0.6, 0.18, 4.4), CFrame.new(0, 2.05, 0), crate.Color, Enum.Material.SmoothPlastic)
 			local lidOffset = CFrame.new()
 			local function pose(rootCf)
 				for _, e in ipairs(partsInCrate) do

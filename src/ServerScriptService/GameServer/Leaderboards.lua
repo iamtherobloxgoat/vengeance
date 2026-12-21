@@ -40,7 +40,7 @@ end
 local function refresh()
 	for stat, store in pairs(Data.Boards) do
 		local ok, pages = pcall(function()
-			return store:GetSortedAsync(false, 10)
+			return store:GetSortedAsync(false, 10, 1) -- 1 and up only, so old 0 entries never show
 		end)
 		if ok and pages then
 			local entries = {}

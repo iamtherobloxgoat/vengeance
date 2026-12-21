@@ -172,9 +172,12 @@ function Data.save(player)
 		warn("[Data] Save failed for " .. player.Name .. ":", err)
 	end
 	for stat, b in pairs(boards) do
-		pcall(function()
-			b:SetAsync(tostring(player.UserId), math.floor(d[stat] or 0))
-		end)
+		local v = math.floor(d[stat] or 0)
+		if v > 0 then -- nobody goes on a board with 0 (e.g. Most Donated for people who never donated)
+			pcall(function()
+				b:SetAsync(tostring(player.UserId), v)
+			end)
+		end
 	end
 end
 

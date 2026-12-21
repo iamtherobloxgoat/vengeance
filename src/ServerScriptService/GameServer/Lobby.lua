@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("SwordConfig"))
 local SwordModel = require(ReplicatedStorage:WaitForChild("SwordModel"))
+local CrateModel = require(game:GetService("ReplicatedStorage"):WaitForChild("CrateModel"))
 
 local Lobby = {}
 
@@ -219,10 +220,16 @@ local function pedestal(pos, crate)
 	light.Brightness = 1.5
 	light.Parent = stage
 
+	-- the crate itself sits on the back of the stage, lock facing the middle of the lobby
+	local crateModel = CrateModel.build(crate, 1.25)
+	local cc = pos - inward * 3.4 + Vector3.new(0, 1.42 + 1.7, 0)
+	crateModel:PivotTo(CFrame.lookAt(cc, cc + inward))
+	crateModel.Parent = folder
+
 	-- swords in an arc behind the stage: Common, Uncommon, Godly (middle), Rare, Legendary
 	local order = { "Common", "Uncommon", "Godly", "Rare", "Legendary" }
 	local angles = { -64, -32, 0, 32, 64 }
-	local heights = { 6.5, 8, 10.5, 8, 6.5 }
+	local heights = { 8.8, 10.3, 12.8, 10.3, 8.8 } -- above the crate
 	for i, rarity in ipairs(order) do
 		local def = Config.getSword(crate.Id .. "_" .. rarity)
 		local a = math.rad(angles[i])
@@ -232,7 +239,7 @@ local function pedestal(pos, crate)
 	end
 
 	-- name above the arc
-	local anchor = part({ Name = "Label", Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(pos - inward * 5 + Vector3.new(0, 15.5, 0)), Transparency = 1, CanCollide = false })
+	local anchor = part({ Name = "Label", Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(pos - inward * 5 + Vector3.new(0, 17.8, 0)), Transparency = 1, CanCollide = false })
 	anchor.CanQuery = false
 	local bb = Instance.new("BillboardGui")
 	bb.Size = UDim2.new(12, 0, 2.4, 0)

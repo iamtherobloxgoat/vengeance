@@ -259,7 +259,7 @@ local function registerKill(killer, victim, victimChar)
 			tool.Name = def.Name .. " (Lv " .. level .. ")"
 		end
 	end
-	KillFx.play(def, victimChar)
+	KillFx.play(def, victimChar, killer)
 	R.Feed:FireAllClients(killer.Name, victim.Name, def.Name, def.Rarity)
 end
 
@@ -769,6 +769,7 @@ end
 
 function Round.init(remotes)
 	R = remotes
+	KillFx.init(remotes)
 	GameState = Instance.new("Folder")
 	GameState.Name = "GameState"
 	GameState.Parent = ReplicatedStorage

@@ -10,6 +10,7 @@
 -- SwordModel.build returns (handle, grip). Handle space: the hand holds at z = -1.5, the blade points +Z.
 
 local Config = require(script.Parent:WaitForChild("SwordConfig"))
+local Tex = require(script.Parent:WaitForChild("FxTextures"))
 
 local SwordModel = {}
 
@@ -403,6 +404,29 @@ function SwordModel.build(def, scale)
 		light.Range = (if order == 5 then 9 else 6) * scale
 		light.Brightness = if order == 5 then 1.3 else 0.8
 		light.Parent = handle
+		-- soft coloured glow around the blade (rare and up), bigger for higher rarities
+		if Tex.custom("glow") then
+		local at = Instance.new("Attachment")
+		at.Name = "GlowPoint"
+		at.Position = Vector3.new(0, 0, Z0 + len * 0.45) * scale
+		at.Parent = handle
+		local bb = Instance.new("BillboardGui")
+		bb.Name = "Glow"
+		local gs = ({ 0, 0, 4.5, 6, 8 })[order] * scale
+		bb.Size = UDim2.fromScale(gs, gs)
+		bb.LightInfluence = 0
+		bb.Brightness = 1.4
+		bb.MaxDistance = 300
+		bb.Adornee = at
+		bb.Parent = at
+		local img = Instance.new("ImageLabel")
+		img.BackgroundTransparency = 1
+		img.Size = UDim2.fromScale(1, 1)
+		img.Image = Tex.get("glow")
+		img.ImageColor3 = edge
+		img.ImageTransparency = if order == 5 then 0.15 else 0.35
+		img.Parent = bb
+		end
 	end
 	handle.Name = "Handle"
 	handle.CanCollide = false

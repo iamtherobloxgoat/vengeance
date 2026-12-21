@@ -1,0 +1,269 @@
+"""Draws the particle textures used by kill effects and sword auras (white on transparent, so the
+game tints them with each sword's colours). Output: store/fx/<name>.png (256x256).
+Run: python3 tools/fxgen.py"""
+import math, os, random
+import cairocffi as cairo
+import numpy as np
+from PIL import Image, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "store", "fx")
+S = 256
+C = S / 2
+
+
+def surface():
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, S, S)
+    return s, cairo.Context(s)
+
+
+def save(s, name, blur=0, glow=0):
+    s.flush()
+    a = np.frombuffer(s.get_data(), np.uint8).reshape(S, S, 4)[:, :, 3].copy()
+    img = Image.fromarray(a, "L")
+    if blur:
+        img = img.filter(ImageFilter.GaussianBlur(blur))
+    if glow:
+        halo = img.filter(ImageFilter.GaussianBlur(glow))
+        img = Image.fromarray(np.maximum(np.asarray(img), (np.asarray(halo) * 0.8).astype(np.uint8)))
+    alpha = np.asarray(img)
+    rgba = np.dstack([np.full((S, S), 255, np.uint8)] * 3 + [alpha])
+    Image.fromarray(rgba, "RGBA").save(os.path.join(OUT, name + ".png"))
+
+
+def radial(name, inner=0.0, power=2.0, edge=1.0):
+    y, x = np.mgrid[0:S, 0:S]
+    r = np.hypot(x - C + 0.5, y - C + 0.5) / (C * edge)
+    a = np.clip(1 - np.clip((r - inner) / (1 - inner), 0, 1), 0, 1) ** power
+    rgba = np.dstack([np.full((S, S), 255, np.uint8)] * 3 + [(a * 255).astype(np.uint8)])
+    Image.fromarray(rgba, "RGBA").save(os.path.join(OUT, name + ".png"))
+
+
+def ring(name, radius, width, blur):
+    s, c = surface()
+    c.set_line_width(width)
+    c.arc(C, C, radius, 0, 2 * math.pi)
+    c.stroke()
+    save(s, name, blur=blur, glow=blur * 2)
+
+
+def star(name, points, outer, inner, blur=1.5, glow=10):
+    s, c = surface()
+    for i in range(points * 2):
+        r = outer if i % 2 == 0 else inner
+        a = i * math.pi / points - math.pi / 2
+        (c.move_to if i == 0 else c.line_to)(C + r * math.cos(a), C + r * math.sin(a))
+    c.close_path()
+    c.fill()
+    save(s, name, blur=blur, glow=glow)
+
+
+def flare(name):
+    # 4-point lens flare: two thin tapered streaks plus a hot centre
+    s, c = surface()
+    for ang in (0, math.pi / 2):
+        c.save()
+        c.translate(C, C)
+        c.rotate(ang)
+        c.move_to(-C + 6, 0)
+        c.curve_to(-30, -7, 30, -7, C - 6, 0)
+        c.curve_to(30, 7, -30, 7, -C + 6, 0)
+        c.fill()
+        c.restore()
+    c.arc(C, C, 16, 0, 2 * math.pi)
+    c.fill()
+    save(s, name, blur=1.2, glow=14)
+
+
+def slash(name):
+    # crescent sword slash: thick in the middle, razor thin at both ends
+    s, c = surface()
+    c.translate(C, C + 40)
+    n = 80
+    outer = [(math.cos(a) * 118, -math.sin(a) * 118) for a in np.linspace(0.12 * math.pi, 0.88 * math.pi, n)]
+    inner = []
+    for i, a in enumerate(np.linspace(0.88 * math.pi, 0.12 * math.pi, n)):
+        t = i / (n - 1)
+        th = 34 * math.sin(math.pi * t) ** 1.4
+        inner.append((math.cos(a) * (118 - th), -math.sin(a) * (118 - th)))
+    c.move_to(*outer[0])
+    for p in outer[1:] + inner:
+        c.line_to(*p)
+    c.close_path()
+    c.fill()
+    save(s, name, blur=1.5, glow=8)
+
+
+def shard(name):
+    s, c = surface()
+    c.move_to(C, 8)
+    c.line_to(C + 26, C - 10)
+    c.line_to(C + 6, S - 10)
+    c.line_to(C - 22, C + 20)
+    c.close_path()
+    c.fill()
+    save(s, name, blur=1, glow=6)
+
+
+def streak(name):
+    s, c = surface()
+    c.move_to(C, 4)
+    c.curve_to(C + 14, C - 40, C + 14, C + 40, C, S - 4)
+    c.curve_to(C - 14, C + 40, C - 14, C - 40, C, 4)
+    c.fill()
+    save(s, name, blur=2, glow=10)
+
+
+def petal(name):
+    s, c = surface()
+    c.translate(C, C)
+    c.move_to(0, 100)
+    c.curve_to(-95, 30, -70, -90, -12, -100)
+    c.line_to(0, -80)
+    c.line_to(12, -100)
+    c.curve_to(70, -90, 95, 30, 0, 100)
+    c.fill()
+    save(s, name, blur=1.5)
+
+
+def leaf(name):
+    s, c = surface()
+    c.translate(C, C)
+    c.rotate(0.6)
+    c.move_to(0, -110)
+    c.curve_to(70, -50, 60, 60, 0, 110)
+    c.curve_to(-60, 60, -70, -50, 0, -110)
+    c.fill()
+    c.set_operator(cairo.OPERATOR_CLEAR)
+    c.set_line_width(5)
+    c.move_to(0, -95)
+    c.line_to(0, 100)
+    c.stroke()
+    save(s, name, blur=1)
+
+
+def snowflake(name):
+    s, c = surface()
+    c.translate(C, C)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_width(13)
+    for i in range(6):
+        c.save()
+        c.rotate(i * math.pi / 3)
+        c.move_to(0, 0)
+        c.line_to(0, -108)
+        for d, l in ((-45, 30), (-75, 24)):
+            c.move_to(0, d)
+            c.line_to(l, d - l * 0.8)
+            c.move_to(0, d)
+            c.line_to(-l, d - l * 0.8)
+        c.stroke()
+        c.restore()
+    save(s, name, blur=1.5, glow=6)
+
+
+def bolt(name):
+    s, c = surface()
+    random.seed(4)
+    pts = [(C + random.uniform(-10, 10), 0)]
+    for i in range(1, 9):
+        pts.append((C + random.uniform(-48, 48), i * S / 8))
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    for w, a in ((22, 0.35), (9, 1)):
+        c.set_source_rgba(1, 1, 1, a)
+        c.set_line_width(w)
+        c.move_to(*pts[0])
+        for p in pts[1:]:
+            c.line_to(*p)
+        c.stroke()
+    save(s, name, blur=1.5, glow=10)
+
+
+def flame(name):
+    s, c = surface()
+    c.translate(C, C + 30)
+    c.move_to(0, -120)
+    c.curve_to(30, -60, 80, -10, 70, 40)
+    c.curve_to(60, 90, -60, 90, -70, 40)
+    c.curve_to(-80, -10, -30, -60, 0, -120)
+    c.fill()
+    save(s, name, blur=10)
+
+
+def smoke(name):
+    rng = np.random.default_rng(7)
+    y, x = np.mgrid[0:S, 0:S]
+    a = np.zeros((S, S))
+    for _ in range(14):
+        cx, cy = C + rng.normal(0, 30), C + rng.normal(0, 30)
+        r = rng.uniform(40, 80)
+        a += np.clip(1 - np.hypot(x - cx, y - cy) / r, 0, 1) ** 1.5 * rng.uniform(0.3, 0.7)
+    edge = np.clip(1 - np.hypot(x - C, y - C) / C, 0, 1) ** 0.8
+    a = np.clip(a * edge, 0, 1)
+    img = Image.fromarray((a / a.max() * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(4))
+    rgba = np.dstack([np.full((S, S), 255, np.uint8)] * 3 + [np.asarray(img)])
+    Image.fromarray(rgba, "RGBA").save(os.path.join(OUT, name + ".png"))
+
+
+def bubble(name):
+    s, c = surface()
+    c.set_line_width(10)
+    c.arc(C, C, 100, 0, 2 * math.pi)
+    c.stroke()
+    c.arc(C - 40, C - 42, 18, 0, 2 * math.pi)
+    c.fill()
+    save(s, name, blur=2, glow=4)
+
+
+def rune(name):
+    # magic circle: two rings, ticks and a six-point star
+    s, c = surface()
+    c.translate(C, C)
+    c.set_line_width(6)
+    for r in (118, 98):
+        c.arc(0, 0, r, 0, 2 * math.pi)
+        c.stroke()
+    c.set_line_width(4)
+    for i in range(24):
+        a = i * math.pi / 12
+        c.move_to(math.cos(a) * 100, math.sin(a) * 100)
+        c.line_to(math.cos(a) * (112 if i % 2 else 116), math.sin(a) * (112 if i % 2 else 116))
+    c.stroke()
+    c.set_line_width(5)
+    for k in (0, 1):
+        for i in range(3):
+            a = i * 2 * math.pi / 3 + k * math.pi / 3 - math.pi / 2
+            p = (math.cos(a) * 96, math.sin(a) * 96)
+            (c.move_to if i == 0 else c.line_to)(*p)
+        c.close_path()
+        c.stroke()
+    c.arc(0, 0, 40, 0, 2 * math.pi)
+    c.stroke()
+    save(s, name, blur=1, glow=6)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    radial("glow", 0.0, 2.2)
+    radial("orb", 0.35, 1.5)
+    ring("shock", 112, 10, 3)
+    ring("ringthin", 116, 4, 1.5)
+    star("star", 5, 116, 46)
+    star("spark4", 4, 120, 18, blur=1, glow=10)
+    flare("flare")
+    slash("slash")
+    shard("shard")
+    streak("streak")
+    petal("petal")
+    leaf("leaf")
+    snowflake("snowflake")
+    bolt("bolt")
+    flame("flame")
+    smoke("smoke")
+    bubble("bubble")
+    rune("rune")
+    print("wrote", len(os.listdir(OUT)), "textures to", OUT)
+
+
+if __name__ == "__main__":
+    main()

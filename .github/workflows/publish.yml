@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Upload new or changed sword models
+      - name: Upload new or changed sword models and effect textures
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
         run: python3 store/upload_swords.py
@@ -22,7 +22,7 @@ jobs:
         run: |
           git config user.name "vengeance-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add store/sword_assets.json src/ReplicatedStorage/SwordMeshIds.lua
+          git add store/sword_assets.json src/ReplicatedStorage/SwordMeshIds.lua src/ReplicatedStorage/FxTextureIds.lua
           git diff --cached --quiet || (git commit -m "Save uploaded sword model IDs" && git push)
       - name: Set up game passes and Robux products
         env:

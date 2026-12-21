@@ -8,6 +8,7 @@ local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Loader = {}
+Loader.texPending = 0
 
 local PART_NAMES = { "Blade", "Edge", "Guard", "Grip", "Wrap", "Pommel", "Gem" }
 
@@ -142,6 +143,38 @@ local function loadOne(sid, assetId, info, folder)
 	return true
 end
 
+-- Effect textures: each uploaded Decal holds an image; the image ID is what particles need.
+-- Runs in the background and fills ReplicatedStorage.FxTextures (attributes name -> image).
+function Loader.loadTextures()
+	local folder = ReplicatedStorage:FindFirstChild("FxTextures")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "FxTextures"
+		folder.Parent = ReplicatedStorage
+	end
+	local ok, ids = pcall(require, ReplicatedStorage:WaitForChild("FxTextureIds", 5))
+	if not ok or type(ids) ~= "table" then
+		return
+	end
+	for name, decalId in pairs(ids) do
+		Loader.texPending += 1
+		task.spawn(function()
+			local okLoad, root = pcall(function()
+				return InsertService:LoadAsset(decalId)
+			end)
+			if okLoad and root then
+				local decal = root:FindFirstChildWhichIsA("Decal", true)
+				local id = decal and string.match(decal.Texture, "%d+$")
+				if id then
+					folder:SetAttribute(name, "rbxassetid://" .. id)
+				end
+				root:Destroy()
+			end
+			Loader.texPending -= 1
+		end)
+	end
+end
+
 -- Loads every model (in parallel) and waits up to `timeout` seconds. Safe to call once.
 function Loader.load(timeout)
 	local folder = ReplicatedStorage:FindFirstChild("SwordMeshes")
@@ -155,8 +188,7 @@ function Loader.load(timeout)
 	local okIds, ids = pcall(require, ReplicatedStorage:WaitForChild("SwordMeshIds", 5))
 	local okInfo, info = pcall(require, ReplicatedStorage:WaitForChild("SwordMeshInfo", 5))
 	if not okIds or not okInfo or type(ids) ~= "table" or type(info) ~= "table" then
-		folder:SetAttribute("Ready", true)
-		return 0
+		ids, info = {}, {}
 	end
 	local pending, loaded = 0, 0
 	for sid, assetId in pairs(ids) do
@@ -171,7 +203,7 @@ function Loader.load(timeout)
 		end
 	end
 	local t0 = os.clock()
-	while pending > 0 and os.clock() - t0 < (timeout or 20) do
+	while (pending > 0 or Loader.texPending > 0) and os.clock() - t0 < (timeout or 20) do
 		task.wait(0.1)
 	end
 	folder:SetAttribute("Ready", true)

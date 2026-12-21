@@ -31,6 +31,16 @@ for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "Trad
 end
 local GameState = ReplicatedStorage:WaitForChild("GameState")
 
+-- sword kill effects play on this device
+task.spawn(function()
+	local ok, err = pcall(function()
+		require(script:WaitForChild("KillFx")).init(folder:WaitForChild("KillFx"))
+	end)
+	if not ok then
+		warn("[KillFx] " .. tostring(err))
+	end
+end)
+
 pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) -- we have our own list
 end)

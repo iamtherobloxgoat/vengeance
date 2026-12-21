@@ -29,7 +29,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
@@ -45,6 +45,7 @@ folder.Parent = ReplicatedStorage
 
 -- World ---------------------------------------------------------------------------------
 -- load the 3D sword models first so the lobby displays and the first swords use them
+task.spawn(SwordMeshLoader.loadTextures)
 local meshOk, meshErr = pcall(SwordMeshLoader.load, 20)
 if not meshOk then
 	warn("[GameServer] Sword models failed to load: " .. tostring(meshErr))

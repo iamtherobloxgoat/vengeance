@@ -50,7 +50,7 @@ Config.Storm = {
 	CloseTime = 100, -- seconds to shrink after the grace period
 }
 
-Config.Maps = { "Beach", "Castle", "Volcano", "Snowy Peaks", "Sky City", "Jungle Temple" }
+Config.Maps = { "Beach", "Castle", "Volcano", "Snowy Peaks", "Sky City", "Jungle Temple", "Wild West", "Candy Land", "Haunted Manor" }
 
 -- Coins ------------------------------------------------------------------------------
 Config.Coins = {

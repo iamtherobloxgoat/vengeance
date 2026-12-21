@@ -152,7 +152,10 @@ function Round.onCharacter(player, character)
 				end
 			end
 		end)
-		giveSword(player, character)
+		-- no swords until the grace period is over (handed out when the fight starts)
+		if phase == "Fighting" then
+			giveSword(player, character)
+		end
 	else
 		local spawns = Lobby.Spawns
 		character:PivotTo(if #spawns > 0 then spawns[rng:NextInteger(1, #spawns)] else CFrame.new(0, 10, 100))
@@ -604,12 +607,26 @@ local function runRound()
 			end
 		end
 	end)
-	R.Big:FireAllClients("GRACE PERIOD", Color3.fromRGB(120, 255, 140), "Speed boost! Fighting starts in " .. Config.Round.Grace .. " seconds")
+	R.Big:FireAllClients("GRACE PERIOD", Color3.fromRGB(120, 255, 140), "Grab coins! Swords come out in " .. Config.Round.Grace .. " seconds")
 	waitUntil(Config.Round.Grace)
 
-	-- Fight
+	-- Fight: hand everyone their sword now
 	setPhase("Fighting")
 	stopRound = false
+	for p in pairs(alive) do
+		local char = p.Character
+		local hasSword = false
+		for _, holder in ipairs({ char, p:FindFirstChildOfClass("Backpack") }) do
+			for _, t in ipairs(holder and holder:GetChildren() or {}) do
+				if t:IsA("Tool") and t:GetAttribute("SwordId") then
+					hasSword = true
+				end
+			end
+		end
+		if char and not hasSword then
+			task.spawn(giveSword, p, char)
+		end
+	end
 	R.Big:FireAllClients("FIGHT!", Color3.fromRGB(255, 80, 80), mode.Name)
 	if mode.Id == "FTF" then
 		startStorm()

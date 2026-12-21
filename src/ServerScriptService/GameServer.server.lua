@@ -34,7 +34,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx", "Settings", "ChatAnnounce", "Victory" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx", "Settings", "ChatAnnounce" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder

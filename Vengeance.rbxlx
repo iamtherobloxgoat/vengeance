@@ -1413,7 +1413,7 @@ end
 local folder = Instance.new("Folder")
 folder.Name = "Remotes"
 local R = {}
-for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx", "Settings", "ChatAnnounce", "Victory" }) do
+for _, name in ipairs({ "Vote", "Equip", "Lunge", "Admin", "TradeRequest", "TradeRespond", "TradeAction", "Notify", "Big", "Feed", "Hit", "Coins", "CoinPickup", "Announce", "TradeIncoming", "TradeUpdate", "CrateResult", "CoinsBought", "KillFx", "Settings", "ChatAnnounce" }) do
 	local e = Instance.new("RemoteEvent")
 	e.Name = name
 	e.Parent = folder
@@ -4886,11 +4886,6 @@ local function runRound()
 		end
 		local title = if mode.Id == "Teams" then (string.upper(winnerSquad) .. " TEAM WINS!") else (table.concat(names, " & ") .. " WON!")
 		R.Big:FireAllClients(title, Color3.fromRGB(255, 210, 60), mode.Name .. " on " .. mapName)
-		local ids = {}
-		for _, p in ipairs(winners) do
-			table.insert(ids, p.UserId)
-		end
-		R.Victory:FireAllClients(ids, Config.Round.EndDelay)
 		status(title, "Back to the lobby soon", Config.Round.EndDelay)
 	else
 		R.Big:FireAllClients("NO WINNER", Color3.new(1, 1, 1), "Time's up")
@@ -5732,11 +5727,7 @@ end)
 -- sword kill effects play on this device
 task.spawn(function()
 	local ok, err = pcall(function()
-		local KillFx = require(script:WaitForChild("KillFx"))
-		KillFx.init(folder:WaitForChild("KillFx"))
-		folder:WaitForChild("Victory").OnClientEvent:Connect(function(ids, duration)
-			KillFx.victory(ids, duration)
-		end)
+		require(script:WaitForChild("KillFx")).init(folder:WaitForChild("KillFx"))
 	end)
 	if not ok then
 		warn("[KillFx] " .. tostring(err))
@@ -9357,103 +9348,6 @@ function KillFx.play(swordId, character, pos, killerId)
 		task.delay(def.Id == "Envy" and 4.7 or 2.45, comic, pos + Vector3.new(0, 3, 0), d.Edge, true, def.ComicWord or "EXCLUSIVE!")
 	elseif order >= 4 then
 		task.delay(if order >= 5 then 1.6 else 0.9, comic, pos, d.Edge, order >= 5)
-	end
-end
-
--- Victory celebration: plays on the map for the seconds before everyone goes back to the lobby.
--- Each winner gets a golden light beam, a spinning crown of light, a burst of confetti and fireworks
--- going off around them, while confetti rains over the whole arena.
-function KillFx.victory(winnerIds, duration)
-	duration = duration or 10
-	local gold = Color3.fromRGB(255, 210, 60)
-	local colors = { gold, WHITE, Color3.fromRGB(255, 90, 160), Color3.fromRGB(90, 200, 255), Color3.fromRGB(120, 255, 140) }
-	local stopAt = os.clock() + duration - 0.6
-	local roots = {}
-	for _, id in ipairs(winnerIds or {}) do
-		local p = Players:GetPlayerByUserId(id)
-		local root = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-		if root then
-			table.insert(roots, root)
-		end
-	end
-	-- confetti raining over the arena around the camera
-	local cam = workspace.CurrentCamera
-	if cam then
-		local holder = part({ Size = Vector3.new(90, 1, 90), CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 35, 0)), Transparency = 1 })
-		local rain = Instance.new("ParticleEmitter")
-		rain.Texture = Tex.get("glow")
-		rain.Shape = Enum.ParticleEmitterShape.Box
-		rain.EmissionDirection = Enum.NormalId.Bottom
-		rain.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, colors[1]), ColorSequenceKeypoint.new(0.25, colors[3]), ColorSequenceKeypoint.new(0.5, colors[4]), ColorSequenceKeypoint.new(0.75, colors[5]), ColorSequenceKeypoint.new(1, colors[2]) })
-		rain.LightEmission = 0.3
-		rain.LightInfluence = 0
-		rain.Speed = NumberRange.new(6, 10)
-		rain.Acceleration = Vector3.new(0, -4, 0)
-		rain.Size = ns(0.45)
-		rain.Squash = ns(-0.6)
-		rain.RotSpeed = NumberRange.new(-300, 300)
-		rain.Rotation = NumberRange.new(0, 360)
-		rain.Lifetime = NumberRange.new(5, 7)
-		rain.Rate = 120
-		rain.Parent = holder
-		task.delay(duration - 1, function()
-			rain.Enabled = false
-		end)
-		Debris:AddItem(holder, duration + 7)
-	end
-	for _, root in ipairs(roots) do
-		local pos = root.Position
-		local base = ground(pos)
-		-- light beam and a burst at their feet
-		skyBeam(pos, gold, 4, duration - 1.2)
-		shock(base + Vector3.new(0, 0.2, 0), gold, 12, 1)
-		confetti(pos + Vector3.new(0, 2, 0), colors, 40, 8, 10)
-		-- crown of light spinning above their head (follows them)
-		local orbs = {}
-		for i = 1, 8 do
-			table.insert(orbs, part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.45, 0.45, 0.45), Color = if i % 2 == 0 then WHITE else gold }))
-		end
-		local t0 = os.clock()
-		local conn
-		conn = RunService.RenderStepped:Connect(function()
-			local t = os.clock() - t0
-			if os.clock() > stopAt or not root.Parent then
-				conn:Disconnect()
-				for _, o in ipairs(orbs) do
-					tween(o, 0.4, { Transparency = 1 })
-					Debris:AddItem(o, 0.45)
-				end
-				return
-			end
-			local c = root.Position + Vector3.new(0, 4.2 + math.sin(t * 3) * 0.15, 0)
-			for i, o in ipairs(orbs) do
-				local a = i / #orbs * math.pi * 2 + t * 2.5
-				o.Position = c + Vector3.new(math.cos(a) * 1.3, 0, math.sin(a) * 1.3)
-			end
-		end)
-		-- fireworks around them until it's time to go
-		task.spawn(function()
-			local n = 0
-			while os.clock() < stopAt and root.Parent do
-				n += 1
-				local col = colors[(n - 1) % #colors + 1]
-				local a = math.random() * math.pi * 2
-				local from = root.Position + Vector3.new(math.cos(a) * 6, -2, math.sin(a) * 6)
-				local top = from + Vector3.new(rnd(3), 16 + math.random() * 8, rnd(3))
-				local trail = emit(from, 0, { Texture = Tex.get("spark4"), Color = ColorSequence.new(col), Size = nsk({ { 0, 0.5 }, { 1, 0 } }), Lifetime = NumberRange.new(0.3, 0.5), Speed = NumberRange.new(0.5) })
-				trail.Rate = 80
-				trail.Enabled = true
-				local ta = trail.Parent :: Attachment
-				tween(ta, 0.55, { CFrame = CFrame.new(top) })
-				task.delay(0.55, function()
-					trail.Enabled = false
-					flash(top, col, 6, 0.3)
-					emit(top, 60, { Texture = Tex.get(if n % 3 == 0 then "star" else "spark4"), Color = ColorSequence.new(col, WHITE), Speed = NumberRange.new(14, 20), Drag = 2.5, Acceleration = Vector3.new(0, -6, 0), Size = nsk({ { 0, 0.7 }, { 1, 0 } }), Lifetime = NumberRange.new(1, 1.5) })
-					confetti(top, { col, WHITE }, 10, 5, 2)
-				end)
-				task.wait(0.55 + math.random() * 0.35)
-			end
-		end)
 	end
 end
 

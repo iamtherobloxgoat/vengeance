@@ -102,6 +102,8 @@ gui:Destroy()
 return {
 	["bolt"] = 105863410709113,
 	["bubble"] = 126834725375414,
+	["butterfly"] = 100232946668663,
+	["crescent"] = 90722624505343,
 	["flame"] = 106648538023596,
 	["flare"] = 81026147242714,
 	["glow"] = 101993918379238,
@@ -474,6 +476,7 @@ return {
 	["Inferno_Legendary"] = 129743573219461,
 	["Inferno_Rare"] = 129451307712653,
 	["Inferno_Uncommon"] = 100986510575638,
+	["Limis_Katana"] = 134091302968066,
 	["Ocean_Common"] = 83612004554376,
 	["Ocean_Godly"] = 116969045871813,
 	["Ocean_Legendary"] = 83198062792051,
@@ -8753,7 +8756,7 @@ function KillFx.play(swordId, character, pos, killerId)
 	end)
 	local order = Config.Rarities[def.Rarity] and Config.Rarities[def.Rarity].Order or 1
 	if order >= 6 then
-		task.delay(2.45, comic, pos + Vector3.new(0, 3, 0), d.Edge, true, def.Name == "Limis Katana" and "LIMIS!" or "EXCLUSIVE!")
+		task.delay(2.45, comic, pos + Vector3.new(0, 3, 0), d.Edge, true, def.Name == "Limis Katana" and "LIMI!" or "EXCLUSIVE!")
 	elseif order >= 4 then
 		task.delay(if order >= 5 then 1.6 else 0.9, comic, pos, d.Edge, order >= 5)
 	end

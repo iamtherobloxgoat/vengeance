@@ -1880,7 +1880,7 @@ function KillFx.play(swordId, character, pos, killerId)
 	end)
 	local order = Config.Rarities[def.Rarity] and Config.Rarities[def.Rarity].Order or 1
 	if order >= 6 then
-		task.delay(2.45, comic, pos + Vector3.new(0, 3, 0), d.Edge, true, def.Name == "Limis Katana" and "LIMIS!" or "EXCLUSIVE!")
+		task.delay(2.45, comic, pos + Vector3.new(0, 3, 0), d.Edge, true, def.Name == "Limis Katana" and "LIMI!" or "EXCLUSIVE!")
 	elseif order >= 4 then
 		task.delay(if order >= 5 then 1.6 else 0.9, comic, pos, d.Edge, order >= 5)
 	end

@@ -5661,8 +5661,8 @@ function CrateUi.build(gui, remotes, notify)
 	local root = Ui.make("Frame", { Name = "CrateStation", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 50, Parent = gui })
 
 	-- the card ---------------------------------------------------------------------------------
-	local CARD_Y, CARD_W, CARD_H = 168, 304, 196
-	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y), Size = UDim2.new(0, CARD_W, 0, CARD_H), BackgroundColor3 = Color3.fromRGB(26, 32, 74), BackgroundTransparency = 0.06, Parent = root })
+	local CARD_Y, CARD_W, CARD_H = 138, 304, 196
+	local card = Ui.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y), Size = UDim2.new(0, CARD_W, 0, CARD_H), BackgroundColor3 = Color3.fromRGB(26, 32, 74), BackgroundTransparency = 0.25, Parent = root })
 	Ui.corner(card, 18)
 	local border = Ui.make("UIStroke", { Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1), Parent = card })
 	local borderGrad = Ui.make("UIGradient", { Rotation = 45, Parent = border })
@@ -5678,7 +5678,7 @@ function CrateUi.build(gui, remotes, notify)
 	Ui.cross(closeB, 12, Color3.new(1, 1, 1))
 
 	-- buttons (overlapping the bottom of the card, like the reference) ---------------------------
-	local buttons = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y + CARD_H - 22), Size = UDim2.new(0, 260, 0, 124), ZIndex = 3, Parent = root })
+	local buttons = Ui.make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, CARD_Y + CARD_H - 10), Size = UDim2.new(0, 260, 0, 124), ZIndex = 3, Parent = root })
 	local keyboard = UserInputService.KeyboardEnabled
 	local _, buy3Price = roundButton(buttons, "BUY 3", if keyboard then "Q" else "3", Color3.fromRGB(232, 52, 52), -62, function()
 		CrateUi.buy3()

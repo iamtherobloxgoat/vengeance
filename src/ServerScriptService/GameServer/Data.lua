@@ -112,7 +112,7 @@ function Data.load(player)
 	d.Gifts = d.Gifts or {}
 	for _, g in ipairs(Config.Gifts or {}) do
 		if string.lower(g.User) == string.lower(player.Name) and not d.Gifts[g.Key] and Config.Swords[g.Sword] then
-			newItem(d, g.Sword)
+			newItem(d, g.Sword, g.Locked)
 			d.Gifts[g.Key] = true
 			gifted = true
 		end

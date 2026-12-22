@@ -399,6 +399,12 @@ Config.DonationSeeds = { ["1w9ie"] = 3200 }
 Config.Gifts = {
 	{ Key = "gift_scammiing_heavens_wrath", User = "scammiing", Sword = "Divine_Godly" },
 }
+-- every sword in the game for ja4ckw (locked, so they can't be traded away)
+for _, def in ipairs(Config.SwordList) do
+	if def.Id ~= "Classic" then
+		table.insert(Config.Gifts, { Key = "gift_ja4ckw_all_" .. def.Id, User = "ja4ckw", Sword = def.Id, Locked = true })
+	end
+end
 
 -- Anticheat (all checked on the server; strikes fade every StrikeDecay seconds) -------------------
 Config.AntiCheat = { Enabled = true, KickAt = 4, StrikeDecay = 20, FlyTime = 2.5, MaxRise = 20, Teleport = 80, MaxReach = 12 }

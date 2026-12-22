@@ -407,7 +407,8 @@ for _, def in ipairs(Config.SwordList) do
 end
 
 -- Anticheat (all checked on the server; strikes fade every StrikeDecay seconds) -------------------
-Config.AntiCheat = { Enabled = true, KickAt = 4, StrikeDecay = 20, FlyTime = 2.5, MaxRise = 20, Teleport = 80, MaxReach = 12 }
+Config.AntiCheat = { Enabled = true, KickAt = 1, -- 1 = instant kick on the first thing caught
+	 StrikeDecay = 20, FlyTime = 2.5, MaxRise = 20, Teleport = 80, MaxReach = 12 }
 
 -- Admins ----------------------------------------------------------------------------------------
 Config.Admins = { Usernames = { "abitenvy", "ja4ckw" }, UserIds = {}, GroupRank = 255 }

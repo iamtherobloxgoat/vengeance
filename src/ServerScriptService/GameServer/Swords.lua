@@ -50,6 +50,7 @@ function Swords.makeTool(def, level, uid)
 	local hitbox = Instance.new("Part")
 	hitbox.Name = "Hitbox"
 	hitbox.Size = Vector3.new(1, 0.8, 4)
+	hitbox:SetAttribute("ACSize", hitbox.Size)
 	hitbox.Transparency = 1
 	hitbox.CanCollide = false
 	hitbox.CanTouch = false
@@ -245,6 +246,9 @@ RunService.Heartbeat:Connect(function()
 		local char = player.Character
 		local tool = char and char:FindFirstChildOfClass("Tool")
 		local box = tool and tool:GetAttribute("SwordId") and (tool:FindFirstChild("Hitbox") or tool:FindFirstChild("Handle"))
+		if box and not AntiCheat.checkSword(player, tool) then
+			box = nil
+		end
 		if box then
 			local s = state[player]
 			local a = s and s.attack

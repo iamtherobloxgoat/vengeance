@@ -2,9 +2,11 @@
 -- Everything is checked on the server, using where the server sees each player, so exploits
 -- can't switch it off. Each thing that looks like cheating gives a strike and snaps the player
 -- back to their last safe spot; strikes fade over time, so a lag spike won't get anyone kicked.
--- At Config.AntiCheat.KickAt strikes the player is kicked.
+-- At Config.AntiCheat.KickAt strikes the player is kicked (set to 1: instant kick on anything).
+--   Sword size:          a sword (hitbox or handle) even 1 stud bigger than it was made
 --   Fly / infinite jump: in the air too long without falling, or jumping far higher than possible
---   Speed:               moving faster than their walk speed allows, twice in a row
+--   Speed:               moving faster than their walk speed allows
+--   Body size:           a character part even 1 stud bigger than normal
 --   Teleport:            jumping a long way in one step
 --   Reach:               a sword hit from further away than the blade can reach (the hit is ignored)
 -- Damage can't be boosted: the server decides every hit's damage itself.
@@ -78,6 +80,23 @@ function AC.strike(player, reason, weight, snap)
 	end
 end
 
+-- sword size: kick if the hitbox or handle is even 1 stud bigger than it was made
+function AC.checkSword(player, tool)
+	for _, name in ipairs({ "Hitbox", "Handle" }) do
+		local p = tool:FindFirstChild(name)
+		if p and p:IsA("BasePart") then
+			local normal = p:GetAttribute("ACSize")
+			if not normal then
+				p:SetAttribute("ACSize", p.Size)
+			elseif p.Size.X > normal.X + 0.99 or p.Size.Y > normal.Y + 0.99 or p.Size.Z > normal.Z + 0.99 then
+				AC.strike(player, "sword size", 1, false)
+				return false
+			end
+		end
+	end
+	return true
+end
+
 -- sword hits: true if the hit is close enough to count
 function AC.checkReach(attacker, part)
 	local char = attacker.Character
@@ -139,13 +158,25 @@ RunService.Heartbeat:Connect(function(dt)
 			continue
 		elseif flat / gap > maxSpeed then
 			s.speedHits += 1
-			if s.speedHits >= 2 then
+			if s.speedHits >= 1 then
 				s.speedHits = 0
 				AC.strike(player, "speed", 1, true)
 				continue
 			end
 		else
 			s.speedHits = 0
+		end
+
+		-- body parts blown up (hitbox expanders)
+		for _, part in ipairs(char:GetChildren()) do
+			if part:IsA("BasePart") then
+				local normal = part:GetAttribute("ACSize")
+				if not normal then
+					part:SetAttribute("ACSize", part.Size)
+				elseif part.Size.X > normal.X + 0.99 or part.Size.Y > normal.Y + 0.99 or part.Size.Z > normal.Z + 0.99 then
+					AC.strike(player, "body size", 1, false)
+				end
+			end
 		end
 
 		local state = hum:GetState()

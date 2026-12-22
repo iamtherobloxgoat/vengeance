@@ -65,6 +65,7 @@ def main():
         item("Workspace", "Workspace", extra='<bool name="StreamingEnabled">false</bool><float name="FallenPartsDestroyHeight">-150</float>')
         + item("ReplicatedFirst", "ReplicatedFirst", children=rf)
         + item("ReplicatedStorage", "ReplicatedStorage", children=rs)
+        + item("Lighting", "Lighting", extra='<token name="Technology">3</token><bool name="GlobalShadows">true</bool><float name="ShadowSoftness">0.25</float><float name="EnvironmentDiffuseScale">0.5</float><float name="EnvironmentSpecularScale">0.5</float>')
         + item("ServerScriptService", "ServerScriptService", children=sss)
         + item("StarterPlayer", "StarterPlayer", children=item("StarterPlayerScripts", "StarterPlayerScripts", children=sps))
     )

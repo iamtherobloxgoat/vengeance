@@ -287,6 +287,60 @@ addSword({
 	KillName = "System Failure",
 })
 
+addSword({
+	Id = "Judgement",
+	Name = "Judgement",
+	Rarity = "Exclusive",
+	Crate = nil,
+	Exclusive = true,
+	Big = true,
+	Blade = C(250, 246, 235),
+	Edge = C(255, 206, 84),
+	Guard = C(240, 190, 70),
+	Shape = "Long",
+	Material = "Metal",
+	Aura = "Sparkles",
+	Trail = true,
+	Kill = { "FinalVerdict" },
+	KillName = "Final Verdict",
+})
+
+addSword({
+	Id = "Leviathan",
+	Name = "Leviathan",
+	Rarity = "Exclusive",
+	Crate = nil,
+	Exclusive = true,
+	Big = true,
+	Blade = C(46, 18, 78),
+	Edge = C(80, 255, 220),
+	Guard = C(20, 10, 34),
+	Shape = "Serrated",
+	Material = "Metal",
+	Aura = "Bubbles",
+	Trail = true,
+	Kill = { "FromTheDeep" },
+	KillName = "From the Deep",
+})
+
+addSword({
+	Id = "Supernova",
+	Name = "Supernova",
+	Rarity = "Exclusive",
+	Crate = nil,
+	Exclusive = true,
+	Big = true,
+	Blade = C(28, 30, 90),
+	Edge = C(150, 220, 255),
+	Guard = C(210, 170, 255),
+	Shape = "Runeblade",
+	Material = "Metal",
+	Aura = "Stars",
+	Trail = true,
+	Kill = { "BigBang" },
+	KillName = "Big Bang",
+})
+
 function Config.getSword(id)
 	return Config.Swords[id] or Config.Swords.Classic
 end

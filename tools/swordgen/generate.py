@@ -57,6 +57,9 @@ D = {
     "Gravebringer": ('greatblade', {'w': 0.3, 'L': 3.7}, 'cross', {'span': 0.62, 'curl': 0.0}, 'wrap', 'spike'),
     "Bloodmoon": ('katana', {'bend': 0.5, 'L': 3.9, 'w': 0.11}, 'crescent', {'span': 0.42, 'rise': 0.25}, 'katana', 'kashira'),
     "Null_Blade": ('forked', {'w': 0.2, 'L': 3.6}, 'spiked', {'span': 0.4}, 'tech', 'tech'),
+    "Judgement": ('long', {'w': 0.22, 'L': 4.0}, 'wings', {'span': 0.56, 'rise': 0.34}, 'wrap', 'gem'),
+    "Leviathan": ('serrated', {'w': 0.2, 'L': 3.8, 'both': True, 'teeth': 10}, 'spiked', {'span': 0.46}, 'wrap', 'spike'),
+    "Supernova": ('runeblade', {'w': 0.24, 'L': 3.9}, 'crescent', {'span': 0.5, 'rise': 0.3}, 'tech', 'gem'),
     "Envy": ('flamberge', {'w': 0.14, 'waves': 7, 'L': 3.9}, 'spiked', {'span': 0.42}, 'wrap', 'spike'),
     "Divine_Godly": ('runeblade', {'w': 0.16, 'L': 3.7}, 'wings', {'span': 0.48, 'rise': 0.3}, 'wrap', 'gem'),
 }

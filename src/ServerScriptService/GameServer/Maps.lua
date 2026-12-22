@@ -20,6 +20,8 @@ local CENTER = Vector3.new(0, 0, 3000)
 local RADIUS = 160
 
 local terrain = workspace.Terrain
+local floorParams = RaycastParams.new()
+floorParams.FilterType = Enum.RaycastFilterType.Include
 local model
 local rng = Random.new()
 local M = Enum.Material
@@ -149,21 +151,21 @@ local LEAF = C(75, 151, 75)
 
 local function tree(x, z, s, leaf)
 	s = s or 1
-	cyl(x, 0, z, 0.9 * s, 8 * s, WOOD)
-	ball(x, 10 * s, z, 9 * s, leaf or LEAF)
-	ball(x + 2.5 * s, 8.5 * s, z + 1 * s, 6 * s, leaf or LEAF)
-	ball(x - 2.2 * s, 9 * s, z - 1.5 * s, 6 * s, leaf or LEAF)
+	cyl(x, 0, z, 0.9 * s, 8 * s, WOOD, M.Wood)
+	ball(x, 10 * s, z, 9 * s, leaf or LEAF, M.Grass)
+	ball(x + 2.5 * s, 8.5 * s, z + 1 * s, 6 * s, (leaf or LEAF):Lerp(Color3.new(0, 0, 0), 0.08), M.Grass)
+	ball(x - 2.2 * s, 9 * s, z - 1.5 * s, 6 * s, (leaf or LEAF):Lerp(Color3.new(1, 1, 1), 0.06), M.Grass)
 end
 
 local function pine(x, z, s, snow)
 	s = s or 1
-	cyl(x, 0, z, 0.7 * s, 4 * s, DARKWOOD)
+	cyl(x, 0, z, 0.7 * s, 4 * s, DARKWOOD, M.Wood)
 	local green = C(40, 110, 60)
 	for i, r in ipairs({ 5, 4, 3, 1.8 }) do
 		local y = 3 * s + (i - 1) * 3.2 * s
-		cyl(x, y, z, r * s, 3.4 * s, green)
+		cyl(x, y, z, r * s, 3.4 * s, green, M.Grass)
 		if snow then
-			cyl(x, y + 3.2 * s, z, (r - 0.4) * s, 0.5 * s, C(245, 248, 255))
+			cyl(x, y + 3.2 * s, z, (r - 0.4) * s, 0.5 * s, C(245, 248, 255), M.Snow)
 		end
 	end
 end
@@ -174,26 +176,26 @@ local function palm(x, z, lean)
 	local top
 	for i = 0, 5 do
 		local px, pz = x + dx * i * 0.6, z + dz * i * 0.6
-		cyl(px, i * 2.6, pz, 0.8 - i * 0.05, 2.8, C(160, 120, 80))
+		cyl(px, i * 2.6, pz, 0.8 - i * 0.05, 2.8, C(160, 120, 80), M.Wood)
 		top = Vector3.new(px, (i + 1) * 2.6, pz)
 	end
 	for k = 1, 6 do
 		local ang = k / 6 * math.pi * 2
 		local cf = at(top.X, top.Y, top.Z) * CFrame.Angles(0, ang, 0) * CFrame.new(0, -0.6, -3.6) * CFrame.Angles(math.rad(-22), 0, 0)
-		boxCF(cf, Vector3.new(1.8, 0.3, 7.5), C(60, 170, 70))
+		boxCF(cf, Vector3.new(1.8, 0.3, 7.5), C(60, 170, 70), M.Grass)
 	end
 	ball(top.X, top.Y - 0.6, top.Z, 1.4, C(110, 80, 50))
 end
 
 local function rock(x, z, s, color)
 	s = s or 1
-	box(x, -0.5, z, 5 * s, 4 * s, 4 * s, color or DARKSTONE, M.SmoothPlastic, rng:NextNumber(0, 3))
-	box(x + 1.5 * s, -0.5, z + 1 * s, 3 * s, 2.6 * s, 3 * s, (color or DARKSTONE):Lerp(Color3.new(1, 1, 1), 0.1), M.SmoothPlastic, rng:NextNumber(0, 3))
+	box(x, -0.5, z, 5 * s, 4 * s, 4 * s, color or DARKSTONE, M.Slate, rng:NextNumber(0, 3))
+	box(x + 1.5 * s, -0.5, z + 1 * s, 3 * s, 2.6 * s, 3 * s, (color or DARKSTONE):Lerp(Color3.new(1, 1, 1), 0.1), M.Slate, rng:NextNumber(0, 3))
 end
 
 local function crate(x, z, s)
 	s = s or 1
-	local c = box(x, 0, z, 4 * s, 4 * s, 4 * s, C(160, 120, 70), M.SmoothPlastic, rng:NextNumber(-0.3, 0.3))
+	local c = box(x, 0, z, 4 * s, 4 * s, 4 * s, C(160, 120, 70), M.WoodPlanks, rng:NextNumber(-0.3, 0.3))
 	for _, f in ipairs({ { 4.1, 0.6, 0.6 }, { 0.6, 0.6, 4.1 } }) do
 		boxCF(c.CFrame * CFrame.new(0, 2 * s - 0.3 * s, 0), Vector3.new(f[1] * s, f[2] * s, f[3] * s), DARKWOOD)
 		boxCF(c.CFrame * CFrame.new(0, -2 * s + 0.3 * s, 0), Vector3.new(f[1] * s, f[2] * s, f[3] * s), DARKWOOD)
@@ -201,7 +203,7 @@ local function crate(x, z, s)
 end
 
 local function barrel(x, z)
-	cyl(x, 0, z, 1.4, 3.6, C(140, 95, 60))
+	cyl(x, 0, z, 1.4, 3.6, C(140, 95, 60), M.Wood)
 	cyl(x, 0.6, z, 1.5, 0.35, DARKSTONE)
 	cyl(x, 2.7, z, 1.5, 0.35, DARKSTONE)
 end
@@ -218,8 +220,8 @@ end
 
 local function bench(x, z, rot)
 	local base = at(x, 0, z) * CFrame.Angles(0, rot or 0, 0)
-	boxCF(base * CFrame.new(0, 1.6, 0), Vector3.new(6, 0.4, 1.8), WOOD)
-	boxCF(base * CFrame.new(0, 2.8, 0.8), Vector3.new(6, 1.4, 0.3), WOOD)
+	boxCF(base * CFrame.new(0, 1.6, 0), Vector3.new(6, 0.4, 1.8), WOOD, M.WoodPlanks)
+	boxCF(base * CFrame.new(0, 2.8, 0.8), Vector3.new(6, 1.4, 0.3), WOOD, M.WoodPlanks)
 	boxCF(base * CFrame.new(-2.5, 0.8, 0), Vector3.new(0.4, 1.6, 1.6), C(40, 40, 46))
 	boxCF(base * CFrame.new(2.5, 0.8, 0), Vector3.new(0.4, 1.6, 1.6), C(40, 40, 46))
 end
@@ -229,11 +231,11 @@ local function castleWall(x1, z1, x2, z2, h, t, color)
 	local dx, dz = x2 - x1, z2 - z1
 	local len = math.sqrt(dx * dx + dz * dz)
 	local cf = CFrame.lookAt(CENTER + Vector3.new((x1 + x2) / 2, h / 2, (z1 + z2) / 2), CENTER + Vector3.new(x2, h / 2, z2))
-	decor(boxCF(cf, Vector3.new(t, h, len + 0.5), color))
+	decor(boxCF(cf, Vector3.new(t, h, len + 0.5), color, M.Cobblestone))
 	local n = math.floor(len / 6)
 	for i = 0, n - 1 do
 		local off = -len / 2 + 3 + i * 6
-		decor(boxCF(cf * CFrame.new(0, h / 2 + 1.5, off), Vector3.new(t + 0.4, 3, 3), color))
+		decor(boxCF(cf * CFrame.new(0, h / 2 + 1.5, off), Vector3.new(t + 0.4, 3, 3), color, M.Cobblestone))
 	end
 	-- a darker band near the bottom
 	decor(boxCF(cf * CFrame.new(0, -h / 2 + 1.5, 0), Vector3.new(t + 0.6, 3, len + 0.6), color:Lerp(Color3.new(0, 0, 0), 0.15)))
@@ -250,8 +252,8 @@ local function coneRoof(x, y, z, r, h, color)
 end
 
 local function castleTower(x, z, r, h, color, roof)
-	decor(cyl(x, 0, z, r, h, color))
-	decor(cyl(x, h, z, r + 1, 1.5, color:Lerp(Color3.new(0, 0, 0), 0.1)))
+	decor(cyl(x, 0, z, r, h, color, M.Cobblestone))
+	decor(cyl(x, h, z, r + 1, 1.5, color:Lerp(Color3.new(0, 0, 0), 0.1), M.Cobblestone))
 	for i = 1, 10 do
 		local a = i / 10 * math.pi * 2
 		decor(box(x + math.cos(a) * r, h + 1.5, z + math.sin(a) * r, 2.4, 3, 2.4, color, M.SmoothPlastic, -a))
@@ -1006,6 +1008,171 @@ local function buildHaunted()
 	moon.CastShadow = false
 end
 
+
+-- polish: real ground materials, two-tone patches, grass and flowers, air effects and a proper
+-- lighting mood for each map (bloom, sun rays, colour grading, haze and clouds) ------------------
+local THEMES = {
+	Castle = { Ground = M.Grass, Patches = { { C(78, 138, 64), M.Grass }, { C(108, 170, 88), M.Grass }, { C(128, 110, 84), M.Ground } }, Tufts = C(70, 140, 58), Flowers = true, Tint = C(255, 248, 236), Sat = 0.12, Con = 0.1, Bloom = 0.35, Rays = 0.05, Clouds = 0.55, Haze = 1.2, Density = 0.28 },
+	Beach = { Ground = M.Sand, Patches = { { C(234, 202, 138), M.Sand }, { C(250, 228, 176), M.Sand } }, Shells = true, Tint = C(255, 250, 238), Sat = 0.15, Con = 0.08, Bloom = 0.4, Rays = 0.08, Clouds = 0.4, Haze = 0.8, Density = 0.24 },
+	Volcano = { Ground = M.Basalt, Patches = { { C(58, 50, 48), M.CrackedLava }, { C(40, 34, 34), M.Slate }, { C(72, 60, 56), M.Basalt } }, Embers = true, Tint = C(255, 224, 205), Sat = 0.1, Con = 0.22, Bloom = 0.55, Rays = 0.04, Clouds = 0.85, CloudColor = C(90, 70, 70), Haze = 2.6, Density = 0.36 },
+	["Snowy Peaks"] = { Ground = M.Snow, Patches = { { C(214, 232, 250), M.Ice }, { C(196, 222, 244), M.Glacier }, { C(250, 252, 255), M.Snow } }, Tint = C(236, 246, 255), Sat = -0.05, Con = 0.12, Bloom = 0.45, Rays = 0.06, Clouds = 0.7, Haze = 1.6, Density = 0.3 },
+	["Sky City"] = { Ground = M.Concrete, Patches = { { C(182, 182, 188), M.Pavement }, { C(168, 168, 174), M.Concrete } }, Tint = C(250, 250, 255), Sat = 0.08, Con = 0.14, Bloom = 0.35, Rays = 0.07, Clouds = 0.45, Haze = 1.2, Density = 0.28 },
+	["Jungle Temple"] = { Ground = M.LeafyGrass, Patches = { { C(66, 118, 52), M.Grass }, { C(104, 86, 58), M.Mud }, { C(92, 150, 70), M.LeafyGrass } }, Tufts = C(60, 128, 50), Flowers = true, Tint = C(240, 255, 236), Sat = 0.2, Con = 0.12, Bloom = 0.35, Rays = 0.08, Clouds = 0.65, Haze = 2.2, Density = 0.32 },
+	["Wild West"] = { Ground = M.Ground, Patches = { { C(198, 150, 96), M.Ground }, { C(224, 184, 124), M.Sandstone }, { C(180, 136, 90), M.Sand } }, Dust = C(220, 180, 130), Tint = C(255, 238, 216), Sat = 0.12, Con = 0.16, Bloom = 0.35, Rays = 0.09, Clouds = 0.25, Haze = 1.8, Density = 0.3 },
+	["Candy Land"] = { Patches = { { C(255, 170, 210), M.SmoothPlastic }, { C(255, 226, 240), M.SmoothPlastic } }, Sprinkles = true, Tint = C(255, 246, 252), Sat = 0.22, Con = 0.08, Bloom = 0.55, Rays = 0.06, Clouds = 0.5, CloudColor = C(255, 230, 245), Haze = 1, Density = 0.26 },
+	["Haunted Manor"] = { Ground = M.Ground, Patches = { { C(58, 70, 52), M.LeafyGrass }, { C(46, 50, 44), M.Mud }, { C(70, 64, 56), M.Ground } }, Tufts = C(52, 66, 46), Tint = C(222, 212, 255), Sat = -0.25, Con = 0.25, Bloom = 0.5, Rays = 0.0, Clouds = 0.9, CloudColor = C(80, 70, 100), Haze = 3, Density = 0.42 },
+}
+
+local function onFloor(x, z)
+	local hit = workspace:Raycast(CENTER + Vector3.new(x, 60, z), Vector3.new(0, -80, 0), floorParams)
+	return hit and hit.Instance.Name == "Baseplate" and math.abs(hit.Position.Y - CENTER.Y) < 0.6
+end
+
+local function flat(p)
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	return p
+end
+
+local function dress(name)
+	local t = THEMES[name]
+	if not t then
+		return
+	end
+	floorParams.FilterDescendantsInstances = { model }
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") and p.Name == "Baseplate" then
+			if t.Ground then
+				p.Material = t.Ground
+			end
+			for _, tx in ipairs(p:GetChildren()) do
+				if tx:IsA("Texture") then
+					tx:Destroy()
+				end
+			end
+		end
+	end
+	-- two-tone ground patches (blobs of 2-3 overlapping discs)
+	for _ = 1, 46 do
+		local a, r = rng:NextNumber(0, math.pi * 2), math.sqrt(rng:NextNumber()) * 150
+		local x, z = math.cos(a) * r, math.sin(a) * r
+		if onFloor(x, z) then
+			local pt = t.Patches[rng:NextInteger(1, #t.Patches)]
+			for k = 1, rng:NextInteger(2, 3) do
+				local rr = rng:NextNumber(4, 11)
+				flat(cyl(x + rng:NextNumber(-6, 6) * (k - 1), 0, z + rng:NextNumber(-6, 6) * (k - 1), rr, 0.06 + k * 0.01, pt[1], pt[2]))
+			end
+		end
+	end
+	-- grass tufts
+	if t.Tufts then
+		for _ = 1, 110 do
+			local a, r = rng:NextNumber(0, math.pi * 2), math.sqrt(rng:NextNumber()) * 155
+			local x, z = math.cos(a) * r, math.sin(a) * r
+			if onFloor(x, z) then
+				for k = 1, 3 do
+					local h = rng:NextNumber(0.9, 1.8)
+					flat(P({ Size = Vector3.new(0.25, h, 0.7), CFrame = at(x + rng:NextNumber(-0.5, 0.5), h / 2, z + rng:NextNumber(-0.5, 0.5)) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), k * 2.1, 0), Color = t.Tufts:Lerp(Color3.new(1, 1, 1), rng:NextNumber(0, 0.15)), Material = M.Grass }, "WedgePart"))
+				end
+			end
+		end
+	end
+	-- little flowers
+	if t.Flowers then
+		local petals = { C(255, 240, 90), C(255, 255, 255), C(255, 120, 160), C(170, 120, 255) }
+		for _ = 1, 50 do
+			local a, r = rng:NextNumber(0, math.pi * 2), math.sqrt(rng:NextNumber()) * 150
+			local x, z = math.cos(a) * r, math.sin(a) * r
+			if onFloor(x, z) then
+				flat(cyl(x, 0, z, 0.08, 1, C(60, 130, 50)))
+				flat(ball(x, 1.05, z, 0.55, petals[rng:NextInteger(1, #petals)]))
+			end
+		end
+	end
+	-- shells and starfish on the beach
+	if t.Shells then
+		for _ = 1, 40 do
+			local a, r = rng:NextNumber(0, math.pi * 2), math.sqrt(rng:NextNumber()) * 165
+			local x, z = math.cos(a) * r, math.sin(a) * r
+			if onFloor(x, z) then
+				local col = ({ C(255, 160, 120), C(250, 240, 230), C(255, 120, 90) })[rng:NextInteger(1, 3)]
+				flat(P({ Size = Vector3.new(0.8, 0.25, 0.8), CFrame = at(x, 0.1, z) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), Color = col }))
+			end
+		end
+	end
+	-- sprinkles on the candy floor
+	if t.Sprinkles then
+		local cols = { C(255, 80, 120), C(80, 200, 255), C(255, 230, 80), C(140, 230, 120), C(200, 120, 255), C(255, 255, 255) }
+		for _ = 1, 260 do
+			local a, r = rng:NextNumber(0, math.pi * 2), math.sqrt(rng:NextNumber()) * 155
+			local x, z = math.cos(a) * r, math.sin(a) * r
+			if onFloor(x, z) then
+				flat(P({ Size = Vector3.new(0.28, 0.14, 1), CFrame = at(x, 0.07, z) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), Color = cols[rng:NextInteger(1, #cols)] }))
+			end
+		end
+	end
+	-- floating embers / dust over the arena
+	if t.Embers or t.Dust then
+		local zone = flat(P({ Size = Vector3.new(300, 30, 300), CFrame = at(0, 18, 0), Transparency = 1 }))
+		local e = Instance.new("ParticleEmitter")
+		e.Shape = Enum.ParticleEmitterShape.Box
+		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+		e.Rate = 70
+		e.Speed = NumberRange.new(0.5, 2)
+		e.Lifetime = NumberRange.new(4, 7)
+		e.Rotation = NumberRange.new(0, 360)
+		if t.Embers then
+			e.Texture = "rbxasset://textures/particles/fire_sparks_main.dds"
+			e.Color = ColorSequence.new(C(255, 170, 60), C(255, 70, 20))
+			e.LightEmission = 1
+			e.Acceleration = Vector3.new(0, 1.5, 0)
+			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 0.35), NumberSequenceKeypoint.new(1, 0) })
+		else
+			e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+			e.Color = ColorSequence.new(t.Dust)
+			e.LightEmission = 0
+			e.Acceleration = Vector3.new(1.5, 0, 0.5)
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.85), NumberSequenceKeypoint.new(1, 1) })
+			e.Size = NumberSequence.new(3, 6)
+			e.Rate = 25
+		end
+		e.Parent = zone
+	end
+	-- lighting mood
+	local function fx(class, nm)
+		local x = Lighting:FindFirstChild(nm) or Instance.new(class)
+		x.Name = nm
+		x.Parent = Lighting
+		return x
+	end
+	local bloom = fx("BloomEffect", "MapBloom")
+	bloom.Intensity = t.Bloom
+	bloom.Size = 26
+	bloom.Threshold = 0.92
+	local rays = fx("SunRaysEffect", "MapRays")
+	rays.Intensity = t.Rays
+	rays.Spread = 0.6
+	local grade = fx("ColorCorrectionEffect", "MapGrade")
+	grade.TintColor = t.Tint
+	grade.Saturation = t.Sat
+	grade.Contrast = t.Con
+	grade.Brightness = 0
+	local atmo = Lighting:FindFirstChild("MapAtmosphere")
+	if atmo then
+		atmo.Haze = t.Haze
+		atmo.Density = t.Density
+		atmo.Glare = 0.2
+	end
+	local clouds = terrain:FindFirstChild("MapClouds") or Instance.new("Clouds")
+	clouds.Name = "MapClouds"
+	clouds.Cover = t.Clouds
+	clouds.Density = 0.6
+	clouds.Color = t.CloudColor or C(255, 255, 255)
+	clouds.Parent = terrain
+end
+
 local BUILDERS = {
 	Beach = buildBeach,
 	Castle = buildCastle,
@@ -1052,6 +1219,7 @@ function Maps.build(name)
 	model.Parent = workspace
 	local builder = BUILDERS[name] or buildCastle
 	builder()
+	pcall(dress, name)
 	boundary()
 	local spawns = {}
 	for i = 1, 48 do
@@ -1088,6 +1256,16 @@ function Maps.resetLighting()
 	local a = Lighting:FindFirstChild("MapAtmosphere")
 	if a then
 		a:Destroy()
+	end
+	for _, nm in ipairs({ "MapBloom", "MapRays", "MapGrade" }) do
+		local x = Lighting:FindFirstChild(nm)
+		if x then
+			x:Destroy()
+		end
+	end
+	local c = terrain:FindFirstChild("MapClouds")
+	if c then
+		c:Destroy()
 	end
 end
 

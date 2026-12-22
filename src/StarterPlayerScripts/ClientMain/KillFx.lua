@@ -2503,6 +2503,469 @@ R.SystemFailure = function(char, pos, d, s)
 	end)
 end
 
+-- a giant glowing copy of the killer's sword, pointing straight down with its centre at `center`
+local function giantSword(def, scale, color)
+	local ok, big, grip = pcall(SwordModel.build, def, scale)
+	if not ok or not big then
+		return nil
+	end
+	strip(big)
+	spectral(big, color)
+	local lo, hi = -2, 2
+	pcall(function()
+		local a, b = SwordModel.bounds(def)
+		if a and b then
+			lo, hi = a, b
+		end
+	end)
+	local length = (hi - lo) * scale
+	local rot = grip - grip.Position
+	local mid = (lo + hi) / 2 * scale
+	local function placeDown(center)
+		-- upright (tip up) centred on `center`, then flipped so the tip points at the ground
+		local up = CFrame.new(center) * rot:Inverse() * CFrame.new(0, 0, -mid)
+		SwordModel.place(big, CFrame.new(center) * CFrame.Angles(math.pi, 0, 0) * CFrame.new(-center) * up)
+	end
+	return big, placeDown, length
+end
+
+-- a jagged glowing crack running out across the floor
+local function crack(base, dir, len, core, life)
+	local segs = {}
+	local p = base
+	local n = math.max(3, math.floor(len / 2.4))
+	for i = 1, n do
+		local side = Vector3.new(-dir.Z, 0, dir.X) * rnd(1.1)
+		local q = base + dir * (len * i / n) + side
+		task.delay(i * 0.025, function()
+			local m = (p + q) / 2
+			local l = (q - p).Magnitude
+			local dark = part({ Size = Vector3.new(0.9, 0.06, l + 0.3), CFrame = CFrame.lookAt(m + Vector3.new(0, 0.05, 0), q + Vector3.new(0, 0.05, 0)), Color = Color3.fromRGB(26, 22, 20), Material = Enum.Material.SmoothPlastic })
+			local glow = part({ Size = Vector3.new(0.32, 0.08, l + 0.3), CFrame = dark.CFrame + Vector3.new(0, 0.02, 0), Color = core })
+			table.insert(segs, dark)
+			table.insert(segs, glow)
+			task.delay(life, function()
+				tween(dark, 0.8, { Transparency = 1 })
+				tween(glow, 0.8, { Transparency = 1 })
+			end)
+			Debris:AddItem(dark, life + 0.9)
+			Debris:AddItem(glow, life + 0.9)
+			p = q
+		end)
+		p = p
+	end
+end
+
+-- EXCLUSIVE: Judgement - "Final Verdict" -------------------------------------------------------
+-- the sky turns gold, halos open overhead and a pillar of light locks onto them; a colossal glowing
+-- copy of the sword falls from the heavens and impales them, the ground cracks open with golden
+-- light, stone slabs burst up all around, and the sword bursts into a storm of feathers.
+R.FinalVerdict = function(char, pos, d, s, def)
+	local base = ground(pos)
+	local gold, white = Color3.fromRGB(255, 210, 90), Color3.fromRGB(255, 252, 240)
+	local _, untint = screenTint("VerdictTint", pos, { TintColor = Color3.fromRGB(255, 238, 200), Brightness = 0.08, Contrast = 0.25, Saturation = 0.15 }, 0.5)
+	local body = Body.Ghosts(char, Color3.fromRGB(255, 226, 150), Enum.Material.Neon)
+	local starts = {}
+	for i, g in ipairs(body) do
+		starts[i] = g.CFrame
+	end
+	animate(2.5, function(t)
+		for i, g in ipairs(body) do
+			g.CFrame = starts[i] + Vector3.new(0, 1.2 * math.sin(math.min(t * 2, 1) * math.pi / 2), 0)
+		end
+	end)
+	-- halos and the pillar of light
+	for k, h in ipairs({ 34, 42, 50 }) do
+		task.delay(k * 0.15, function()
+			local e = emit(CFrame.new(base + Vector3.new(0, h, 0)), 1, { Texture = Tex.get("ringthin"), Color = ColorSequence.new(gold), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(0, 0), Speed = NumberRange.new(0.01), Size = nsk({ { 0, 2 }, { 0.15, 10 + k * 5 }, { 0.85, 11 + k * 5 }, { 1, 14 + k * 5 } }), Transparency = nsk({ { 0, 0.1 }, { 0.8, 0.2 }, { 1, 1 } }), RotSpeed = NumberRange.new(40 * (k % 2 == 0 and -1 or 1)), Lifetime = NumberRange.new(3.6) })
+			local _ = e
+		end)
+	end
+	skyBeam(pos, gold, 6, 3.2, 90)
+	light(pos + Vector3.new(0, 8, 0), gold, 40, 5, 4)
+	local feathers = emit(base + Vector3.new(0, 30, 0), 0, { Texture = Tex.get("petal"), Color = ColorSequence.new(white), Speed = NumberRange.new(1, 3), Acceleration = Vector3.new(0, -3, 0), SpreadAngle = Vector2.new(180, 180), Size = nsk({ { 0, 0.8 }, { 1, 0.6 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90), Lifetime = NumberRange.new(4, 6) })
+	feathers.Rate = 25
+	feathers.Enabled = true
+
+	-- the sword falls
+	task.delay(0.9, function()
+		local big, placeDown, length = giantSword(def, 10, gold)
+		if not big then
+			return
+		end
+		local final = base + Vector3.new(0, length / 2 - 2.5, 0) -- tip buried a little
+		local start = final + Vector3.new(0, 110, 0)
+		placeDown(start)
+		local t0 = os.clock()
+		animate(1.6, function(t)
+			local k = t ^ 3
+			placeDown(start:Lerp(final, k) + Vector3.new(0, 0, 0))
+			local _ = t0
+		end, function()
+			-- impact
+			for _, g in ipairs(body) do
+				g:Destroy()
+			end
+			feathers.Enabled = false
+			flash(base + Vector3.new(0, 3, 0), WHITE, 34, 0.5)
+			task.delay(0.05, flash, base + Vector3.new(0, 3, 0), gold, 24, 0.7)
+			shake(pos, 3.4, 0.9)
+			for k = 0, 4 do
+				task.delay(k * 0.08, shock, base + Vector3.new(0, 0.25, 0), if k % 2 == 0 then gold else white, 14 + k * 8, 0.8 + k * 0.15)
+			end
+			cubeBurst(base + Vector3.new(0, 1.5, 0), { gold, white, Color3.fromRGB(140, 130, 120) }, 40, 34, 30, 0.7, 3.5)
+			sparks(base + Vector3.new(0, 2, 0), { gold, white }, 60, 50, 1.2, 30)
+			-- golden cracks
+			for i = 1, 14 do
+				local a = i / 14 * math.pi * 2 + rnd(0.15)
+				crack(base, Vector3.new(math.cos(a), 0, math.sin(a)), 12 + math.random() * 14, gold, 4)
+			end
+			-- stone slabs burst up, tilted outwards
+			for i = 1, 12 do
+				local a = i / 12 * math.pi * 2 + rnd(0.2)
+				local r = 6 + math.random() * 7
+				local at = base + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+				local sz = Vector3.new(3 + math.random() * 2.5, 0.9 + math.random() * 0.6, 2.5 + math.random() * 2)
+				local tilt = CFrame.lookAt(at, at + Vector3.new(math.cos(a), 0, math.sin(a))) * CFrame.Angles(math.rad(-25 - math.random() * 30), 0, rnd(0.3))
+				local slab = part({ Size = sz, CFrame = tilt * CFrame.new(0, -2, 0), Color = Color3.fromRGB(128, 122, 116), Material = Enum.Material.Slate, CastShadow = true })
+				tween(slab, 0.18, { CFrame = tilt * CFrame.new(0, sz.Y * 0.6, 0) }, Enum.EasingStyle.Back)
+				task.delay(3.6 + math.random() * 0.6, function()
+					tween(slab, 0.9, { CFrame = tilt * CFrame.new(0, -3, 0), Transparency = 1 })
+				end)
+				Debris:AddItem(slab, 5.4)
+			end
+			lingerSmoke(base + Vector3.new(0, 1, 0), Color3.fromRGB(200, 186, 160), 4, 2.5)
+			-- the sword glows, then bursts into feathers
+			task.delay(1.4, function()
+				local burst = final + Vector3.new(0, length * 0.2, 0)
+				flash(burst, WHITE, 20, 0.4)
+				shake(pos, 1.4, 0.4)
+				emit(burst, 120, { Texture = Tex.get("petal"), Color = ColorSequence.new(white, gold), Speed = NumberRange.new(10, 26), Drag = 2, Acceleration = Vector3.new(0, -4, 0), SpreadAngle = Vector2.new(180, 180), Size = nsk({ { 0, 1.2 }, { 1, 0.6 } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Lifetime = NumberRange.new(2.5, 4) })
+				emit(burst, 40, { Texture = Tex.get("spark4"), Color = ColorSequence.new(gold), Speed = NumberRange.new(6, 16), Drag = 3, Size = nsk({ { 0, 1 }, { 1, 0 } }), Lifetime = NumberRange.new(1, 2) })
+				fadeModel(big, 0.35)
+			end)
+		end)
+	end)
+	task.delay(5.6, untint, 1.2)
+	Debris:AddItem(feathers.Parent :: Instance, 8)
+end
+
+-- EXCLUSIVE: Leviathan - "From the Deep" -------------------------------------------------------
+-- the light drains away and a black void tears open under them; tentacles burst out, coil and grab
+-- them, drag them under, then a ring of giant teeth erupts from the void and snaps shut, and the
+-- void slams closed throwing up a geyser of debris.
+R.FromTheDeep = function(char, pos, d, s)
+	local base = ground(pos)
+	local teal, purple, black = Color3.fromRGB(80, 255, 220), Color3.fromRGB(110, 40, 190), Color3.fromRGB(8, 6, 14)
+	local flesh = Color3.fromRGB(58, 22, 84)
+	local _, untint = screenTint("DeepTint", pos, { TintColor = Color3.fromRGB(170, 160, 255), Saturation = -0.35, Contrast = 0.35, Brightness = -0.22 }, 0.4)
+	shake(pos, 1, 0.5)
+	local body = Body.Ghosts(char, Color3.fromRGB(30, 16, 44), Enum.Material.SmoothPlastic)
+	local starts = {}
+	for i, g in ipairs(body) do
+		starts[i] = g.CFrame
+	end
+
+	-- the void
+	local R0 = 15
+	local rim = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.06, 0.5, 0.5), CFrame = CFrame.new(base + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = teal })
+	local hole = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.08, 0.4, 0.4), CFrame = CFrame.new(base + Vector3.new(0, 0.09, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = black, Material = Enum.Material.SmoothPlastic })
+	tween(rim, 0.6, { Size = Vector3.new(0.06, R0 * 2 + 1.2, R0 * 2 + 1.2) }, Enum.EasingStyle.Back)
+	tween(hole, 0.6, { Size = Vector3.new(0.08, R0 * 2, R0 * 2) }, Enum.EasingStyle.Back)
+	sigilAt(base + Vector3.new(0, 0.05, 0), R0 * 2.3, purple, -0.7, 5.2)
+	light(base + Vector3.new(0, 2, 0), teal, 30, 3, 4.6)
+	local bubbles = emit(base + Vector3.new(0, 0.3, 0), 0, { Texture = Tex.get("bubble"), Color = ColorSequence.new(teal, purple), Speed = NumberRange.new(2, 6), Acceleration = Vector3.new(0, 4, 0), SpreadAngle = Vector2.new(35, 35), Size = nsk({ { 0, 0.5 }, { 1, 1.2 } }), Transparency = nsk({ { 0, 0.2 }, { 1, 1 } }), Lifetime = NumberRange.new(1, 2) })
+	bubbles.Rate = 40
+	bubbles.Enabled = true
+
+	-- tentacles: chains of balls along a curve from the rim up and over to the victim
+	local tentacles = {}
+	local grabAt = pos + Vector3.new(0, 1.5, 0)
+	local function curvePoint(tt, from, ctrl, to)
+		local a = from:Lerp(ctrl, tt)
+		local b = ctrl:Lerp(to, tt)
+		return a:Lerp(b, tt)
+	end
+	for i = 1, 7 do
+		task.delay(0.5 + i * 0.06, function()
+			local a = i / 7 * math.pi * 2 + rnd(0.2)
+			local from = base + Vector3.new(math.cos(a) * 9, -1, math.sin(a) * 9)
+			local ctrl = base + Vector3.new(math.cos(a) * 12, 16 + math.random() * 6, math.sin(a) * 12)
+			local segs = {}
+			local N = 16
+			for k = 1, N do
+				local sz = 2.6 - (k / N) * 2
+				local tip = k > N - 3
+				segs[k] = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(sz, sz, sz), CFrame = CFrame.new(from), Color = if tip then teal else flesh:Lerp(purple, k / N * 0.5), Material = if tip then Enum.Material.Neon else Enum.Material.SmoothPlastic, Transparency = 1 })
+			end
+			local tent = { segs = segs, from = from, ctrl = ctrl, phase = math.random() * 6, reach = 0, grip = 0, sink = 0 }
+			table.insert(tentacles, tent)
+			cubeBurst(from + Vector3.new(0, 1.5, 0), { black, purple }, 6, 10, 18, 0.5, 2)
+			shake(pos, 0.5, 0.15)
+		end)
+	end
+	local t0 = os.clock()
+	local stop = false
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		if stop then
+			conn:Disconnect()
+			return
+		end
+		local el = os.clock() - t0
+		for _, tent in ipairs(tentacles) do
+			tent.reach = math.min(tent.reach + 0.04, 1)
+			local to = grabAt + Vector3.new(0, -tent.sink, 0)
+			local ctrl = tent.ctrl:Lerp(to + Vector3.new(0, 4, 0), tent.grip) + Vector3.new(0, -tent.sink, 0)
+			local N = #tent.segs
+			for k, sg in ipairs(tent.segs) do
+				local u = k / N
+				local shown = u <= tent.reach
+				sg.Transparency = if shown then 0 else 1
+				local p = curvePoint(u * tent.reach, tent.from, ctrl, to)
+				local wig = math.sin(el * 6 + tent.phase + u * 5) * (1 - tent.grip * 0.8) * u * 1.4
+				sg.CFrame = CFrame.new(p + Vector3.new(wig, 0, math.cos(el * 5 + tent.phase + u * 4) * u * (1 - tent.grip * 0.8)))
+			end
+		end
+	end)
+	-- grab
+	task.delay(1.6, function()
+		animate(0.35, function(t)
+			for _, tent in ipairs(tentacles) do
+				tent.grip = t
+			end
+		end)
+		shake(pos, 1, 0.25)
+	end)
+	-- drag them under
+	task.delay(2.4, function()
+		animate(0.6, function(t)
+			local k = t * t
+			for i, g in ipairs(body) do
+				g.CFrame = starts[i] + Vector3.new(rnd(0.15), -8 * k, rnd(0.15))
+			end
+			for _, tent in ipairs(tentacles) do
+				tent.sink = 9 * k
+			end
+		end, function()
+			for _, g in ipairs(body) do
+				g:Destroy()
+			end
+			stop = true
+			for _, tent in ipairs(tentacles) do
+				for _, sg in ipairs(tent.segs) do
+					sg:Destroy()
+				end
+			end
+		end)
+		shake(pos, 1.4, 0.6)
+	end)
+	-- the teeth
+	task.delay(3.05, function()
+		local teeth = {}
+		local n = 18
+		for i = 1, n do
+			local a = i / n * math.pi * 2
+			local at = base + Vector3.new(math.cos(a) * (R0 - 2), 0, math.sin(a) * (R0 - 2))
+			local inward = CFrame.lookAt(at, Vector3.new(base.X, at.Y, base.Z))
+			local h = 9 + math.random() * 3
+			local tooth = part({ Size = Vector3.new(2.4, h, 2.6), Color = Color3.fromRGB(235, 230, 214), Material = Enum.Material.SmoothPlastic, CastShadow = true }, nil)
+			local w = Instance.new("WedgePart")
+			w.Anchored = true
+			w.CanCollide = false
+			w.CanQuery = false
+			w.CastShadow = true
+			w.Size = tooth.Size
+			w.Color = tooth.Color
+			w.Material = Enum.Material.SmoothPlastic
+			w.Parent = tooth.Parent
+			tooth:Destroy()
+			table.insert(teeth, { p = w, at = at, inward = inward, h = h })
+		end
+		animate(0.3, function(t)
+			local k = 1 - (1 - t) ^ 3
+			for _, e in ipairs(teeth) do
+				e.p.CFrame = e.inward * CFrame.new(0, -e.h / 2 + e.h * k, 0) * CFrame.Angles(0, math.pi, 0)
+			end
+		end, function()
+			cubeBurst(base + Vector3.new(0, 1, 0), { black, purple, flesh }, 24, 22, 16, 0.6, 2.5)
+			task.wait(0.35)
+			-- snap shut
+			animate(0.16, function(t)
+				for _, e in ipairs(teeth) do
+					e.p.CFrame = e.inward * CFrame.new(0, e.h / 2, 0) * CFrame.Angles(math.rad(-62) * t, math.pi, 0) * CFrame.new(0, 0, 0)
+				end
+			end, function()
+				flash(base + Vector3.new(0, 5, 0), teal, 22, 0.45)
+				shake(pos, 3.2, 0.8)
+				for k = 0, 3 do
+					task.delay(k * 0.07, shock, base + Vector3.new(0, 0.25, 0), if k % 2 == 0 then teal else purple, 14 + k * 7, 0.7 + k * 0.12)
+				end
+				task.delay(0.5, function()
+					for _, e in ipairs(teeth) do
+						tween(e.p, 0.45, { CFrame = e.p.CFrame + Vector3.new(0, -e.h - 2, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+						Debris:AddItem(e.p, 0.5)
+					end
+				end)
+			end)
+		end)
+	end)
+	-- the void slams shut
+	task.delay(4.4, function()
+		bubbles.Enabled = false
+		tween(rim, 0.3, { Size = Vector3.new(0.06, 0.2, 0.2) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		tween(hole, 0.3, { Size = Vector3.new(0.08, 0.2, 0.2) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		task.delay(0.3, function()
+			rim:Destroy()
+			hole:Destroy()
+			flash(base + Vector3.new(0, 2, 0), WHITE, 14, 0.3)
+			shake(pos, 2, 0.5)
+			cubeBurst(base + Vector3.new(0, 1, 0), { black, purple, teal }, 36, 10, 48, 0.55, 3.5)
+			emit(base + Vector3.new(0, 1, 0), 60, { Texture = Tex.get("bubble"), Color = ColorSequence.new(teal, purple), Speed = NumberRange.new(10, 30), SpreadAngle = Vector2.new(25, 25), Acceleration = Vector3.new(0, -20, 0), Size = nsk({ { 0, 1 }, { 1, 0.4 } }), Lifetime = NumberRange.new(1.2, 2) })
+			splatter(base, purple, 20, 10, 4)
+		end)
+		Debris:AddItem(bubbles.Parent :: Instance, 2.5)
+	end)
+	task.delay(5.6, untint, 1.2)
+end
+
+-- EXCLUSIVE: Supernova - "Big Bang" ------------------------------------------------------------
+-- the world goes dark as deep space and stars fill the air; they're lifted into a newborn star
+-- with planets orbiting it, everything collapses into a single point, then a supernova blasts out
+-- across the whole area and star fragments drift down.
+R.BigBang = function(char, pos, d, s)
+	local base = ground(pos)
+	local white, blue, violet = Color3.fromRGB(255, 255, 255), Color3.fromRGB(110, 190, 255), Color3.fromRGB(190, 120, 255)
+	local cc, untint = screenTint("NovaTint", pos, { TintColor = Color3.fromRGB(150, 160, 255), Brightness = -0.42, Contrast = 0.5, Saturation = -0.1 }, 0.6)
+	local center = pos + Vector3.new(0, 13, 0)
+	-- stars everywhere
+	local field = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(70, 70, 70), CFrame = CFrame.new(center), Transparency = 1 })
+	local stars = Instance.new("ParticleEmitter")
+	stars.Texture = Tex.get("star")
+	stars.Color = ColorSequence.new(white, blue)
+	stars.LightEmission = 1
+	stars.LightInfluence = 0
+	stars.Shape = Enum.ParticleEmitterShape.Sphere
+	stars.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	stars.Speed = NumberRange.new(0.2, 0.6)
+	stars.Size = nsk({ { 0, 0 }, { 0.3, 0.5 }, { 0.7, 0.4 }, { 1, 0 } })
+	stars.Lifetime = NumberRange.new(1.5, 3)
+	stars.Rate = 160
+	stars.Parent = field
+	Debris:AddItem(field, 6)
+
+	-- they rise into the newborn star
+	local body = Body.Ghosts(char, Color3.fromRGB(220, 235, 255), Enum.Material.Neon)
+	local starts = {}
+	for i, g in ipairs(body) do
+		starts[i] = g.CFrame
+	end
+	local core = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(center), Color = white })
+	local shell = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(center), Color = blue, Transparency = 0.55 })
+	tween(core, 1.4, { Size = Vector3.new(5, 5, 5) }, Enum.EasingStyle.Sine)
+	tween(shell, 1.4, { Size = Vector3.new(8, 8, 8) }, Enum.EasingStyle.Sine)
+	light(center, blue, 40, 4, 3.6)
+	animate(1.6, function(t)
+		local k = t * t
+		for i, g in ipairs(body) do
+			local p0 = starts[i].Position
+			local p = p0:Lerp(center + (p0 - pos) * (1 - k) * 0.6, k)
+			g.CFrame = CFrame.new(p) * starts[i].Rotation * CFrame.Angles(0, k * 6, 0)
+			g.Size = g.Size:Lerp(Vector3.new(0.05, 0.05, 0.05), k * 0.04)
+		end
+	end, function()
+		for _, g in ipairs(body) do
+			g:Destroy()
+		end
+		flash(center, WHITE, 8, 0.25)
+	end)
+
+	-- orbiting planets in three tilted rings, spiralling in
+	local orbiters = {}
+	local tilts = { CFrame.Angles(math.rad(12), 0, 0), CFrame.Angles(math.rad(70), math.rad(30), 0), CFrame.Angles(math.rad(-40), math.rad(-50), 0) }
+	for ringI, tilt in ipairs(tilts) do
+		for k = 1, 7 do
+			local sz = 0.6 + math.random() * 1.1
+			local col = ({ blue, violet, white, Color3.fromRGB(255, 200, 120) })[math.random(4)]
+			local o = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(sz, sz, sz), CFrame = CFrame.new(center), Color = col })
+			table.insert(orbiters, { p = o, tilt = tilt, a = k / 7 * math.pi * 2, r = 7 + ringI * 2.6, speed = 1.6 + ringI * 0.5 })
+		end
+	end
+	local t0 = os.clock()
+	animate(3.2, function(t)
+		local el = os.clock() - t0
+		for _, o in ipairs(orbiters) do
+			local r = o.r * (1 - t ^ 3 * 0.95)
+			local a = o.a + el * o.speed * (1 + t * 3)
+			o.p.CFrame = CFrame.new(center) * o.tilt * CFrame.new(math.cos(a) * r, 0, math.sin(a) * r)
+		end
+		shell.CFrame = CFrame.new(center + Vector3.new(rnd(0.1 * t), rnd(0.1 * t), rnd(0.1 * t)))
+	end, function()
+		for _, o in ipairs(orbiters) do
+			o.p:Destroy()
+		end
+	end)
+
+	-- collapse to a point
+	task.delay(3.0, function()
+		stars.Enabled = false
+		tween(core, 0.35, { Size = Vector3.new(0.3, 0.3, 0.3) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		tween(shell, 0.35, { Size = Vector3.new(0.2, 0.2, 0.2) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		if cc then
+			tween(cc, 0.35, { Brightness = -0.7 })
+		end
+	end)
+
+	-- SUPERNOVA
+	task.delay(3.7, function()
+		core:Destroy()
+		shell:Destroy()
+		if cc and cc.Parent then
+			cc.Brightness = 0.7
+			cc.Contrast = 0.2
+			tween(cc, 1.4, { Brightness = -0.1, Contrast = 0.3 })
+		end
+		flash(center, WHITE, 50, 0.6)
+		task.delay(0.06, flash, center, blue, 36, 0.8)
+		shake(pos, 4, 1.1)
+		local nova = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(2, 2, 2), CFrame = CFrame.new(center), Color = white, Transparency = 0.1 })
+		local nova2 = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(2, 2, 2), CFrame = CFrame.new(center), Color = violet, Transparency = 0.4 })
+		tween(nova, 1.3, { Size = Vector3.new(90, 90, 90), Transparency = 1 }, Enum.EasingStyle.Quart)
+		tween(nova2, 1.6, { Size = Vector3.new(120, 120, 120), Transparency = 1 }, Enum.EasingStyle.Quart)
+		Debris:AddItem(nova, 1.35)
+		Debris:AddItem(nova2, 1.65)
+		-- a flat ring blasting out through the middle, and rings along the ground
+		local disc = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 2, 2), CFrame = CFrame.new(center) * CFrame.Angles(0, 0, math.rad(90)), Color = blue, Transparency = 0.2 })
+		tween(disc, 1.1, { Size = Vector3.new(0.1, 150, 150), Transparency = 1 }, Enum.EasingStyle.Quart)
+		Debris:AddItem(disc, 1.15)
+		for k = 0, 4 do
+			task.delay(k * 0.09, shock, base + Vector3.new(0, 0.3, 0), if k % 2 == 0 then blue else white, 20 + k * 12, 0.9 + k * 0.15)
+		end
+		skyBeam(pos, white, 5, 0.8, 120)
+		sparks(center, { white, blue }, 80, 70, 1.3, 10)
+		cubeBurst(center, { white, blue, violet }, 30, 40, 20, 0.6, 3.5)
+		-- star fragments hang in the air and drift down
+		for _ = 1, 36 do
+			local dir = Vector3.new(rnd(1), rnd(1), rnd(1))
+			dir = if dir.Magnitude > 0.01 then dir.Unit else Vector3.new(0, 1, 0)
+			local sz = 0.4 + math.random() * 0.6
+			local frag = part({ Size = Vector3.new(sz, sz, sz), CFrame = CFrame.new(center) * CFrame.Angles(rnd(3), rnd(3), rnd(3)), Color = ({ white, blue, violet })[math.random(3)] })
+			local mid = center + dir * (12 + math.random() * 16)
+			tween(frag, 0.6, { CFrame = CFrame.new(mid) * CFrame.Angles(rnd(3), rnd(3), rnd(3)) }, Enum.EasingStyle.Quart)
+			task.delay(0.6, function()
+				local land = Vector3.new(mid.X, base.Y + 0.3, mid.Z)
+				tween(frag, 2.4 + math.random(), { CFrame = CFrame.new(land) * CFrame.Angles(rnd(3), rnd(3), rnd(3)), Transparency = 0.6 }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+			end)
+			task.delay(4, function()
+				tween(frag, 0.6, { Transparency = 1, Size = Vector3.new(0.05, 0.05, 0.05) })
+			end)
+			Debris:AddItem(frag, 4.7)
+		end
+		scorch(base, 7, blue, 4)
+		task.delay(1.6, untint, 1.4)
+	end)
+end
+
 -- comic word for legendary and godly kills
 local WORDS = { "BOOM!", "WOW!", "POW!", "K.O.!", "WHAM!", "SLICED!", "BYE!", "OOF!" }
 local function comic(pos, color, big, word)

@@ -825,7 +825,7 @@ end
 -- CANDY LAND -----------------------------------------------------------------------------------
 local function buildCandy()
 	sky(14, C(180, 160, 190), C(255, 220, 240))
-	baseplate(C(255, 196, 222))
+	baseplate(C(236, 164, 196))
 	local swirl = { C(255, 80, 120), C(120, 200, 255), C(255, 220, 80), C(150, 230, 120), C(190, 120, 255), C(255, 150, 60) }
 	-- candy canes
 	local function cane(x, z, h, rot)
@@ -1019,7 +1019,7 @@ local THEMES = {
 	["Sky City"] = { Ground = M.Concrete, Patches = { { C(182, 182, 188), M.Pavement }, { C(168, 168, 174), M.Concrete } }, Tint = C(250, 250, 255), Sat = 0.08, Con = 0.14, Bloom = 0.35, Rays = 0.07, Clouds = 0.45, Haze = 1.2, Density = 0.28 },
 	["Jungle Temple"] = { Ground = M.LeafyGrass, Patches = { { C(66, 118, 52), M.Grass }, { C(104, 86, 58), M.Mud }, { C(92, 150, 70), M.LeafyGrass } }, Tufts = C(60, 128, 50), Flowers = true, Tint = C(240, 255, 236), Sat = 0.2, Con = 0.12, Bloom = 0.35, Rays = 0.08, Clouds = 0.65, Haze = 2.2, Density = 0.32 },
 	["Wild West"] = { Ground = M.Ground, Patches = { { C(198, 150, 96), M.Ground }, { C(224, 184, 124), M.Sandstone }, { C(180, 136, 90), M.Sand } }, Dust = C(220, 180, 130), Tint = C(255, 238, 216), Sat = 0.12, Con = 0.16, Bloom = 0.35, Rays = 0.09, Clouds = 0.25, Haze = 1.8, Density = 0.3 },
-	["Candy Land"] = { Patches = { { C(255, 170, 210), M.SmoothPlastic }, { C(255, 226, 240), M.SmoothPlastic } }, Sprinkles = true, Tint = C(255, 246, 252), Sat = 0.22, Con = 0.08, Bloom = 0.55, Rays = 0.06, Clouds = 0.5, CloudColor = C(255, 230, 245), Haze = 1, Density = 0.26 },
+	["Candy Land"] = { Patches = { { C(255, 170, 210), M.SmoothPlastic }, { C(255, 226, 240), M.SmoothPlastic } }, Sprinkles = true, Tint = C(245, 236, 245), Sat = 0.02, Con = 0.12, Bloom = 0.12, Rays = 0.02, Clouds = 0.5, CloudColor = C(255, 230, 245), Haze = 1, Density = 0.26, Exposure = -0.45 },
 	["Haunted Manor"] = { Ground = M.Ground, Patches = { { C(58, 70, 52), M.LeafyGrass }, { C(46, 50, 44), M.Mud }, { C(70, 64, 56), M.Ground } }, Tufts = C(52, 66, 46), Tint = C(222, 212, 255), Sat = -0.25, Con = 0.25, Bloom = 0.5, Rays = 0.0, Clouds = 0.9, CloudColor = C(80, 70, 100), Haze = 3, Density = 0.42 },
 }
 
@@ -1159,6 +1159,7 @@ local function dress(name)
 	grade.Saturation = t.Sat
 	grade.Contrast = t.Con
 	grade.Brightness = 0
+	Lighting.ExposureCompensation = t.Exposure or 0
 	local atmo = Lighting:FindFirstChild("MapAtmosphere")
 	if atmo then
 		atmo.Haze = t.Haze
@@ -1257,6 +1258,7 @@ function Maps.resetLighting()
 	if a then
 		a:Destroy()
 	end
+	Lighting.ExposureCompensation = 0
 	for _, nm in ipairs({ "MapBloom", "MapRays", "MapGrade" }) do
 		local x = Lighting:FindFirstChild(nm)
 		if x then

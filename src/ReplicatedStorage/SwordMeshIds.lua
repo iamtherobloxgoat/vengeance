@@ -1,6 +1,7 @@
 -- Written by store/upload_swords.py: the Roblox asset ID of each uploaded sword model.
 -- The game loads these with InsertService and lines them up using SwordMeshInfo.
 return {
+	["Bloodmoon"] = 128728710586845,
 	["Celestial_Common"] = 111801280180821,
 	["Celestial_Godly"] = 90054496440866,
 	["Celestial_Legendary"] = 86953938076307,
@@ -22,12 +23,14 @@ return {
 	["Frost_Legendary"] = 131097274750375,
 	["Frost_Rare"] = 89671205704918,
 	["Frost_Uncommon"] = 140674448573766,
+	["Gravebringer"] = 133291300564014,
 	["Inferno_Common"] = 138065317928442,
 	["Inferno_Godly"] = 132233702200192,
 	["Inferno_Legendary"] = 129743573219461,
 	["Inferno_Rare"] = 129451307712653,
 	["Inferno_Uncommon"] = 100986510575638,
 	["Limis_Katana"] = 134091302968066,
+	["Null_Blade"] = 118220409958532,
 	["Ocean_Common"] = 83612004554376,
 	["Ocean_Godly"] = 116969045871813,
 	["Ocean_Legendary"] = 83198062792051,

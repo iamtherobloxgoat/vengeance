@@ -1,4 +1,8 @@
 {
+ "Bloodmoon": {
+  "assetId": "128728710586845",
+  "hash": "63dc8c52c8a04e8e5a4b6edc91e54354b8465f661d4b5c49678b3df38583b9c7"
+ },
  "Celestial_Common": {
   "assetId": "111801280180821",
   "hash": "a953545e7dff7b469c3defd1f50a9eef35bc065efcac2edacb9809307588fe19"
@@ -83,6 +87,10 @@
   "assetId": "140674448573766",
   "hash": "f6f71062066175f98912a7d6aa2098ee26293ebae96c222812a22ab5c0d2bc0b"
  },
+ "Gravebringer": {
+  "assetId": "133291300564014",
+  "hash": "0a4f23d4fd55b306d1b2706c503478c25bc304f90376c124a63f15c3ae55870a"
+ },
  "Inferno_Common": {
   "assetId": "138065317928442",
   "hash": "44e9f5e20d8a714553034adff792d911f755be3a6f15aae9127fbc0799706c18"
@@ -106,6 +114,10 @@
  "Limis_Katana": {
   "assetId": "134091302968066",
   "hash": "ad3fd4084c5552f363ed746dca03086f87bf9524a7024923335cd7c0057d62a4"
+ },
+ "Null_Blade": {
+  "assetId": "118220409958532",
+  "hash": "0bebad94463ea965f8b8bfa65f90e62ccf177c512b52ecfd6093a1fbbf1bd0ac"
  },
  "Ocean_Common": {
   "assetId": "83612004554376",
@@ -230,6 +242,10 @@
  "fx/shock": {
   "assetId": "110353268373899",
   "hash": "b203dbaf6d3e3b2c6d28b6cdc30faad25ee642dc91956a50663f3f6922b73441"
+ },
+ "fx/sigil": {
+  "assetId": "88796238256577",
+  "hash": "da9c92fa9992a1b8303998282cd1f54b501777eda466e6b72b3953b19d3bc67b"
  },
  "fx/slash": {
   "assetId": "89662518307466",

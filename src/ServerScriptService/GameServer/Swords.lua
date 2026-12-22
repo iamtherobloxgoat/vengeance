@@ -260,7 +260,8 @@ RunService.Heartbeat:Connect(function()
 				-- blade touches takes the damage (torso + arm + leg in one slash = 3 hits)
 				if hum and hum.Health > 0 and p.Parent == model then
 					local victim = Players:GetPlayerFromCharacter(model)
-					if victim and victim ~= player and Swords.canDamage(player, victim) and AntiCheat.checkReach(player, p) then
+					local dummy = not victim and model:GetAttribute("ShowcaseDummy") -- showcase NPCs
+					if ((victim and victim ~= player and Swords.canDamage(player, victim)) or dummy) and AntiCheat.checkReach(player, p) then
 						if a then
 							if not a.hit[p] then
 								a.hit[p] = true

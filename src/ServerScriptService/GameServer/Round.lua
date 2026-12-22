@@ -80,6 +80,9 @@ end
 
 local function readyPlayers()
 	local list = {}
+	if workspace:GetAttribute("Showcase") then
+		return list -- no rounds while an admin is recording a showcase
+	end
 	for _, p in ipairs(Players:GetPlayers()) do
 		if Data.get(p) and not p:GetAttribute("AFK") then
 			table.insert(list, p)

@@ -19,6 +19,7 @@ local COMMANDS = {
 	{ "Goto", "Go to" },
 	{ "Kick", "Kick" },
 	{ "Announce", "Announce" },
+	{ "Showcase", "Showcase (on/off)" },
 }
 
 function AdminPanel.build(gui, remotes)

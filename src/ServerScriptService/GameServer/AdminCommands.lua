@@ -10,6 +10,7 @@ local Admin = require(script.Parent:WaitForChild("Admin"))
 local AntiCheat = require(script.Parent:WaitForChild("AntiCheat"))
 local Data = require(script.Parent:WaitForChild("Data"))
 local Round = require(script.Parent:WaitForChild("Round"))
+local Showcase = require(script.Parent:WaitForChild("Showcase"))
 
 local AdminCommands = {}
 
@@ -82,6 +83,8 @@ function AdminCommands.run(admin, R, cmd, targetName, value)
 		end
 		Data.addItem(target, s.Id)
 		reply("Gave " .. s.Name .. " (" .. s.Rarity .. ") to " .. target.Name)
+	elseif cmd == "Showcase" then
+		Showcase.toggle(admin, R, Round, reply)
 	elseif cmd == "ForceStart" then
 		Round.forceStart()
 		reply(if Round.phase() == "Waiting" then "Starting a round: vote for a mode and map!" else "A round is already running")

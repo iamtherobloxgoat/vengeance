@@ -377,11 +377,11 @@ end
 
 -- Rarities -------------------------------------------------------------------------------------
 Config.Rarities = {
-	Common = { Order = 1, Color = Color3.fromRGB(190, 190, 200), Chance = 50 },
-	Uncommon = { Order = 2, Color = Color3.fromRGB(80, 210, 90), Chance = 28 },
-	Rare = { Order = 3, Color = Color3.fromRGB(60, 140, 255), Chance = 14.5 },
-	Legendary = { Order = 4, Color = Color3.fromRGB(255, 170, 30), Chance = 6 },
-	Godly = { Order = 5, Color = Color3.fromRGB(255, 60, 200), Chance = 1.5 },
+	Common = { Order = 1, Color = Color3.fromRGB(190, 190, 200), Chance = 62 },
+	Uncommon = { Order = 2, Color = Color3.fromRGB(80, 210, 90), Chance = 26 },
+	Rare = { Order = 3, Color = Color3.fromRGB(60, 140, 255), Chance = 9 },
+	Legendary = { Order = 4, Color = Color3.fromRGB(255, 170, 30), Chance = 2.5 },
+	Godly = { Order = 5, Color = Color3.fromRGB(255, 60, 200), Chance = 0.5 },
 	-- one-of-a-kind swords: never in crates, only given out by the owner (admin panel > Give sword)
 	Exclusive = { Order = 6, Color = Color3.fromRGB(176, 92, 255), Chance = 0 },
 }

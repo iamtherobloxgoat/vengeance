@@ -30,6 +30,7 @@ local FALLBACK = {
 	crescent = P .. "sparkles_main.dds",
 	halftone = "", -- UI only: nothing until the custom one is uploaded
 	rays = "",
+	sigil = P .. "forcefield_vortex_main.dds",
 	fire = P .. "fire_main.dds",
 	embers = P .. "fire_sparks_main.dds",
 	boom = P .. "explosion01_core_main.dds",

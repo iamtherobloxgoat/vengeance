@@ -326,6 +326,71 @@ def rays(name):
     Image.fromarray(rgba, "RGBA").save(os.path.join(OUT, name + ".png"))
 
 
+def sigil(name):
+    # ritual circle for the ground (1024px): double rings, runes, a 7-point star, thorny spikes
+    N = 1024
+    h = N / 2
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, N, N)
+    c = cairo.Context(surf)
+    c.set_source_rgba(1, 1, 1, 1)
+    rng = random.Random(7)
+    def ring(r, w):
+        c.set_line_width(w)
+        c.arc(h, h, r, 0, math.tau)
+        c.stroke()
+    ring(470, 14)
+    ring(446, 5)
+    ring(330, 10)
+    ring(312, 4)
+    ring(120, 8)
+    # runes between the outer rings
+    for i in range(36):
+        a = i * math.tau / 36
+        cx, cy = h + math.cos(a) * 390, h + math.sin(a) * 390
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(a + math.pi / 2)
+        c.set_line_width(5)
+        for _ in range(rng.randint(2, 4)):
+            x1, y1 = rng.uniform(-18, 18), rng.uniform(-24, 24)
+            x2, y2 = rng.uniform(-18, 18), rng.uniform(-24, 24)
+            c.move_to(x1, y1)
+            c.line_to(x2, y2)
+        c.stroke()
+        c.restore()
+    # 7-point star
+    pts = [(h + math.cos(-math.pi / 2 + k * math.tau / 7) * 312, h + math.sin(-math.pi / 2 + k * math.tau / 7) * 312) for k in range(7)]
+    c.set_line_width(7)
+    for k in range(7):
+        x, y = pts[(k * 3) % 7]
+        if k == 0:
+            c.move_to(x, y)
+        else:
+            c.line_to(x, y)
+    c.close_path()
+    c.stroke()
+    # thorny tribal spikes curling out of the outer ring
+    for i in range(14):
+        a = i * math.tau / 14 + 0.1
+        c.move_to(h + math.cos(a - 0.09) * 470, h + math.sin(a - 0.09) * 470)
+        c.curve_to(h + math.cos(a) * 492, h + math.sin(a) * 492, h + math.cos(a + 0.05) * 505, h + math.sin(a + 0.05) * 505, h + math.cos(a + 0.12) * 510, h + math.sin(a + 0.12) * 510)
+        c.curve_to(h + math.cos(a + 0.06) * 495, h + math.sin(a + 0.06) * 495, h + math.cos(a + 0.03) * 482, h + math.sin(a + 0.03) * 482, h + math.cos(a + 0.09) * 470, h + math.sin(a + 0.09) * 470)
+        c.close_path()
+        c.fill()
+    # inner thorns around the middle ring
+    for i in range(10):
+        a = i * math.tau / 10
+        c.move_to(h + math.cos(a - 0.15) * 120, h + math.sin(a - 0.15) * 120)
+        c.line_to(h + math.cos(a) * 210, h + math.sin(a) * 210)
+        c.line_to(h + math.cos(a + 0.15) * 120, h + math.sin(a + 0.15) * 120)
+        c.close_path()
+        c.fill()
+    surf.flush()
+    a = np.frombuffer(surf.get_data(), np.uint8).reshape(N, N, 4)[:, :, 3].copy()
+    rgba = np.dstack([np.full((N, N), 255, np.uint8)] * 3 + [a])
+    Image.fromarray(rgba, "RGBA").save(os.path.join(OUT, name + ".png"))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     radial("glow", 0.0, 2.2)
@@ -350,6 +415,7 @@ def main():
     crescent("crescent")
     halftone("halftone")
     rays("rays")
+    sigil("sigil")
     print("wrote", len(os.listdir(OUT)), "textures to", OUT)
 
 

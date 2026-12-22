@@ -2016,6 +2016,493 @@ R.Poof = function(char, pos, d, s)
 	local _ = d
 end
 
+-- shared bits for the newer exclusives ----------------------------------------------------------
+local Lighting = game:GetService("Lighting")
+
+-- screen tint for anyone close by; returns the effect (or nil) and a function that fades it away
+local function screenTint(name, pos, goal, t)
+	local cam = workspace.CurrentCamera
+	if not cam or (cam.CFrame.Position - pos).Magnitude > 170 then
+		return nil, function() end
+	end
+	local old = Lighting:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = name
+	cc.Parent = Lighting
+	tween(cc, t or 0.25, goal)
+	return cc, function(fade)
+		if cc.Parent then
+			tween(cc, fade or 1, { TintColor = WHITE, Saturation = 0, Contrast = 0, Brightness = 0 })
+			Debris:AddItem(cc, (fade or 1) + 0.1)
+		end
+	end
+end
+
+-- flat ritual circle on the ground (decal), grows in while spinning
+local function sigilAt(base, size, color, spin, life)
+	local p = part({ Size = Vector3.new(0.5, 0.05, 0.5), CFrame = CFrame.new(base + Vector3.new(0, 0.07, 0)), Transparency = 1 })
+	local dc = Instance.new("Decal")
+	dc.Face = Enum.NormalId.Top
+	dc.Texture = Tex.get("sigil")
+	dc.Color3 = color
+	dc.Transparency = 0.05
+	dc.Parent = p
+	local t0 = os.clock()
+	animate(life, function(t)
+		local grow = math.min((os.clock() - t0) / 0.55, 1)
+		local k = 1 - (1 - grow) ^ 3
+		local sz = 0.5 + (size - 0.5) * k
+		p.Size = Vector3.new(sz, 0.05, sz)
+		p.CFrame = CFrame.new(base + Vector3.new(0, 0.07, 0)) * CFrame.Angles(0, (os.clock() - t0) * (spin or 0.6), 0)
+		if t > 0.75 then
+			dc.Transparency = 0.05 + (t - 0.75) / 0.25 * 0.95
+		end
+	end, function()
+		p:Destroy()
+	end)
+	return p
+end
+
+-- red specks splattered on the floor
+local function splatter(base, color, n, radius, life)
+	for _ = 1, n do
+		local sz = 0.3 + math.random() * 0.9
+		local a, r = math.random() * math.pi * 2, math.random() * radius
+		local sp = part({ Size = Vector3.new(sz, 0.03, sz * (0.6 + math.random() * 0.6)), CFrame = CFrame.new(base + Vector3.new(math.cos(a) * r, 0.05, math.sin(a) * r)) * CFrame.Angles(0, math.random() * 6, 0), Color = color, Material = Enum.Material.SmoothPlastic })
+		task.delay(life * (0.7 + math.random() * 0.3), function()
+			tween(sp, 0.8, { Transparency = 1 })
+		end)
+		Debris:AddItem(sp, life + 1)
+	end
+end
+
+-- a burst of solid cubes (the blocky debris in the reference)
+local function cubeBurst(pos, colors, n, speed, up, size, life)
+	for _ = 1, n do
+		local dir = Vector3.new(rnd(1), 0, rnd(1))
+		dir = if dir.Magnitude > 0.01 then dir.Unit else Vector3.new(1, 0, 0)
+		local col = colors[math.random(#colors)]
+		chunk(pos + Vector3.new(rnd(0.6), rnd(0.6), rnd(0.6)), (size or 0.55) * (0.6 + math.random() * 0.8), col, Enum.Material.SmoothPlastic, dir * speed * (0.4 + math.random() * 0.8) + Vector3.new(0, up * (0.6 + math.random() * 0.7), 0), life or 3)
+	end
+end
+
+-- EXCLUSIVE: Gravebringer - "Last Rites" --------------------------------------------------------
+-- the screen flashes blood red, a black ritual circle burns into the floor, white crosses burst out
+-- of the ground around them throwing up black blocks, their body turns black and rises, then blows
+-- apart into black cubes and the crosses are flung away spinning.
+R.LastRites = function(char, pos, d, s)
+	local base = ground(pos)
+	local black, blood = Color3.fromRGB(14, 12, 14), Color3.fromRGB(150, 12, 20)
+	local _, untint = screenTint("RitesTint", pos, { TintColor = Color3.fromRGB(255, 150, 155), Saturation = -0.25, Contrast = 0.3, Brightness = -0.05 }, 0.12)
+	flash(pos, Color3.fromRGB(255, 40, 50), 10, 0.4)
+	shake(pos, 1.2, 0.4)
+	local body = Body.Ghosts(char, black, Enum.Material.SmoothPlastic)
+	sigilAt(base, 22, black, 0.5, 5.2)
+	splatter(base, blood, 22, 8, 5)
+	cubeBurst(pos, { black, black, blood }, 14, 14, 16, 0.5, 2.5)
+
+	-- crosses burst out of the ground one after another
+	local crosses = {}
+	local n = 6
+	for i = 1, n do
+		task.delay(0.25 + i * 0.12, function()
+			local a = (i / n) * math.pi * 2 + rnd(0.2)
+			local r = 4.6 + math.random() * 1.4
+			local at = base + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+			local h = 5.5 + math.random() * 1.5
+			local model = Instance.new("Model")
+			local post = part({ Size = Vector3.new(0.75, h, 0.75), Color = Color3.fromRGB(245, 245, 248), Material = Enum.Material.SmoothPlastic, CastShadow = true, CanCollide = true })
+			local arm = part({ Size = Vector3.new(h * 0.55, 0.75, 0.75), Color = Color3.fromRGB(245, 245, 248), Material = Enum.Material.SmoothPlastic, CastShadow = true, CanCollide = true })
+			post.Parent = model
+			arm.Parent = model
+			model.PrimaryPart = post
+			model.Parent = FX
+			local face = CFrame.lookAt(at, Vector3.new(base.X, at.Y, base.Z)) * CFrame.Angles(rnd(0.25), 0, rnd(0.25))
+			local function place(cf)
+				post.CFrame = cf
+				arm.CFrame = cf * CFrame.new(0, h * 0.22, 0)
+			end
+			local from = face * CFrame.new(0, -h / 2 - 0.5, 0)
+			local to = face * CFrame.new(0, h / 2 - 0.4, 0)
+			place(from)
+			animate(0.28, function(t)
+				local k = 1 - (1 - t) ^ 3
+				place(from:Lerp(to, k))
+			end)
+			cubeBurst(at + Vector3.new(0, 0.5, 0), { black, black, Color3.fromRGB(60, 55, 58) }, 9, 10, 22, 0.55, 2.6)
+			shock(at + Vector3.new(0, 0.15, 0), black, 3, 0.5)
+			shake(pos, 0.5, 0.15)
+			table.insert(crosses, { model = model, post = post, arm = arm, at = at })
+		end)
+	end
+
+	-- the body rises, trembling
+	local starts = {}
+	for i, g in ipairs(body) do
+		starts[i] = g.CFrame
+	end
+	task.delay(0.9, function()
+		animate(1.2, function(t)
+			local lift = Vector3.new(0, 2.4 * (1 - (1 - t) ^ 2), 0)
+			for i, g in ipairs(body) do
+				g.CFrame = starts[i] + lift + Vector3.new(rnd(0.08 * t), rnd(0.08 * t), rnd(0.08 * t))
+			end
+		end)
+	end)
+
+	-- the burst
+	task.delay(2.2, function()
+		local center = pos + Vector3.new(0, 2.4, 0)
+		flash(center, WHITE, 9, 0.25)
+		task.delay(0.06, flash, center, Color3.fromRGB(255, 30, 40), 14, 0.5)
+		shake(pos, 2.4, 0.6)
+		for _, g in ipairs(body) do
+			local count = math.clamp(math.floor(g.Size.Magnitude * 2.2), 3, 9)
+			for _ = 1, count do
+				local at = g.CFrame * Vector3.new(rnd(g.Size.X / 2), rnd(g.Size.Y / 2), rnd(g.Size.Z / 2))
+				local dir = (at - center)
+				dir = if dir.Magnitude > 0.01 then dir.Unit else Vector3.new(0, 1, 0)
+				chunk(at, 0.4 + math.random() * 0.45, if math.random() < 0.2 then blood else black, Enum.Material.SmoothPlastic, dir * (22 + math.random() * 18) + Vector3.new(0, 16, 0), 3.2 + math.random())
+			end
+			g:Destroy()
+		end
+		cubeBurst(center, { black, black, blood }, 30, 30, 26, 0.6, 3.4)
+		for k = 0, 2 do
+			task.delay(k * 0.09, shock, base + Vector3.new(0, 0.2, 0), if k == 1 then blood else black, 9 + k * 5, 0.7 + k * 0.15)
+		end
+		-- fling the crosses
+		for _, c in ipairs(crosses) do
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = c.post
+			w.Part1 = c.arm
+			w.Parent = c.post
+			c.post.CanCollide = false -- don't knock anyone around
+			c.arm.CanCollide = false
+			c.post.Anchored = false
+			c.arm.Anchored = false
+			local out = (c.at - base)
+			out = if out.Magnitude > 0.01 then out.Unit else Vector3.new(1, 0, 0)
+			c.post.AssemblyLinearVelocity = out * (26 + math.random() * 14) + Vector3.new(0, 34 + math.random() * 14, 0)
+			c.post.AssemblyAngularVelocity = Vector3.new(rnd(10), rnd(10), rnd(10))
+			task.delay(2.6, function()
+				for _, p in ipairs({ c.post, c.arm }) do
+					if p.Parent then
+						p.Anchored = true
+						tween(p, 0.5, { Transparency = 1, Size = p.Size * 0.4 })
+					end
+				end
+			end)
+			Debris:AddItem(c.model, 3.3)
+		end
+		lingerSmoke(base + Vector3.new(0, 1, 0), Color3.fromRGB(20, 18, 20), 3, 2.2)
+	end)
+	task.delay(4.4, untint, 1.2)
+end
+
+-- EXCLUSIVE: Bloodmoon - "Crimson Eclipse" -----------------------------------------------------
+-- the world turns deep red and a black eclipse opens in the sky above them; they float up towards
+-- it, blood spikes erupt from the floor and skewer them, their body breaks into red and black cubes
+-- that get sucked into the eclipse, which collapses and slams a red shockwave across the ground.
+R.Eclipse = function(char, pos, d, s)
+	local base = ground(pos)
+	local red, dark, black = Color3.fromRGB(255, 40, 46), Color3.fromRGB(110, 4, 12), Color3.fromRGB(10, 6, 8)
+	local _, untint = screenTint("EclipseTint", pos, { TintColor = Color3.fromRGB(255, 120, 120), Saturation = -0.35, Contrast = 0.4, Brightness = -0.22 }, 0.5)
+	shake(pos, 0.8, 0.4)
+	local body = Body.Ghosts(char, Color3.fromRGB(40, 6, 10), Enum.Material.SmoothPlastic)
+	local sky = pos + Vector3.new(0, 17, 0)
+
+	-- the eclipse: a black core inside a glowing red shell, with a ring and drifting red flares
+	local shell = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(sky), Color = red, Transparency = 0.45 })
+	local core = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(sky), Color = black, Material = Enum.Material.SmoothPlastic })
+	local ring = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 0.2, 0.2), CFrame = CFrame.new(sky) * CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(math.rad(20), 0, 0), Color = red, Transparency = 0.2 })
+	tween(shell, 0.7, { Size = Vector3.new(10, 10, 10) }, Enum.EasingStyle.Back)
+	tween(core, 0.7, { Size = Vector3.new(8.6, 8.6, 8.6) }, Enum.EasingStyle.Back)
+	tween(ring, 0.8, { Size = Vector3.new(0.15, 15, 15) }, Enum.EasingStyle.Back)
+	light(sky, red, 40, 4, 3.6)
+	local flares = emit(sky, 0, { Texture = Tex.get("flare"), Color = ColorSequence.new(red, dark), Speed = NumberRange.new(3, 6), Size = nsk({ { 0, 1.5 }, { 1, 0 } }), Lifetime = NumberRange.new(0.8, 1.2), Rotation = NumberRange.new(0, 360) })
+	flares.Rate = 30
+	flares.Enabled = true
+	local spinT0 = os.clock()
+	animate(3.3, function()
+		ring.CFrame = CFrame.new(sky) * CFrame.Angles(0, (os.clock() - spinT0) * 1.4, 0) * CFrame.Angles(math.rad(20), 0, math.rad(90))
+	end)
+
+	-- they float up
+	local starts = {}
+	for i, g in ipairs(body) do
+		starts[i] = g.CFrame
+	end
+	local liftTo = 7
+	animate(1.8, function(t)
+		local k = 1 - (1 - t) ^ 2
+		for i, g in ipairs(body) do
+			g.CFrame = (starts[i] + Vector3.new(0, liftTo * k, 0)) * CFrame.Angles(0, k * 0.8, 0)
+		end
+	end)
+	emit(pos, 30, { Texture = Tex.get("smoke"), Color = ColorSequence.new(dark), Speed = NumberRange.new(1, 3), Acceleration = Vector3.new(0, 4, 0), Size = nsk({ { 0, 1 }, { 1, 3 } }), Transparency = nsk({ { 0, 0.4 }, { 1, 1 } }), Lifetime = NumberRange.new(1.2, 1.8) })
+
+	-- blood spikes erupt in a ring and stab inwards
+	local target = pos + Vector3.new(0, liftTo, 0)
+	local spikes = {}
+	for i = 1, 9 do
+		task.delay(0.6 + i * 0.07, function()
+			local a = i / 9 * math.pi * 2
+			local at = base + Vector3.new(math.cos(a) * 7.5, 0, math.sin(a) * 7.5)
+			local len = (target - at).Magnitude - 0.6
+			local spike = part({ Size = Vector3.new(0.9, 0.9, 0.1), Color = dark, Material = Enum.Material.SmoothPlastic, CastShadow = true })
+			local tip = part({ Size = Vector3.new(0.5, 0.5, 1.4), Color = red })
+			local look = CFrame.lookAt(at, target)
+			animate(0.22, function(t)
+				local L = len * (1 - (1 - t) ^ 3)
+				spike.Size = Vector3.new(0.9, 0.9, math.max(L, 0.1))
+				spike.CFrame = look * CFrame.new(0, 0, -L / 2)
+				tip.CFrame = look * CFrame.new(0, 0, -L - 0.5)
+			end)
+			cubeBurst(at, { dark, black }, 6, 8, 14, 0.5, 2.2)
+			shake(pos, 0.4, 0.12)
+			table.insert(spikes, { spike, tip })
+		end)
+	end
+
+	-- skewered: body shatters, the cubes get pulled into the eclipse
+	task.delay(1.75, function()
+		flash(target, red, 12, 0.45)
+		shake(pos, 2, 0.5)
+		local cubes = {}
+		for _, g in ipairs(body) do
+			local count = math.clamp(math.floor(g.Size.Magnitude * 2), 3, 8)
+			for _ = 1, count do
+				local at = g.CFrame * Vector3.new(rnd(g.Size.X / 2), rnd(g.Size.Y / 2), rnd(g.Size.Z / 2))
+				local sz = 0.35 + math.random() * 0.4
+				local c = part({ Size = Vector3.new(sz, sz, sz), CFrame = CFrame.new(at) * CFrame.Angles(rnd(3), rnd(3), rnd(3)), Color = if math.random() < 0.5 then red else black, Material = if math.random() < 0.5 then Enum.Material.Neon else Enum.Material.SmoothPlastic })
+				table.insert(cubes, { c = c, from = at, out = at + (at - target).Unit * (2 + math.random() * 2), rot = Vector3.new(rnd(8), rnd(8), rnd(8)) })
+			end
+			g:Destroy()
+		end
+		local t0 = os.clock()
+		animate(1.4, function(t)
+			for _, e in ipairs(cubes) do
+				local p
+				if t < 0.3 then
+					p = e.from:Lerp(e.out, 1 - (1 - t / 0.3) ^ 2)
+				else
+					local k = ((t - 0.3) / 0.7) ^ 2
+					p = e.out:Lerp(sky, k)
+					e.c.Size = e.c.Size:Lerp(Vector3.new(0.05, 0.05, 0.05), k * 0.15)
+				end
+				local el = os.clock() - t0
+				e.c.CFrame = CFrame.new(p) * CFrame.Angles(e.rot.X * el, e.rot.Y * el, e.rot.Z * el)
+			end
+		end, function()
+			for _, e in ipairs(cubes) do
+				e.c:Destroy()
+			end
+		end)
+	end)
+
+	-- the eclipse collapses and slams the ground
+	task.delay(3.3, function()
+		flares.Enabled = false
+		tween(shell, 0.3, { Size = Vector3.new(0.2, 0.2, 0.2) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		tween(core, 0.3, { Size = Vector3.new(0.2, 0.2, 0.2) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		tween(ring, 0.3, { Size = Vector3.new(0.15, 0.2, 0.2), Transparency = 1 })
+		task.delay(0.32, function()
+			shell:Destroy()
+			core:Destroy()
+			ring:Destroy()
+			flash(sky, WHITE, 16, 0.3)
+			skyBeam(pos, red, 3, 0.5, 18)
+			task.delay(0.15, function()
+				flash(base + Vector3.new(0, 1, 0), red, 16, 0.5)
+				shake(pos, 2.6, 0.7)
+				for k = 0, 3 do
+					task.delay(k * 0.08, shock, base + Vector3.new(0, 0.2, 0), if k % 2 == 0 then red else black, 10 + k * 6, 0.7 + k * 0.12)
+				end
+				sparks(base + Vector3.new(0, 1, 0), { red, dark }, 40, 40, 1, 30)
+				splatter(base, dark, 18, 9, 4)
+				scorch(base, 5, red, 4)
+				for _, pair in ipairs(spikes) do
+					for _, p in ipairs(pair) do
+						if p.Parent then
+							cubeBurst(p.Position, { dark, black }, 3, 10, 12, 0.45, 2)
+							tween(p, 0.35, { Transparency = 1, Size = p.Size * 0.3 })
+							Debris:AddItem(p, 0.4)
+						end
+					end
+				end
+				lingerSmoke(base + Vector3.new(0, 1, 0), Color3.fromRGB(70, 10, 16), 3, 2)
+			end)
+		end)
+		Debris:AddItem(flares.Parent :: Instance, 1.5)
+	end)
+	task.delay(5, untint, 1.2)
+end
+
+-- EXCLUSIVE: NULL - "System Failure" -----------------------------------------------------------
+-- the screen glitches out, they freeze and split into red and cyan copies that jitter around, then
+-- break into a cloud of black and white pixels that twitch in mid-air, snap together into one big
+-- cube, and implode in a white flash, leaving dead pixels scattered on the floor.
+R.SystemFailure = function(char, pos, d, s)
+	local base = ground(pos)
+	local blackC, whiteC = Color3.fromRGB(8, 8, 10), Color3.fromRGB(250, 250, 255)
+	local cyan, mag = Color3.fromRGB(0, 255, 240), Color3.fromRGB(255, 0, 90)
+	local cc, untint = screenTint("NullGlitch", pos, { Saturation = -1, Contrast = 0.4 }, 0.05)
+	-- glitch flicker on the screen
+	if cc then
+		task.spawn(function()
+			local looks = {
+				{ TintColor = Color3.fromRGB(150, 255, 250), Saturation = 0.4, Contrast = 0.7, Brightness = 0.05 },
+				{ TintColor = Color3.fromRGB(255, 140, 190), Saturation = 0.4, Contrast = 0.7, Brightness = -0.05 },
+				{ TintColor = WHITE, Saturation = -1, Contrast = 0.9, Brightness = 0.25 },
+				{ TintColor = WHITE, Saturation = -1, Contrast = 0.3, Brightness = -0.2 },
+			}
+			for _ = 1, 20 do
+				if not cc.Parent then
+					return
+				end
+				for k, v in pairs(looks[math.random(#looks)]) do
+					(cc :: any)[k] = v
+				end
+				task.wait(0.04 + math.random() * 0.05)
+			end
+			if cc.Parent then
+				cc.TintColor = WHITE
+				cc.Saturation = -1
+				cc.Contrast = 0.35
+				cc.Brightness = 0
+			end
+		end)
+	end
+	shake(pos, 1, 0.3)
+
+	-- frozen body with red and cyan copies jittering off it
+	local copyR = ghosts(char, mag, Enum.Material.Neon, 0.45)
+	local copyC = ghosts(char, cyan, Enum.Material.Neon, 0.45)
+	local main = Body.Ghosts(char, blackC, Enum.Material.SmoothPlastic)
+	local starts = {}
+	for i, g in ipairs(main) do
+		starts[i] = g.CFrame
+	end
+	animate(1.4, function()
+		local jr = if math.random() < 0.3 then Vector3.new(rnd(0.9), rnd(0.3), rnd(0.9)) else Vector3.new(rnd(0.25), 0, rnd(0.25))
+		local jc = if math.random() < 0.3 then Vector3.new(rnd(0.9), rnd(0.3), rnd(0.9)) else Vector3.new(rnd(0.25), 0, rnd(0.25))
+		for i = 1, #starts do
+			if copyR[i] then
+				copyR[i].CFrame = starts[i] + jr
+			end
+			if copyC[i] then
+				copyC[i].CFrame = starts[i] + jc
+			end
+			if math.random() < 0.08 then
+				main[i].CFrame = starts[i] + Vector3.new(rnd(0.4), 0, rnd(0.4))
+			else
+				main[i].CFrame = starts[i]
+			end
+		end
+	end)
+
+	-- break into pixels
+	task.delay(1.4, function()
+		flash(pos, WHITE, 6, 0.15)
+		local px = {}
+		for _, list in ipairs({ copyR, copyC }) do
+			for _, g in ipairs(list) do
+				g:Destroy()
+			end
+		end
+		for _, g in ipairs(main) do
+			local step = 0.5
+			local nx, ny, nz = math.max(1, math.floor(g.Size.X / step)), math.max(1, math.floor(g.Size.Y / step)), math.max(1, math.floor(g.Size.Z / step))
+			for x = 1, nx do
+				for y = 1, ny do
+					for z = 1, nz do
+						if #px < 160 and math.random() < 0.55 then
+							local local_ = Vector3.new((x - 0.5) / nx - 0.5, (y - 0.5) / ny - 0.5, (z - 0.5) / nz - 0.5) * g.Size
+							local at = g.CFrame * local_
+							local c = part({ Size = Vector3.new(0.42, 0.42, 0.42), CFrame = CFrame.new(at), Color = if math.random() < 0.7 then blackC else whiteC, Material = Enum.Material.SmoothPlastic })
+							table.insert(px, { c = c, home = at, drift = at + Vector3.new(rnd(1.6), math.random() * 1.6, rnd(1.6)) })
+						end
+					end
+				end
+			end
+			g:Destroy()
+		end
+		-- pixels drift apart and twitch
+		animate(0.9, function(t)
+			for _, e in ipairs(px) do
+				local p = e.home:Lerp(e.drift, 1 - (1 - t) ^ 2)
+				if math.random() < 0.1 then
+					p += Vector3.new(rnd(0.5), rnd(0.5), rnd(0.5))
+				end
+				e.c.CFrame = CFrame.new(p)
+				e.c.Transparency = if math.random() < 0.06 then 1 else 0
+			end
+		end, function()
+			-- snap into one big cube above them
+			local n = #px
+			local side = math.max(2, math.ceil(n ^ (1 / 3)))
+			local center = pos + Vector3.new(0, 4.5, 0)
+			for i, e in ipairs(px) do
+				local k = i - 1
+				local gx, gy, gz = k % side, math.floor(k / side) % side, math.floor(k / (side * side))
+				e.target = center + (Vector3.new(gx, gy, gz) - Vector3.new(side - 1, side - 1, side - 1) / 2) * 0.44
+				e.start = e.c.Position
+				e.c.Transparency = 0
+			end
+			local t0 = os.clock()
+			animate(0.4, function(t)
+				local k = 1 - (1 - t) ^ 3
+				for _, e in ipairs(px) do
+					e.c.CFrame = CFrame.new(e.start:Lerp(e.target, k))
+				end
+			end, function()
+				shake(pos, 0.8, 0.2)
+				-- the cube spins and twitches, then implodes
+				animate(0.75, function(t)
+					local spin = CFrame.Angles((os.clock() - t0) * 3, (os.clock() - t0) * 4, 0)
+					local squeeze = 1 - t * t * 0.35
+					for _, e in ipairs(px) do
+						local rel = (e.target - center) * squeeze
+						e.c.CFrame = CFrame.new(center) * spin * CFrame.new(rel) + (if math.random() < 0.05 then Vector3.new(rnd(0.6), rnd(0.6), rnd(0.6)) else Vector3.zero)
+					end
+				end, function()
+					animate(0.18, function(t)
+						for _, e in ipairs(px) do
+							e.c.CFrame = CFrame.new(e.c.Position:Lerp(center, t))
+							e.c.Size = Vector3.new(0.42, 0.42, 0.42) * (1 - t)
+						end
+					end, function()
+						for _, e in ipairs(px) do
+							e.c:Destroy()
+						end
+						flash(center, WHITE, 18, 0.35)
+						task.delay(0.05, flash, center, cyan, 10, 0.3)
+						shake(pos, 2.4, 0.5)
+						for k = 0, 2 do
+							task.delay(k * 0.08, shock, base + Vector3.new(0, 0.2, 0), if k == 1 then whiteC else blackC, 9 + k * 5, 0.6 + k * 0.12)
+						end
+						cubeBurst(center, { blackC, blackC, whiteC }, 28, 28, 20, 0.45, 3)
+						-- dead pixels on the floor
+						for _ = 1, 26 do
+							local a, r = math.random() * math.pi * 2, 1 + math.random() * 8
+							local sz = 0.4 + math.random() * 0.7
+							local dp = part({ Size = Vector3.new(sz, 0.04, sz), CFrame = CFrame.new(base + Vector3.new(math.cos(a) * r, 0.05, math.sin(a) * r)), Color = if math.random() < 0.75 then blackC else (if math.random() < 0.5 then cyan else mag), Material = if math.random() < 0.75 then Enum.Material.SmoothPlastic else Enum.Material.Neon })
+							task.delay(2.4 + math.random(), function()
+								tween(dp, 0.5, { Transparency = 1 })
+							end)
+							Debris:AddItem(dp, 4)
+						end
+						task.delay(0.6, untint, 1)
+					end)
+				end)
+			end)
+		end)
+	end)
+end
+
 -- comic word for legendary and godly kills
 local WORDS = { "BOOM!", "WOW!", "POW!", "K.O.!", "WHAM!", "SLICED!", "BYE!", "OOF!" }
 local function comic(pos, color, big, word)
@@ -2097,7 +2584,7 @@ function KillFx.play(swordId, character, pos, killerId)
 	end)
 	local order = Config.Rarities[def.Rarity] and Config.Rarities[def.Rarity].Order or 1
 	if order >= 6 then
-		task.delay(def.Id == "Envy" and 4.7 or 2.45, comic, pos + Vector3.new(0, 3, 0), d.Edge, true, def.ComicWord or "EXCLUSIVE!")
+		return -- exclusives have their own finish, no comic pop
 	elseif order >= 4 then
 		task.delay(if order >= 5 then 1.6 else 0.9, comic, pos, d.Edge, order >= 5)
 	end

@@ -212,7 +212,6 @@ addSword({
 	Trail = true,
 	Kill = { "Limis" },
 	KillName = "Violet Requiem",
-	ComicWord = "LIMI!",
 })
 
 addSword({
@@ -232,7 +231,60 @@ addSword({
 	Kill = { "Envy" },
 	KillName = "Green-Eyed Monster",
 	DamageMult = 2, -- double damage
-	ComicWord = "ENVY!",
+})
+
+addSword({
+	Id = "Gravebringer",
+	Name = "Gravebringer",
+	Rarity = "Exclusive",
+	Crate = nil,
+	Exclusive = true,
+	Big = true,
+	Blade = C(22, 22, 26),
+	Edge = C(245, 245, 250),
+	Guard = C(150, 18, 28),
+	Shape = "Greatblade",
+	Material = "Metal",
+	Aura = "Smoke",
+	Trail = true,
+	Kill = { "LastRites" },
+	KillName = "Last Rites",
+})
+
+addSword({
+	Id = "Bloodmoon",
+	Name = "Bloodmoon",
+	Rarity = "Exclusive",
+	Crate = nil,
+	Exclusive = true,
+	Big = true,
+	Blade = C(130, 8, 18),
+	Edge = C(255, 56, 56),
+	Guard = C(24, 10, 12),
+	Shape = "Katana",
+	Material = "Metal",
+	Aura = "Embers",
+	Trail = true,
+	Kill = { "Eclipse" },
+	KillName = "Crimson Eclipse",
+})
+
+addSword({
+	Id = "Null_Blade",
+	Name = "NULL",
+	Rarity = "Exclusive",
+	Crate = nil,
+	Exclusive = true,
+	Big = true,
+	Blade = C(12, 12, 14),
+	Edge = C(255, 255, 255),
+	Guard = C(44, 44, 50),
+	Shape = "Forked",
+	Material = "Metal",
+	Aura = "Void",
+	Trail = true,
+	Kill = { "SystemFailure" },
+	KillName = "System Failure",
 })
 
 function Config.getSword(id)

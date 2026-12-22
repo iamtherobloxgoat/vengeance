@@ -111,6 +111,14 @@
   "assetId": "100986510575638",
   "hash": "0a3b6f182a164a34f48c21f6234b0e9c716cbd6c9f689e37e8d7e5ff381fa27d"
  },
+ "Judgement": {
+  "assetId": "70879763483636",
+  "hash": "7f01ac53c9d48e064052041e52ffd7fe11c67bdf79c062d5b0d6a59a862902a5"
+ },
+ "Leviathan": {
+  "assetId": "86997005470815",
+  "hash": "164e68c732ef53974f0837b1f6b564f81a53345ac4a0ad84af625da55bafe21a"
+ },
  "Limis_Katana": {
   "assetId": "134091302968066",
   "hash": "ad3fd4084c5552f363ed746dca03086f87bf9524a7024923335cd7c0057d62a4"
@@ -178,6 +186,10 @@
  "Starter_Uncommon": {
   "assetId": "71502700959218",
   "hash": "c359f3247f4eb1a2b18dee7e12654660e5ac9a91ef6ea0b8220d38f8162b6b7e"
+ },
+ "Supernova": {
+  "assetId": "96316342188996",
+  "hash": "e6b3736ba8639d10ba76d68aa71b5c4f85dccd2d87283b245e53636978f738fc"
  },
  "fx/bolt": {
   "assetId": "105863410709113",

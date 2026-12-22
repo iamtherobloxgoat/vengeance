@@ -29,6 +29,8 @@ return {
 	["Inferno_Legendary"] = 129743573219461,
 	["Inferno_Rare"] = 129451307712653,
 	["Inferno_Uncommon"] = 100986510575638,
+	["Judgement"] = 70879763483636,
+	["Leviathan"] = 86997005470815,
 	["Limis_Katana"] = 134091302968066,
 	["Null_Blade"] = 118220409958532,
 	["Ocean_Common"] = 83612004554376,
@@ -46,4 +48,5 @@ return {
 	["Starter_Legendary"] = 118063918419510,
 	["Starter_Rare"] = 87511539492440,
 	["Starter_Uncommon"] = 71502700959218,
+	["Supernova"] = 96316342188996,
 }
